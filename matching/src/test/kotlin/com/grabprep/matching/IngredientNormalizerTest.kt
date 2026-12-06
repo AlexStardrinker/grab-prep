@@ -25,6 +25,7 @@ class IngredientNormalizerTest {
     @Test fun preparationWordsAreIgnored() {
         assertEquals("onion", n.key("finely chopped onion"))
         assertEquals("garlic", n.key("Fresh garlic"))
+        assertEquals("tomato", n.key("canned tomatoes"))
     }
 
     @Test fun aliasesMapToOneName() {

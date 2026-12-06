@@ -29,7 +29,7 @@ class IngredientNormalizer(
         val DESCRIPTORS: Set<String> = setOf(
             "fresh", "chopped", "diced", "minced", "sliced", "grated", "shredded", "crushed",
             "peeled", "large", "small", "medium", "ripe", "finely", "roughly", "thinly",
-            "whole", "raw", "organic", "of",
+            "whole", "raw", "organic", "of", "canned", "tinned",
         )
 
         /** Words that end in "s" but are not plurals. */
@@ -78,7 +78,6 @@ class IngredientNormalizer(
             "caster sugar" to "sugar",
             "granulated sugar" to "sugar",
             "white sugar" to "sugar",
-            "chicken egg" to "egg",
             "maize" to "corn",
             "sweetcorn" to "corn",
             "prawn" to "shrimp",
