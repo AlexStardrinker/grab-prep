@@ -3,8 +3,8 @@ package com.grabprep.app.billing
 /**
  * What the free version shows before the one-time unlock.
  *
- * GUESS, waiting for Lucas to confirm: free users see the best few recipe matches for their
- * kitchen, and the unlock shows every match. The kitchen list, ingredient suggestions and
+ * Confirmed by Lucas (2026-12-06): free users see the best 3 recipe matches for their
+ * kitchen, and the unlock shows every match. The unlock price ($3.99) is set in Play Console. The kitchen list, ingredient suggestions and
  * quick picks stay fully free, so people can see the app working before they pay.
  */
 object FreeTier {
