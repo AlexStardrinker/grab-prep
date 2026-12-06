@@ -1,0 +1,222 @@
+package com.grabprep.app.ui.cook
+
+import android.media.AudioManager
+import android.media.ToneGenerator
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.grabprep.app.GrabPrepApp
+import com.grabprep.app.ui.theme.Palette
+import com.grabprep.matching.StepTimers
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** One timer in cook mode. Running when [endsAt] is set; paused or not started otherwise. */
+private data class CookTimer(val totalSeconds: Int, val leftSeconds: Int = totalSeconds, val endsAt: Long? = null) {
+    fun left(now: Long): Int = endsAt?.let { ((it - now + 999) / 1000).toInt().coerceAtLeast(0) } ?: leftSeconds
+}
+
+private val Ink = Palette.Eggshell
+private val InkSoft = Palette.Eggshell.copy(alpha = 0.7f)
+
+/**
+ * Cook mode: one step per screen in big type on a dark background, with timers found in the step
+ * text. The screen stays on. Swipe or tap "Next step".
+ */
+@Composable
+fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val app = LocalContext.current.applicationContext as GrabPrepApp
+    val steps by produceState<List<String>?>(null, recipeId) {
+        value = withContext(Dispatchers.IO) { app.bundledRecipes.detail(recipeId)?.steps.orEmpty() }
+    }
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(Palette.AubergineNight)
+            .safeDrawingPadding(),
+    ) {
+        val s = steps
+        when {
+            s == null -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.Saffron)
+            s.isEmpty() -> Text("This recipe has no steps.", color = Ink, modifier = Modifier.align(Alignment.Center))
+            else -> CookSteps(s, onClose)
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CookSteps(steps: List<String>, onClose: () -> Unit) {
+    val pager = rememberPagerState { steps.size }
+    val scope = rememberCoroutineScope()
+    val timers = remember { mutableStateMapOf<String, CookTimer>() }
+    val fired = remember { HashSet<String>() }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            timers.forEach { (key, timer) ->
+                if (timer.endsAt != null && timer.left(now) == 0 && fired.add(key)) beep()
+            }
+            delay(250)
+        }
+    }
+
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Step ${pager.currentPage + 1} of ${steps.size}",
+                style = MaterialTheme.typography.titleMedium,
+                color = Ink,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onClose) { Text("Close", color = Ink, style = MaterialTheme.typography.titleMedium) }
+        }
+        LinearProgressIndicator(
+            progress = { (pager.currentPage + 1f) / steps.size },
+            color = Palette.Saffron,
+            trackColor = Color.White.copy(alpha = 0.15f),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        )
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    steps[page],
+                    color = Ink,
+                    fontSize = 26.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                StepTimers.find(steps[page]).forEachIndexed { index, seconds ->
+                    val key = "$page-$index"
+                    val timer = timers[key] ?: CookTimer(seconds)
+                    TimerButton(timer, now) {
+                        timers[key] = when {
+                            timer.endsAt != null && timer.left(now) == 0 -> {
+                                fired.remove(key)
+                                CookTimer(seconds)
+                            }
+                            timer.endsAt != null -> timer.copy(leftSeconds = timer.left(now), endsAt = null)
+                            else -> timer.copy(endsAt = System.currentTimeMillis() + timer.leftSeconds * 1000L)
+                        }
+                    }
+                }
+                Text(
+                    "The screen stays on while you cook. Swipe for the next step.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = InkSoft,
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
+            if (pager.currentPage > 0) {
+                OutlinedButton(
+                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                    modifier = Modifier.heightIn(min = 52.dp),
+                ) { Text("Back", color = Ink) }
+            }
+            val last = pager.currentPage == steps.size - 1
+            Button(
+                onClick = { if (last) onClose() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Palette.Aubergine),
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+            ) { Text(if (last) "Done, enjoy!" else "Next step", style = MaterialTheme.typography.titleMedium) }
+        }
+    }
+}
+
+@Composable
+private fun TimerButton(timer: CookTimer, now: Long, onClick: () -> Unit) {
+    val left = timer.left(now)
+    val running = timer.endsAt != null && left > 0
+    val done = timer.endsAt != null && left == 0
+    val action = when {
+        done -> "Time's up! Reset"
+        running -> "Pause"
+        timer.leftSeconds < timer.totalSeconds -> "Resume"
+        else -> "Start timer"
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(if (done) Palette.Tomato else Palette.Saffron, MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 16.dp)
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            StepTimers.format(left),
+            fontSize = 30.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (done) Color.White else Palette.Aubergine,
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            action,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (done) Color.White else Palette.Aubergine,
+        )
+    }
+}
+
+/** A short alarm beep when a timer ends. Uses the alarm volume; needs no permission. */
+private fun beep() {
+    runCatching {
+        val tone = ToneGenerator(AudioManager.STREAM_ALARM, 90)
+        tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1500)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ tone.release() }, 2000)
+    }
+}

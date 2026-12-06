@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import com.grabprep.app.ui.cook.CookModeScreen
 import com.grabprep.app.ui.credits.CreditsScreen
 import com.grabprep.app.ui.pantry.PantryScreen
 import com.grabprep.app.ui.recipe.RecipeDetailScreen
@@ -64,20 +65,37 @@ private fun GrabPrepAppContent() {
     var tab by rememberSaveable { mutableStateOf(Tab.Cook) }
     var openRecipeId by rememberSaveable { mutableStateOf(NO_RECIPE) }
     var showCredits by rememberSaveable { mutableStateOf(false) }
+    var cooking by rememberSaveable { mutableStateOf(false) }
 
-    val closeTop: () -> Unit = { if (showCredits) showCredits = false else openRecipeId = NO_RECIPE }
-    BackHandler(enabled = showCredits || openRecipeId != NO_RECIPE) { closeTop() }
-    // Back from another tab goes to Cook tonight before leaving the app.
-    BackHandler(enabled = !showCredits && openRecipeId == NO_RECIPE && tab != Tab.Cook) { tab = Tab.Cook }
-
+    val closeTop: () -> Unit = {
+        when {
+            showCredits -> showCredits = false
+            cooking -> cooking = false
+            else -> openRecipeId = NO_RECIPE
+        }
+    }
     val onTop = showCredits || openRecipeId != NO_RECIPE
+    BackHandler(enabled = onTop) { closeTop() }
+    // Back from another tab goes to Cook tonight before leaving the app.
+    BackHandler(enabled = !onTop && tab != Tab.Cook) { tab = Tab.Cook }
+
+    if (cooking && openRecipeId != NO_RECIPE) {
+        // Cook mode fills the whole screen, with its own dark background.
+        CookModeScreen(openRecipeId, onClose = closeTop)
+        return
+    }
     Scaffold(
         bottomBar = { if (!onTop) BottomBar(tab, onSelect = { tab = it }) },
     ) { padding ->
         val content = Modifier.fillMaxSize().padding(padding)
         when {
             showCredits -> CreditsScreen(onBack = closeTop, modifier = content)
-            openRecipeId != NO_RECIPE -> RecipeDetailScreen(openRecipeId, onBack = closeTop, modifier = content)
+            openRecipeId != NO_RECIPE -> RecipeDetailScreen(
+                openRecipeId,
+                onBack = closeTop,
+                onStartCooking = { cooking = true },
+                modifier = content,
+            )
             tab == Tab.Cook -> RecipesScreen(
                 onOpenRecipe = { openRecipeId = it },
                 onOpenCredits = { showCredits = true },
@@ -85,7 +103,7 @@ private fun GrabPrepAppContent() {
                 modifier = content,
             )
             tab == Tab.Kitchen -> PantryScreen(content)
-            else -> SavedScreen(onGoToCook = { tab = Tab.Cook }, modifier = content)
+            else -> SavedScreen(onOpenRecipe = { openRecipeId = it }, onGoToCook = { tab = Tab.Cook }, modifier = content)
         }
     }
 }

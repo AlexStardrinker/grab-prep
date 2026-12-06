@@ -80,6 +80,12 @@ class RecipeMatcher(
         return covered
     }
 
+    private val byId: Map<String, PreparedRecipe> by lazy { prepared.associateBy { it.recipe.id } }
+
+    /** How one recipe lines up against the kitchen, for the recipe page. Null for an unknown id. */
+    fun matchOne(recipeId: String, pantry: Collection<String>, options: MatchOptions = MatchOptions()): RecipeMatch? =
+        byId[recipeId]?.let { match(it, coveredKeys(pantry), options) }
+
     private fun avoids(ingredientKey: String, avoidKeys: List<String>): Boolean = avoidKeys.any { avoided ->
         when {
             ingredientKey == avoided -> true
