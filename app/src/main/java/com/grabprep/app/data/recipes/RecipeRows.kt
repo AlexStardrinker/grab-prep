@@ -36,6 +36,8 @@ data class RecipeDetail(
     val author: String,
     val url: String,
     val source: RecipeSource,
+    /** Simple food names ("eggs", "spinach"), for the plate and the "you have" list. */
+    val foods: List<String>,
     val ingredients: List<IngredientLine>,
     val steps: List<String>,
 )

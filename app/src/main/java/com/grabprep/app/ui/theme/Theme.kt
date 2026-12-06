@@ -1,39 +1,44 @@
 package com.grabprep.app.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 
-// Placeholder brand colors (fresh green and warm orange) until there is a real brand palette.
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF2E7D32),
-    secondary = Color(0xFFEF6C00),
-)
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF81C784),
-    secondary = Color(0xFFFFB74D),
+private val GrabPrepShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
+/**
+ * The app's own colours in light and dark mode. Wallpaper-based (dynamic) colour is off on
+ * purpose: the food colours are the app's look.
+ */
 @Composable
 fun GrabPrepTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val colors = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColors
-        else -> LightColors
+    CompositionLocalProvider(LocalExtraColors provides if (darkTheme) DarkExtraColors else LightExtraColors) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = GrabPrepTypography,
+            shapes = GrabPrepShapes,
+            content = content,
+        )
     }
-    MaterialTheme(colorScheme = colors, content = content)
+}
+
+/** Shorthand: `GrabPrepTheme.extra.have`. */
+object GrabPrepTheme {
+    val extra: ExtraColors
+        @Composable @ReadOnlyComposable
+        get() = LocalExtraColors.current
 }

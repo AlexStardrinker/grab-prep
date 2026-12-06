@@ -38,7 +38,7 @@ class BundledRecipes(private val context: Context) {
     fun detail(id: String): RecipeDetail? {
         val rowId = id.toLongOrNull() ?: return null
         val sql = """
-            SELECT r.title, r.author, r.url, r.ingredients, r.steps, s.id, s.name, s.licence, s.licence_url
+            SELECT r.title, r.author, r.url, r.ingredients, r.steps, s.id, s.name, s.licence, s.licence_url, r.foods
             FROM recipe r JOIN source s ON s.id = r.source WHERE r.id = ?
         """.trimIndent()
         return db.rawQuery(sql, arrayOf(rowId.toString())).use { c ->
@@ -51,6 +51,7 @@ class BundledRecipes(private val context: Context) {
                 ingredients = RecipeRows.parseIngredientLines(c.getString(3)),
                 steps = RecipeRows.parseSteps(c.getString(4)),
                 source = RecipeSource(c.getString(5), c.getString(6), c.getString(7), c.getString(8)),
+                foods = RecipeRows.parseFoods(c.getString(9)).map { it.name },
             )
         }
     }
