@@ -34,4 +34,14 @@ class PantryItemDaoTest {
 
         assertEquals(listOf("Eggs", "rice"), repository.items.first().map { it.name })
     }
+
+    @Test
+    fun ranOutFoodsComeBackWhenAddedAgain() = runTest {
+        repository.add("milk")
+        val milk = repository.items.first().single()
+        repository.setRanOut(milk, true)
+        assertEquals(true, repository.items.first().single().ranOut)
+        repository.add("Milk")
+        assertEquals(false, repository.items.first().single().ranOut)
+    }
 }

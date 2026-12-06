@@ -18,4 +18,20 @@ interface PantryItemDao {
 
     @Delete
     suspend fun delete(item: PantryItem)
+
+    @Query("UPDATE pantry_items SET ran_out = :ranOut WHERE id = :id")
+    suspend fun setRanOut(id: Long, ranOut: Boolean)
+
+    /** Adding a food that is crossed out as "ran out" brings it back. */
+    @Query("UPDATE pantry_items SET ran_out = 0 WHERE name = :name")
+    suspend fun restock(name: String)
+
+    @Query("SELECT * FROM avoided_foods ORDER BY name COLLATE NOCASE")
+    fun observeAvoided(): Flow<List<AvoidedFood>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAvoided(food: AvoidedFood): Long
+
+    @Delete
+    suspend fun deleteAvoided(food: AvoidedFood)
 }

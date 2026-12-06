@@ -1,12 +1,19 @@
 package com.grabprep.app.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
 /** The on-device database. Everything stays on the phone; there is no server or account. */
-@Database(entities = [PantryItem::class], version = 1, exportSchema = true)
+@Database(
+    entities = [PantryItem::class, AvoidedFood::class],
+    version = 2,
+    exportSchema = true,
+    // 1 -> 2: "ran out" flag on kitchen foods, and the foods-I-avoid list.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class GrabPrepDatabase : RoomDatabase() {
     abstract fun pantryItemDao(): PantryItemDao
 
