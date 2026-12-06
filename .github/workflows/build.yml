@@ -28,6 +28,11 @@ jobs:
         with:
           name: grabprep-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      # Room writes the database layout here; keep each version in git so later migrations can be checked.
+      - uses: actions/upload-artifact@v5
+        with:
+          name: room-schemas
+          path: app/schemas/
       - name: Publish test APK to the "latest" release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
