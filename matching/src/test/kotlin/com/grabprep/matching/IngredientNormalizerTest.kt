@@ -41,3 +41,29 @@ class IngredientNormalizerTest {
         assertEquals("", n.key("chopped"))
     }
 }
+
+class AliasTableTest {
+    private val n = IngredientNormalizer.withAliasTable(
+        aliasTable = mapOf(
+            "spring onion" to "green onion",
+            "lemon juice" to "lemon",
+            "egg yolk" to "eggs",
+            "cheese" to "cheddar cheese",
+        ),
+        recipeFoods = listOf("green onion", "lemon", "eggs", "cheese", "cheddar cheese"),
+    )
+
+    @Test fun bundledAliasesPointAtRecipeFoods() {
+        assertEquals("green onion", n.key("Spring onions"))
+        assertEquals("lemon", n.key("lemon juice"))
+        assertEquals("egg", n.key("egg yolks"))
+    }
+
+    @Test fun aRecipeFoodIsNeverRedirected() {
+        assertEquals("cheese", n.key("cheese"))
+    }
+
+    @Test fun defaultAliasesStillWork() {
+        assertEquals("zucchini", n.key("courgettes"))
+    }
+}

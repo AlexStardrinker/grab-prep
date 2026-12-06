@@ -1,0 +1,392 @@
+# Canonical food names used by the app, one per line: canonical | alias | alias ...
+# Aliases are matched after cleaning (no quantities, units or prep words) and singularising
+# each word. Lines that map to "-" are dropped (not a food the user would have).
+# Staples (always assumed on hand by the app): salt, pepper, oil, olive oil, vegetable oil, water.
+- | ice | ice cube | ice water | toothpick | skewer | wooden skewer | cooking spray | nonstick cooking spray | vegetable cooking spray | olive oil spray | ingredient | filling | topping | serve | none | up | prep time minute | crust | dough | glaze | icing | frosting | marinade | rub | sauce | dressing | seasoning | spice | herb | green | red | juice | salad | cake | food coloring | red food coloring | green food coloring | sprinkle | water cover | egg wash | sweetener | syrup | stock | broth | spices salt | alum | potash | saltpeter | foil | aluminum foil | parchment paper | cupcake liner | saucepan | blender | custom usb drive | preserving jar lid band | text only | see below | recipe | directions | cook time minute | makes | preheat oven degree
+water | boiling water | cold water | warm water | hot water | lukewarm water | filtered water | ice cold water | tap water
+salt | sea salt | kosher salt | table salt | himalayan salt | maldon sea salt | rock salt | kosher sea salt | coarse salt | pickling salt | fine salt | flaky salt | iodized salt | fleur de sel
+pepper | black pepper | ground black pepper | ground pepper | cracked black pepper | cracked pepper | black peppercorn | peppercorn | pepper powder | black pepper powder | white pepper | ground white pepper | white pepper powder | grinds black pepper | cracked black peppercorn
+oil | vegetable oil | canola oil | sunflower oil | salad oil | corn oil | peanut oil | groundnut oil | safflower oil | grapeseed oil | grape seed oil | cooking oil | canola vegetable oil | vegetable canola oil | oil deep frying | oil fry | oil deep fry | vegetable oil deep frying | rapeseed oil | palm oil | neutral oil
+olive oil | extra virgin olive oil | virgin olive oil | evoo | olive oil drizzling | drizzle olive oil | light olive oil | olive vegetable oil
+butter | sweet butter | chilled butter | clarified butter | butter margarine | stk butter | vegan butter | earth balance butter | butter oil | butter olive oil | oil butter | cultured butter
+margarine | stk margarine | margarine butter | earth balance | earth balance soy spread | oleo
+ghee | ghee butter | oil ghee
+lard | shortening | vegetable shortening | crisco
+sugar | granulated sugar | white sugar | caster sugar | castor sugar | superfine sugar | cane sugar | white granulated sugar | granulated white sugar | sugar honey | vanilla sugar | demerara sugar | turbinado sugar | raw sugar | coconut sugar | palm sugar | jaggery | sugar syrup | simple syrup
+brown sugar | light brown sugar | dark brown sugar | golden brown sugar | packed brown sugar
+powdered sugar | icing sugar | confectioners sugar | confectioner sugar | confectioner s sugar | powder sugar
+honey | raw honey | honey maple syrup
+maple syrup | pure maple syrup
+corn syrup | light corn syrup | dark corn syrup | golden syrup
+molasses | dark molasses | treacle | pomegranate molasses
+agave syrup | agave nectar | agave
+flour | all purpose flour | plain flour | white flour | unbleached all purpose flour | unbleached flour | unbleached white flour | ap flour | wheat flour | maida | flour gen purpose lb | german flour | general purpose flour
+self raising flour | self rising flour
+bread flour | gluten flour
+cake flour | pastry flour
+whole wheat flour | wholemeal flour | whole wheat pastry flour | white whole wheat flour | atta | whole grain flour | spelt flour | rye flour | buckwheat flour | oat flour
+almond flour | almond meal | blanched almond flour | ground almond
+coconut flour
+rice flour | glutinous rice flour | brown rice flour
+chickpea flour | besan | gram flour | bengal gram flour
+cornstarch | corn starch | cornflour | corn flour | potato starch | tapioca starch | tapioca flour | arrowroot | potato flour
+cornmeal | corn meal | yellow cornmeal | polenta | semolina | semolina flour | grits | masa harina
+baking powder
+baking soda | bicarbonate soda | bicarbonate of soda | soda bicarbonate | bicarb
+yeast | dry yeast | active dry yeast | instant yeast | active yeast | pkt yeast | pkt active dry yeast | pkt dry yeast | fresh yeast | rapid rise yeast
+cream of tartar | cream tartar
+gelatin | unflavored gelatin | gelatine | env unflavored gelatin | agar agar powder | agar agar
+vanilla extract | vanilla | vanilla essence | vanilla bean | vanilla pod | vanilla powder | pure vanilla extract | maple flavoring | maple extract
+almond extract | lemon extract | orange extract | peppermint extract | coconut extract | rum extract
+cocoa powder | cocoa | baking cocoa | cacao powder | unsweetened cocoa powder | dutch process cocoa | cacao nib | cacao | carob powder | coco powder
+chocolate | dark chocolate | semisweet chocolate | semi sweet chocolate | bittersweet chocolate | milk chocolate | white chocolate | baking chocolate | unsweetened chocolate | squares chocolate | chocolate square | m m | candy
+chocolate chips | semisweet chocolate chip | semi sweet chocolate chip | dark chocolate chip | milk chocolate chip | white chocolate chip | bittersweet chocolate chip | chocolate chip
+eggs | egg | lrg egg | range egg | egg yolk | egg white | hard egg | hard boiled egg | egg substitute | larges egg | whole egg | yolk | yolks
+milk | whole milk | skim milk | full cream milk | scalded milk | lukewarm milk | low fat milk | semi skimmed milk | 2 milk | sour milk | milk water | eggnog
+buttermilk | kefir
+cream | heavy cream | whipping cream | heavy whipping cream | double cream | single cream | light cream | milk cream | thickened cream | half and half | table cream | fresh cream | half and half | cream | half & half
+sour cream | dairy sour cream | creme fraiche | crème fraîche | crème fraiche | creme fraiche
+whipped cream | cool whip | whipped topping
+evaporated milk | evaporated skim milk
+condensed milk | sweetened condensed milk | eagle milk | dulce de leche
+milk powder | powdered milk | dry milk | nonfat dry milk | khoya
+yogurt | plain yogurt | yoghurt | natural yogurt | natural yoghurt | curd | vanilla yogurt | dahi
+greek yogurt | greek yoghurt
+cream cheese | pkt cream cheese | philadelphia cream cheese | light cream cheese | neufchatel cheese
+cheese | sharp cheese | grated cheese | mexican cheese | shredded cheese | mixed cheese | american cheese | velveeta cheese | velveeta | processed cheese | cheez whiz
+cheddar cheese | cheddar | sharp cheddar cheese | sharp cheddar | mild cheddar cheese | aged cheddar
+mozzarella | mozzarella cheese | skim mozzarella cheese | buffalo mozzarella | fresh mozzarella
+parmesan | parmesan cheese | parmigiano reggiano | parmigiano reggiano cheese | romano cheese | pecorino romano cheese | pecorino romano | pecorino cheese | pecorino | romano parmesan cheese | parmesan romano cheese | romano cheese grating | grana padano | asiago cheese | asiago | romano | parmigiano
+feta | feta cheese | crumbled feta cheese | queso fresco
+ricotta | ricotta cheese | skim ricotta cheese
+cottage cheese | curd cottage cheese | quark
+goat cheese | chevre | goats cheese
+blue cheese | crumbled blue cheese | gorgonzola | roquefort | stilton
+swiss cheese | gruyere | gruyere cheese | gruyère cheese | emmental | fontina | fontina cheese | jarlsberg | smoked gouda | gouda | edam | havarti
+monterey jack cheese | jack cheese | pepper jack cheese | monterey jack
+provolone cheese | provolone
+brie | brie cheese | camembert
+mascarpone | mascarpone cheese | mascarpone cheese
+paneer
+halloumi
+tofu | silken tofu | firm tofu | extra firm tofu | tvp | textured vegetable protein | tempeh | seitan
+chicken | chicken breast | chicken breast halves | chicken thigh | chicken wing | chicken leg | chicken drumstick | chicken meat | chicken breast fillet | roasting chicken | whole chicken | rotisserie chicken | chicken tender | chicken fillet | chicken liver | ground chicken | liver | chicken liver | cornish game hen | drumstick | breast
+turkey | ground turkey | turkey breast | turkey meat
+duck | duck breast
+beef | ground beef | minced beef | beef mince | hamburger | ground meat | mince | chuck | beef chuck | chuck roast | steak | flank steak | sirloin | sirloin steak | beef tenderloin | beef brisket | beef stew meat | stewing beef | beef short rib | rib eye steak | skirt steak | corned beef | roast beef | meat | veal | ground veal | ground beef chuck | brisket | short rib | oxtail | pot roast | london broil | filet mignon | tripe | meatball
+pork | ground pork | pork chop | pork tenderloin | pork loin | pork shoulder | pork butt | pork belly | pork rib | pork roast | pork loin roast | salt pork | spare rib | sparerib
+lamb | ground lamb | leg lamb | lamb chop | mutton | goat meat | lamb shoulder
+bacon | bacon slice | slc bacon | slcs bacon | rasher bacon | smoked bacon | turkey bacon | bacon bit | pancetta
+ham | smoked ham | prosciutto | cooked ham | spam | proscuitto
+sausage | italian sausage | pork sausage | sweet italian sausage | chorizo | chorizo sausage | hot dog | frankfurter | bratwurst | kielbasa | pepperoni | salami
+venison
+fish | fish fillet | white fish | swordfish | mahi mahi | grouper | flounder | perch | monkfish | hake | tilapia fillet | red snapper | branzino | swordfish steak | cod | cod fillet | tilapia | haddock | halibut | sea bass | snapper | catfish | trout | mackerel | sardine | pollock | sole | dryfish | stockfish | caviar
+salmon | salmon fillet | salmon filet | smoked salmon
+tuna | canned tuna | tuna steak | tuna in water
+shrimp | prawn | shrimps | jumbo shrimp | tiger prawn | crawfish | crawfish tail
+crab | crab meat | crabmeat | lump crab meat
+scallops | scallop | sea scallop | bay scallop
+shellfish | clams | clam | lobster meat | mussels | mussel | oysters | oyster | squid | calamari | crayfish | lobster | lobster tail | lobster tail meat | octopus | snail | abalone | escargot
+anchovies | anchovy | anchovy fillet
+onion | onions | yellow onion | white onion | sweet onion | spanish onion | vidalia onion | sweet yellow onion | brown onion | lrg onion | mediums onion | smalls onion | pearl onion
+red onion | purple onion
+green onion | green onions | scallion | spring onion | salad onion
+shallot | shallots
+leek | leeks | mediums leek
+garlic | garlic clove | clv garlic | clvs garlic | garlic glove | lrg garlic clove | bulb garlic | garlic pod | mediums garlic clove | head garlic | garlic paste | roasted garlic | elephant garlic
+ginger | ginger root | gingerroot | root ginger | ginger paste | ginger piece | ginger long piece | knob ginger | grated ginger
+ginger garlic paste
+tomatoes | tomato | plum tomato | roma tomato | vine tomato | red tomato | lrg tomato | mediums tomato | beefsteak tomato | heirloom tomato | green tomato | tomato slice
+cherry tomatoes | cherry tomato | grape tomato
+canned tomatoes | diced tomato | stewed tomato | crushed tomato | whole peeled tomato | petite tomato | fire tomato | fire roasted tomato | tinned tomato | chopped tomato | can tomato
+sun dried tomatoes | sun dried tomato | sundried tomato
+tomato paste | tomato puree | tomato purée | passata
+tomato sauce | spaghetti sauce | marinara sauce | pasta sauce | pizza sauce
+ketchup | catsup | tomato ketchup
+potatoes | potato | russet potato | red potato | yukon gold potato | new potato | baking potato | white potato | baby potato | mediums potato | waxy potato | floury potato | hash brown | tater tot | cassava | cocoyam | taro
+sweet potato | sweet potatoes | yam | yams
+carrots | carrot | baby carrot | mediums carrot | lrg carrot
+celery | celery stalk | celery rib | celery stick | celery leaf
+bell pepper | bell peppers | red bell pepper | green bell pepper | yellow bell pepper | orange bell pepper | red pepper | green pepper | yellow pepper | sweet pepper | sweet red pepper | capsicum | red capsicum | green capsicum | pepper red | pepper green | peppers
+chili pepper | chili | chilli | red chilli | red chili | red chillies | red chilies | green chilli | green chili | green chilies | green chillies | green chile | green chilly | chillies | chilies | chiles | chile pepper | chile | hot pepper | chili peppers | red chile | red chile pepper | green chile pepper | red chili pepper | birds eye chili | thai chili | serrano pepper | serrano chile | habanero pepper | habanero | poblano pepper | poblano | dried chili | chilis
+jalapeno | jalapeno pepper | jalapenos | jalapeño | jalapeño pepper | jalapeños
+chili flakes | red pepper flakes | chilli flakes | red chili flakes | hot pepper flakes | crushed red pepper | chile flakes | gochugaru
+chili powder | chilli powder | red chilli powder | red chili powder | chile powder | red chile powder | chilly powder | red chilly powder | chipotle powder | kashmiri chili powder
+cayenne pepper | cayenne | cayenne powder
+paprika | sweet paprika | smoked paprika | paprika powder | ground paprika | hot paprika
+mushrooms | mushroom | button mushroom | white mushroom | white button mushroom | cremini mushroom | crimini mushroom | bella mushroom | baby bella mushroom | portobello mushroom | portabella mushroom | shiitake mushroom | shitake mushroom | porcini mushroom | oyster mushroom | dried mushroom
+spinach | baby spinach | spinach leaf | baby spinach leaf | pkt spinach
+kale | lacinato kale | collard greens | collard green | swiss chard | chard
+lettuce | romaine lettuce | iceberg lettuce | lettuce leaf | mixed greens | salad greens | salad leaves | butter lettuce | romaine | mesclun | radicchio | watercress | endive | escarole
+arugula | rocket | baby arugula
+cabbage | green cabbage | white cabbage | red cabbage | purple cabbage | savoy cabbage | napa cabbage | chinese cabbage | coleslaw mix
+bok choy | pak choi | baby bok choy
+broccoli | broccoli floret | broccoli rabe | broccolini
+cauliflower | cauliflower floret
+zucchini | courgette | zucchinis | mediums zucchini | yellow squash | summer squash
+eggplant | aubergine | eggplants | brinjal
+cucumber | cucumbers | english cucumber | persian cucumber
+peas | green peas | frozen peas | pea | snow peas | snow pea | sugar snap pea | snap pea
+green beans | green bean | french bean | string bean | haricot vert
+corn | sweet corn | sweetcorn | corn kernel | kernel corn | corn cob | corn on the cob | baby corn | cream style corn | maize | hominy
+asparagus | asparagus spear
+avocado | avocados | avacado
+pumpkin | pumpkin puree | butternut squash | squash | acorn squash | spaghetti squash | winter squash
+beets | beet | beetroot
+radishes | radish | daikon
+turnip | turnips | rutabaga | swede | kohlrabi
+parsnips | parsnip
+okra
+artichoke | artichokes | artichoke heart | marinated artichoke heart
+fennel | fennel bulb
+celery root | celeriac
+brussels sprouts | brussel sprout | brussels sprout
+bean sprouts | bean sprout | alfalfa sprout | beansprout
+bamboo shoots | bamboo shoot
+water chestnuts | water chestnut | waterchestnut
+olives | olive | black olive | green olive | kalamata olive
+capers | caper
+pickles | pickle | dill pickle | gherkin | sweet pickle relish | relish | cornichon
+lemon | lemons | lemon juice | juice lemon | lemon zest | zest lemon | lemon peel | lemon rind | rind lemon | juice from lemon | juice lemons | juice one lemon | juice half lemon | zest one lemon | zest juice lemon | zest lemons | lemon slice | meyer lemon
+lime | limes | lime juice | juice lime | lime zest | zest lime | juice limes | juice one lime | juice from lime | lime peel | key lime juice | lemon lime juice
+orange | oranges | orange zest | zest orange | orange peel | orange rind | rind orange | mandarin orange | mandarin | clementine | tangerine
+orange juice | juice orange | orange juice concentrate
+apples | apple | granny smith apple | green apple | tart apple | red apple | gala apple | fuji apple
+apple juice | apple cider | cider
+applesauce | apple sauce
+bananas | banana | mediums banana | ripe banana
+strawberries | strawberry
+blueberries | blueberry
+raspberries | raspberry
+blackberries | blackberry | boysenberry | mulberry
+berries | mixed berries | mixed berry | berry
+cranberries | cranberry
+dried cranberries | dried cranberry | craisins
+cherries | cherry | sour cherry | maraschino cherry | candied cherry
+raisins | raisin | golden raisin | sultana | sultanas | currant | dried currant | seedless raisin
+dates | date | medjool date
+dried apricots | dried apricot
+dried fruit | mixed dried fruit | prune | prunes | dried fig | dried cherry | dried mango | candied peel | candied citron | citron
+apricots | apricot
+peaches | peach | nectarine
+pears | pear
+plums | plum
+mango | mangoes | mangos
+pineapple | pineapple chunk | pineapple tidbit | crushed pineapple
+pineapple juice
+coconut | flaked coconut | shredded coconut | coconut flake | desiccated coconut | coconut chip | coconut shredded
+grapes | grape | seedless grape
+watermelon
+melon | cantaloupe | honeydew
+kiwi | kiwis | kiwifruit
+papaya
+pomegranate | pomegranate seed | pomegranate aril
+figs | fig
+grapefruit
+rhubarb
+plantain | plantains
+cranberry juice | pomegranate juice | grapefruit juice | tomato juice | carrot juice | grape juice
+lemonade
+rice | white rice | long grain rice | long grain white rice | basmati rice | jasmine rice | short grain rice | sushi rice | minute rice | cooked rice | rice grain | poha
+arborio rice | risotto rice
+brown rice
+wild rice
+pasta | penne | penne pasta | macaroni | elbow macaroni | rigatoni | fusilli | farfalle | rotini | orzo | pasta shell | shell pasta | ziti | orecchiette | gnocchi | tortellini | ravioli
+spaghetti | linguine | fettuccine | angel hair pasta | vermicelli | tagliatelle | bucatini | capellini | linguini | fettuccini | fettucine | pappardelle
+lasagna noodles | lasagna noodle | lasagne sheet | lasagna sheet | lasagne
+egg noodles | egg noodle
+noodles | noodle | rice noodle | ramen noodle | chow mein noodle | udon noodle | soba noodle | glass noodle | rice stick
+couscous
+quinoa
+bulgur | bulgur wheat | cracked wheat
+barley | pearl barley | farro | amaranth
+oats | rolled oats | oat | old fashioned oat | old fashioned rolled oat | quick oat | oatmeal | instant oat | steel cut oat | porridge oat
+millet
+lentils | lentil | red lentil | brown lentil | green lentil | dried lentil | masoor dal | toor dal | moong dal | dal | urad dal | split pea | yellow split pea
+chickpeas | chickpea | chick pea | garbanzo bean | garbanzo | kabuli channa | channa | chana
+black beans | black bean
+kidney beans | kidney bean | red kidney bean | red bean
+white beans | white bean | cannellini bean | navy bean | great northern bean | butter bean | lima bean
+pinto beans | pinto bean | refried bean
+beans | bean | dried bean | baked bean | pork bean | fava bean | broad bean | black eyed pea | mung bean
+edamame | soybean
+bread | white bread | french bread | italian bread | crusty bread | sourdough bread | whole wheat bread | sandwich bread | bread slice | baguette | ciabatta | brioche | day old bread | stale bread | cornbread | toast
+bread crumbs | breadcrumb | breadcrumbs | panko | panko bread crumb | panko breadcrumb | seasoned bread crumb | italian bread crumb | italian seasoned breadcrumb | whole wheat bread crumb | dry bread crumb | matzo meal | cracker crumb | stuffing | stuffing mix
+tortillas | tortilla | flour tortilla | corn tortilla | taco shell
+pita bread | pita | naan | flatbread
+hamburger buns | hamburger bun | bun | roll | dinner roll | english muffin | bagel | croissant
+pie crust | pie shell | unbaked pie shell | pie crusts | pastry | puff pastry | phyllo dough | filo pastry | phyllo | shortcrust pastry | pizza dough | pizza crust | graham cracker crust
+crackers | cracker | ritz cracker | saltine | graham cracker | graham cracker crumb | digestive biscuit | biscuit | cookie | oreo cookie | vanilla wafer | ladyfinger | pretzel
+tortilla chips | tortilla chip | potato chip
+cereal | corn flakes | cornflakes | rice krispies | granola | bran | cheerio
+walnuts | walnut | walnut halves | walnut half
+pecans | pecan | pecan halves | pecan half
+almonds | almond | slivered almond | sliced almond | blanched almond | flaked almond
+peanuts | peanut | roasted peanut | groundnut | groundnuts
+cashews | cashew | cashew nut | cashewnut
+hazelnuts | hazelnut
+pistachios | pistachio | pistachio nut
+pine nuts | pine nut
+macadamia nuts | macadamia nut | macadamia
+nuts | nut | mixed nut | chestnut | chestnuts | candlenut
+peanut butter | creamy peanut butter | crunchy peanut butter | smooth peanut butter | chunky peanut butter | chuncky peanut butter
+almond butter | nut butter
+tahini | tahina | sesame paste
+nutella | chocolate hazelnut spread
+sesame seeds | sesame seed | black sesame seed | white sesame seed | toasted sesame seed
+sunflower seeds | sunflower seed
+pumpkin seeds | pumpkin seed | pepitas
+chia seeds | chia seed
+flaxseed | flax seed | flax seeds | ground flaxseed | linseed | flax meal | flax
+poppy seeds | poppy seed
+soy sauce | soya sauce | light soy sauce | dark soy sauce | tamari | tamari soy sauce | shoyu | low sodium soy sauce | soy
+fish sauce
+oyster sauce
+hoisin sauce
+worcestershire sauce | worcestershire | worchestershire sauce
+hot sauce | tabasco | tabasco sauce | hot pepper sauce | sriracha | sriracha sauce | chili sauce | chili garlic sauce | chili paste | sambal oelek | gochujang | harissa | chili oil
+bbq sauce | barbecue sauce
+teriyaki sauce
+steak sauce | a1 sauce
+salsa | picante sauce | pico de gallo | taco sauce | enchilada sauce | salsa verde
+pesto | pesto sauce | basil pesto
+mayonnaise | mayo | mayonaise | miracle whip | aioli
+mustard | dijon mustard | dijon style mustard | yellow mustard | whole grain mustard | grainy mustard | prepared mustard | spicy brown mustard | english mustard
+dry mustard | mustard powder | ground mustard
+mustard seeds | mustard seed | black mustard seed | yellow mustard seed
+horseradish | wasabi
+vinegar | white vinegar | distilled white vinegar | wine vinegar | malt vinegar | champagne vinegar | tarragon vinegar
+red wine vinegar
+white wine vinegar | sherry vinegar | sherry wine vinegar
+apple cider vinegar | cider vinegar
+balsamic vinegar | white balsamic vinegar | balsamic
+rice vinegar | rice wine vinegar | seasoned rice vinegar
+sesame oil | toasted sesame oil | dark sesame oil | sesame seed oil | asian sesame oil | oriental sesame oil
+coconut oil | virgin coconut oil | coco treasure organics virgin coconut oil
+coconut milk | full coconut milk | light coconut milk | canned coconut milk | coconut milk can
+coconut cream
+coconut water
+almond milk | soy milk | oat milk | rice milk | non dairy milk | plant milk | soymilk
+chicken stock | chicken broth | chicken bouillon | chicken bouillon cube | chicken stock cube | salt chicken broth | chicken stock water | chicken vegetable stock | chicken vegetable broth
+beef stock | beef broth | beef bouillon | beef bouillon cube | beef consomme
+vegetable stock | vegetable broth | veggie broth | stock cube | bouillon cube | seasoning cube | bouillon | vegetable bouillon | maggi | vegeta | accent | bouillon powder
+fish stock | clam juice | dashi | bonito flake
+miso | miso paste | white miso
+curry paste | red curry paste | green curry paste | yellow curry paste
+curry powder | curry
+garam masala | garam masala powder | chaat masala | mixed spice | pumpkin pie spice | five spice powder | chinese five spice powder | berbere spice blend | ras el hanout | chat masala
+cumin | ground cumin | cumin powder | jeera powder
+cumin seeds | cumin seed | jeera
+coriander | ground coriander | coriander powder | dhania powder
+coriander seeds | coriander seed
+turmeric | turmeric powder | ground turmeric | tumeric | haldi
+cinnamon | ground cinnamon | cinnamon stick | cinnamon powder | cinnamon sugar
+nutmeg | ground nutmeg | mace
+cloves | ground clove | whole clove | whl clove | whls clove
+allspice | ground allspice | all spice | allspice berry
+cardamom | ground cardamom | cardamom pod | cardamom powder | green cardamom | green cardamom pod | cardamom seed | cardamon | cardamoms
+star anise | anise seed | anise | aniseed | caraway
+fennel seeds | fennel seed
+caraway seeds | caraway seed
+celery seed | celery seeds | celery salt
+fenugreek | fenugreek seed | methi
+saffron | saffron thread | strand saffron
+ginger powder | ground ginger | powdered ginger | dried ginger
+garlic powder | granulated garlic | garlic salt
+onion powder | onion salt | onion flakes | dried onion
+italian seasoning | mixed herbs | herbs de provence | herbes de provence | dried herb | dried mixed herb
+cajun seasoning | creole seasoning | old bay seasoning | taco seasoning | taco seasoning mix | poultry seasoning | seasoned salt | lemon pepper | adobo seasoning | steak seasoning
+asafoetida | hing | asafetida
+sumac | za atar | zaatar | sumak powder
+bay leaf | bay leaves | dried bay leaf
+curry leaves | curry leaf | kaffir lime leaf | lime leaf | pandan leaf
+parsley | italian parsley | flat leaf parsley | parsley leaf | parsley sprig | dried parsley | parsley flake | dried parsley flake | flat leaf parsley leaf | curly parsley | corriander | corriander leaf | parsely
+cilantro | coriander leaf | coriander leaves | cilantro leaf | cilantro sprig | fresh coriander | chinese parsley
+basil | basil leaf | basil leaves | dried basil | dried basil leaf | thai basil | sweet basil
+mint | mint leaf | mint leaves | mint sprig | peppermint | spearmint | dried mint
+thyme | dried thyme | thyme leaf | thyme sprig | sprg thyme | dried thyme leaf
+oregano | dried oregano | oregano leaf | dried oregano leaf | mexican oregano
+rosemary | dried rosemary | rosemary leaf | rosemary sprig
+sage | sage leaf | rubbed sage | dried sage
+dill | dill weed | dried dill | fresh dill | dillweed
+chives | chive
+tarragon | tarragon leaf
+marjoram
+lemongrass | lemon grass
+galangal
+chervil | savory
+bouquet garni
+tamarind | tamarind paste | tamarind pulp
+jam | strawberry jam | raspberry jam | apricot jam | apricot preserve | jelly | apple jelly | orange marmalade | marmalade | preserves | fruit preserve | cherry pie filling
+lemon curd
+chocolate syrup | chocolate sauce | caramel sauce | caramel
+marshmallows | marshmallow | miniature marshmallow | marshmallow creme
+cake mix | yellow cake mix | white cake mix | chocolate cake mix | brownie mix | bisquick | bisquick baking mix | pancake mix
+instant pudding | vanilla pudding | vanilla instant pudding | vanilla pudding mix | chocolate pudding | pudding mix | jello | strawberry jello
+ice cream | vanilla ice cream
+coffee | instant coffee | brewed coffee | strong coffee | espresso | instant espresso powder | espresso powder | instant coffee granule | instant coffee powder | strong brewed coffee
+tea | green tea | black tea | tea bag | matcha powder | matcha
+wine | white wine | dry white wine | red wine | dry red wine | marsala wine | marsala | rice wine | chinese rice wine | chinese wine | mirin | sake | shaoxing wine | cooking wine | madeira | burgundy
+sherry | dry sherry | port | vermouth | dry vermouth
+beer | ale | lager | stout | guinness
+rum | dark rum | white rum | coconut rum | spiced rum
+vodka
+tequila
+gin
+whiskey | bourbon | whisky | scotch
+brandy | cognac | kirsch
+liqueur | orange liqueur | grand marnier | triple sec | cointreau | kahlua | coffee liqueur | amaretto | peach schnapps | baileys | limoncello | frangelico | pernod | calvados | chambord | creme de cacao | blue curacao | campari | schnapps
+champagne | prosecco | sparkling wine
+soda | club soda | sparkling water | ginger ale | cola | soda water | tonic water | lemon lime soda | sprite | limeade
+grenadine
+angostura bitters | bitters
+liquid smoke
+nutritional yeast
+xanthan gum | guar gum
+citric acid
+msg
+rose water | rosewater | orange blossom water | rose essence
+food coloring
+cooking chocolate
+popcorn | popped popcorn | popcorn kernel
+sauerkraut | kimchi
+hummus
+guacamole
+nori | seaweed | kombu | wakame
+wonton wrappers | wonton wrapper | spring roll wrapper | egg roll wrapper | rice paper | won ton wrapper
+croutons | crouton
+butterscotch chips | butterscotch chip | caramels
+condensed soup | cream mushroom soup | cream chicken soup | condensed cream mushroom soup | cream celery soup | mushroom soup | tomato soup | onion soup mix | env onion soup mix
+italian dressing | italian salad dressing | ranch dressing | salad dressing | vinaigrette
+stevia | splenda | artificial sweetener | erythritol
+cranberry sauce
+almond paste | marzipan
+candied ginger | crystallized ginger
+pimento | pimiento | pimentos | pimientos | roasted red pepper
+tomatillos | tomatillo
+jicama
+mixed vegetables | mixed vegetable | frozen mixed vegetable | vegetables | vegetable
+fruit | fruits | fruit cocktail | persimmon | kumquat | lychee | breadfruit | huckleberry | loganberry
+goji berries | goji berry
+sprouts
+greens
+wheat germ | wheat bran | oat bran
+cookies | cookie | oreo | oreos | oreo cookie | lady finger | cupcake
+pectin | liquid pectin | fruit pectin
+suet
+vital wheat gluten | wheat gluten | gluten
+hemp heart | hemp seed
+custard powder | custard
+meringue powder
+rabbit
+lavender | lavender flower | rose petal | edible flower
+ajwain | carom seed
+hearts palm | heart of palm
+malt extract | malt powder
+sweet sour sauce | sweet & sour sauce
+chutney | mango chutney
+gravy
+sourdough starter
+protein powder
+crepe
+amchur powder | amchur | mango powder

@@ -28,9 +28,12 @@ Needs JDK 17+ and the Android SDK (Android Studio installs both).
 ```
 app/src/main/java/com/grabprep/app/
   data/        Room entity, DAO, database, repository
-  data/recipes/ SampleRecipes: placeholder recipe list until the offline dataset is imported
+  data/recipes/ BundledRecipes reads assets/recipes.db; RecipeCatalog builds the matcher from it
+               (SampleRecipes is a tiny fixed list for previews and tests)
   ui/pantry/   "My kitchen" tab: add food by typing (with suggestions) or quick-add chips
   ui/recipes/  "Recipes" tab: ready-to-cook recipes first, with what's missing
+  ui/recipe/   Recipe page: ingredients, steps and the author/licence credit
+  ui/credits/  "Recipe sources and licences" screen
   ui/theme/    Material 3 theme
 matching/src/main/kotlin/com/grabprep/matching/
   RecipeMatcher        ranks recipes against your food, lists what's missing
@@ -40,6 +43,21 @@ matching/src/main/kotlin/com/grabprep/matching/
 
 Ranking: recipes missing 0 or 1 ingredients come first ("ready to cook"), then recipes that
 use the most of your food. Salt, pepper, oil and water are assumed to be on hand.
+
+## Recipe data
+
+`app/src/main/assets/recipes.db` holds 15,000 recipes from Foodista (CC BY 3.0) and the
+Wikibooks Cookbook (CC BY-SA 4.0). It is built once by `tools/recipes/build.py`:
+
+- `clean_line.py` strips quantities, units and preparation words from each ingredient line.
+- `vocab.txt` maps what's left to about 380 plain food names ("scallions" -> "green onion").
+  Recipes with an ingredient line it can't place are left out rather than shown with a wrong match.
+- The best 15,000 of the ~33,000 clean recipes are kept (everyday foods, sensible length), to keep
+  the app small (about 6 MB in the APK, 20 MB once installed).
+
+The raw sources live on Hugging Face, which some dev machines can't reach, so the
+"Recipe data" GitHub workflow downloads them, runs the cleaner tests, rebuilds the database and
+checks it matches the committed one. Its `recipes-db` artifact is the file to commit after a change.
 
 Room schema history is exported to `app/schemas/` and should be committed, so future
 database versions can ship tested migrations instead of wiping users' pantries.

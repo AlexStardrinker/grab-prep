@@ -1,15 +1,16 @@
 name: Recipe data
 
-# Downloads the raw recipe sources (Hugging Face is not reachable from every dev machine)
-# and builds the bundled recipe file. Runs when the data tools change, or by hand.
+# Rebuilds the bundled recipe database from the raw sources and checks it matches the
+# committed app/src/main/assets/recipes.db. Runs when the data tools change, or by hand.
+# To update the data: change tools/recipes, run this, download the "recipes-db" artifact and
+# commit it as app/src/main/assets/recipes.db with the new build-stats.json.
 on:
   workflow_dispatch:
   push:
-    branches: ["claude/**"]
-    paths: ["tools/recipes/*.py", ".github/workflows/recipe-data.yml"]
-
-permissions:
-  contents: write
+    branches: [main, "claude/**"]
+    paths: ["tools/recipes/**", ".github/workflows/recipe-data.yml"]
+  pull_request:
+    paths: ["tools/recipes/**", ".github/workflows/recipe-data.yml"]
 
 jobs:
   data:
@@ -19,17 +20,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test the ingredient cleaner
+        run: python -m unittest discover -s tools/recipes -p 'test_*.py' -v
       - run: pip install huggingface_hub
       - name: Download raw sources
-        run: python tools/recipes/fetch_raw.py raw
-      - name: Commit raw sources to the branch (temporary, for local parsing work)
-        if: github.ref_name != 'main'
         run: |
-          mkdir -p tools/recipes/raw
-          cp raw/foodista_filtered/*.json.gz tools/recipes/raw/
-          gzip -c raw/wikibooks-cookbook/recipes_parsed.json > tools/recipes/raw/wikibooks.json.gz
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/recipes/raw
-          git commit -m "Temporary: raw recipe sources [skip ci]"
-          git push
+          python tools/recipes/fetch_raw.py raw
+          mkdir -p raw/flat
+          cp raw/foodista_filtered/*.json.gz raw/flat/
+          gzip -c raw/wikibooks-cookbook/recipes_parsed.json > raw/flat/wikibooks.json.gz
+      - name: Build recipe database
+        run: python tools/recipes/build.py raw/flat out/recipes.db out/build-stats.json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: recipes-db
+          path: out/
+      - name: Check the committed database is up to date
+        run: |
+          want=$(python -c "import json;print(json.load(open('tools/recipes/build-stats.json'))['content_sha1'])")
+          got=$(python -c "import json;print(json.load(open('out/build-stats.json'))['content_sha1'])")
+          echo "committed $want, rebuilt $got"
+          test "$want" = "$got"

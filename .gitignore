@@ -14,3 +14,7 @@
 *.keystore
 *.jks
 build/
+
+# Raw recipe sources (downloaded by tools/recipes/fetch_raw.py)
+raw/
+__pycache__/
