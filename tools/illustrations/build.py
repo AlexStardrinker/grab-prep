@@ -1,10 +1,11 @@
 """Builds the app's food and dish pictures from the drawings in this folder.
 
-    python3 tools/illustrations/build.py
+    python3 tools/illustrations/build.py            everything (needs Playwright and Pillow to measure food colours)
+    python3 tools/illustrations/build.py --dishes   only the dish layers and ArtResources.kt (plain Python)
 
 Writes:
   app/src/main/res/drawable/food_<name>.xml        one picture per canonical food in recipes.db
-  app/src/main/res/drawable/dish_<kind>_<layer>.xml the layers of each kind of dish (see dish_layers.py)
+  app/src/main/res/drawable/dish_<kind>_<n>.xml    the layers of each kind of dish, bottom to top (see dish_layers.py)
   app/src/main/java/com/grabprep/app/ui/art/ArtResources.kt   food name -> drawable, dish layers and slots
   matching/src/main/kotlin/com/grabprep/matching/FoodLooks.kt  each food's colour and whether it can top a dish
 
@@ -96,10 +97,10 @@ def measure_tints(drawings):
     tmp = tempfile.mkdtemp()
     html = os.path.join(tmp, "t.html")
     png = os.path.join(tmp, "t.png")
-    with open(html, "w") as fh:
+    with open(html, "w", newline="\n") as fh:
         fh.write('<html><body style="margin:0">' + "".join(parts) + "</body></html>")
     js = os.path.join(tmp, "t.js")
-    with open(js, "w") as fh:
+    with open(js, "w", newline="\n") as fh:
         fh.write(f"""const {{chromium}} = require('playwright');
 (async () => {{ const b = await chromium.launch(); const p = await b.newPage({{viewport: {{width: {cols * cell}, height: {rows * cell}}}}});
 await p.goto('file://{html}'); await p.screenshot({{path: '{png}', omitBackground: true}}); await b.close(); }})();""")
@@ -123,46 +124,58 @@ def kt_string(s):
 
 
 def main():
+    dishes_only = "--dishes" in sys.argv[1:]
     foods = db_foods()
     missing = [f for f in foods if f not in S]
     if missing:
         sys.exit(f"No drawing for: {missing}")
     os.makedirs(DRAWABLE, exist_ok=True)
     for old in os.listdir(DRAWABLE):
-        if old.startswith(("food_", "dish_")) and old.endswith(".xml"):
+        if old.startswith("dish_" if dishes_only else ("food_", "dish_")) and old.endswith(".xml"):
             os.remove(os.path.join(DRAWABLE, old))
 
+    kinds = write_dishes()
+    write_art_kt(foods, kinds)
+    if not dishes_only:
+        write_foods(foods)
+    total = sum(os.path.getsize(os.path.join(DRAWABLE, f)) for f in os.listdir(DRAWABLE) if f.startswith(("food_", "dish_")))
+    print(f"{len(foods)} foods, {len(kinds)} dish kinds, {total / 1024:.0f} KB of drawables")
+
+
+def write_dishes():
+    """Each dish kind's layers as drawables: kind -> (under [(res, role)], over [(res, role)], slots, hero)."""
+    kinds = {}
+    for kind, build in dish_layers.KINDS.items():
+        spec = build()
+        n = 0
+        stacks = {}
+        for part in ("under", "over"):
+            stacks[part] = []
+            for items, role in spec[part]:
+                res = f"dish_{kind}_{n}"
+                n += 1
+                with open(os.path.join(DRAWABLE, res + ".xml"), "w", newline="\n") as fh:
+                    fh.write(to_vector(items))
+                stacks[part].append((res, role))
+        kinds[kind] = (stacks["under"], stacks["over"], spec["slots"], spec["hero"])
+    with open(os.path.join(DRAWABLE, "dish_cream_swirl.xml"), "w", newline="\n") as fh:
+        fh.write(to_vector(dish_layers.cream_swirl()))
+    return kinds
+
+
+def write_foods(foods):
     drawings, toppable = {}, set()
     for name in foods:
         items, w = S[name]()
         drawings[name] = ground(w) + items
         if not is_pack(S[name]):
             toppable.add(name)
-        with open(os.path.join(DRAWABLE, f"food_{slug(name)}.xml"), "w") as fh:
+        with open(os.path.join(DRAWABLE, f"food_{slug(name)}.xml"), "w", newline="\n") as fh:
             fh.write(to_vector(drawings[name]))
 
     tints = measure_tints({n: S[n]()[0] for n in foods})
     tints.update({k: v for k, v in TINT_OVERRIDES.items() if k in tints})
-
-    kinds = {}
-    for kind, build in dish_layers.KINDS.items():
-        spec = build()
-        layers = {}
-        for layer in ("back", "fill", "mid", "front"):
-            items = spec.get(layer)
-            if items:
-                res = f"dish_{kind}_{layer}"
-                with open(os.path.join(DRAWABLE, res + ".xml"), "w") as fh:
-                    fh.write(to_vector(items))
-                layers[layer] = res
-        kinds[kind] = (layers, spec["slots"], spec["hero"])
-    with open(os.path.join(DRAWABLE, "dish_cream_swirl.xml"), "w") as fh:
-        fh.write(to_vector(dish_layers.cream_swirl()))
-
-    write_art_kt(foods, kinds)
     write_looks_kt(foods, tints, toppable)
-    total = sum(os.path.getsize(os.path.join(DRAWABLE, f)) for f in os.listdir(DRAWABLE) if f.startswith(("food_", "dish_")))
-    print(f"{len(foods)} foods, {len(kinds)} dish kinds, {total / 1024:.0f} KB of drawables")
 
 
 def write_art_kt(foods, kinds):
@@ -177,8 +190,14 @@ def write_art_kt(foods, kinds):
         "/** A food's base point and size on a dish: (x, y) on the 48-unit canvas, scale of the 48-unit food picture. */",
         "data class Slot(val x: Float, val y: Float, val scale: Float)",
         "",
-        "/** The drawables of one kind of dish, bottom to top, and where foods sit on it. */",
-        "data class DishLayers(val back: Int?, val fill: Int?, val mid: Int?, val front: Int?, val slots: List<Slot>, val hero: Slot?)",
+        "/** How the app colours a layer: as drawn, by the dish's colour, or by the dishware colour. */",
+        "enum class Tint { NONE, FILL, WARE }",
+        "",
+        "/** One drawable of a dish and how it is coloured. */",
+        "data class Layer(val res: Int, val tint: Tint)",
+        "",
+        "/** The layers of one kind of dish, bottom to top, under and over its foods, and where the foods sit. */",
+        "data class DishLayers(val under: List<Layer>, val over: List<Layer>, val slots: List<Slot>, val hero: Slot?)",
         "",
         "object ArtResources {",
         "    /** Picture of each canonical food. */",
@@ -189,20 +208,23 @@ def write_art_kt(foods, kinds):
     lines += ["    )", "", "    val creamSwirl: Int = R.drawable.dish_cream_swirl", "",
               "    fun dish(kind: DishKind): DishLayers = when (kind) {"]
 
-    def res(layers, layer):
-        return f"R.drawable.{layers[layer]}" if layer in layers else "null"
+    tints = {"fixed": "Tint.NONE", "fill": "Tint.FILL", "ware": "Tint.WARE"}
+
+    def stack(layers):
+        return "listOf(" + ", ".join(f"Layer(R.drawable.{res}, {tints[role]})" for res, role in layers) + ")"
 
     def slot(s):
         return f"Slot({s[0]}f, {s[1]}f, {s[2]}f)"
 
-    for kind, (layers, slots, hero) in kinds.items():
+    for kind, (under, over, slots, hero) in kinds.items():
         lines.append(f"        DishKind.{kind.upper()} -> DishLayers(")
-        lines.append(f"            {res(layers, 'back')}, {res(layers, 'fill')}, {res(layers, 'mid')}, {res(layers, 'front')},")
+        lines.append(f"            {stack(under)},")
+        lines.append(f"            {stack(over)},")
         lines.append(f"            listOf({', '.join(slot(s) for s in slots)}),")
         lines.append(f"            {slot(hero) if hero else 'null'},")
         lines.append("        )")
     lines += ["    }", "}", ""]
-    with open(ART_KT, "w") as fh:
+    with open(ART_KT, "w", newline="\n") as fh:
         fh.write("\n".join(lines))
 
 
@@ -223,7 +245,7 @@ def write_looks_kt(foods, tints, toppable):
         if n in toppable:
             lines.append(f"        {kt_string(n)},")
     lines += ["    )", "}", ""]
-    with open(LOOKS_KT, "w") as fh:
+    with open(LOOKS_KT, "w", newline="\n") as fh:
         fh.write("\n".join(lines))
 
 

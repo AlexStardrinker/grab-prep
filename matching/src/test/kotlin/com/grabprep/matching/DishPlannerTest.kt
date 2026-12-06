@@ -19,9 +19,67 @@ class DishPlannerTest {
         assertEquals(DishKind.OMELETTE, kind("Spanish Omelet", MealType.BREAKFAST))
         assertEquals(DishKind.PANCAKES, kind("Yeast-Raised Pancakes", MealType.BREAKFAST))
         assertEquals(DishKind.CUPCAKE, kind("Strawberry Vanilla Cupcakes", MealType.SWEET))
-        assertEquals(DishKind.BAKE, kind("Apple Pie", MealType.SWEET))
+        assertEquals(DishKind.PIE, kind("Apple Pie", MealType.SWEET))
         assertEquals(DishKind.JAR, kind("Basil Pesto", MealType.BASICS))
         assertEquals(DishKind.DRINK, kind("Strawberry Watermelon Mint Smoothie", MealType.DRINK))
+    }
+
+    @Test
+    fun sweetsGetTheirOwnVessels() {
+        assertEquals(DishKind.COOKIES, kind("Chocolate Chip Cookies", MealType.SWEET))
+        assertEquals(DishKind.CAKE, kind("Banana Cake With Caramel Icing", MealType.SWEET))
+        assertEquals(DishKind.BARS, kind("Fudge Brownies", MealType.SWEET))
+        assertEquals(DishKind.DONUT, kind("Buttermilk Doughnuts", MealType.SWEET))
+        assertEquals(DishKind.CANDY, kind("Peanut Butter Balls", MealType.SWEET))
+        assertEquals(DishKind.DESSERT, kind("Chocolate Mousse", MealType.SWEET))
+        assertEquals(DishKind.DESSERT, kind("Ginger Ice Cream", MealType.SWEET))
+        assertEquals(DishKind.BREAD, kind("Cinnamon Rolls", MealType.SWEET))
+        assertEquals(DishKind.JAR, kind("Chocolate Cake Frosting", MealType.SWEET))
+    }
+
+    @Test
+    fun savouryDishesGetTheirOwnVessels() {
+        assertEquals(DishKind.PIZZA, kind("BBQ Chicken Pizza"))
+        assertEquals(DishKind.SANDWICH, kind("Veggie Burgers"))
+        assertEquals(DishKind.TACO, kind("Spicy Beef Burrito"))
+        assertEquals(DishKind.SKEWER, kind("Asian Beef Kebabs"))
+        assertEquals(DishKind.PIE, kind("Quiche Lorraine"))
+        assertEquals(DishKind.BREAD, kind("Seven-Grain Bread"))
+        assertEquals(DishKind.BAKE, kind("Baked Ziti"))
+    }
+
+    @Test
+    fun theDishIsNamedBeforeWith() {
+        assertEquals(DishKind.PLATE, kind("Salmon With Cilantro Pesto"))
+        assertEquals(DishKind.NOODLES, kind("Spaghetti with Tuna Sauce"))
+        assertEquals(DishKind.JAR, kind("Easy Pesto", MealType.BASICS))
+    }
+
+    @Test
+    fun bakingFiledAsAMainIsDrawnAsBaking() {
+        val cookies = listOf("butter", "sugar", "eggs", "flour", "vanilla extract")
+        assertEquals(DishKind.COOKIES, DishPlanner.kindOf("Butter Cookies From Scratch", MealType.MAIN, cookies))
+        assertEquals(DishKind.CUPCAKE, DishPlanner.kindOf("Grandma's Treat", MealType.MAIN, cookies))
+        assertEquals(DishKind.BREAD, DishPlanner.kindOf("Basic Bagel", MealType.MAIN, listOf("water", "yeast", "flour", "salt")))
+        assertEquals(DishKind.PLATE, DishPlanner.kindOf("Fried Chicken", MealType.MAIN, listOf("chicken", "flour", "eggs")))
+    }
+
+    @Test
+    fun similarRecipesGetDifferentDishware() {
+        val wares = listOf("Chocolate Chip Cookies", "Best Chocolate Chip Cookies", "Chewy Chocolate Chip Cookies",
+            "Chocolate Chip Cookies II", "Soft Chocolate Chip Cookies", "Easy Chocolate Chip Cookies")
+            .map { DishPlanner.plan(it, MealType.SWEET, listOf("flour", "butter", "sugar", "chocolate chips")).ware }
+        assertTrue(wares.toSet().size >= 3)
+        assertTrue(wares.all { it in DishPlanner.WARE_COLOURS })
+    }
+
+    @Test
+    fun dishwareNeverHidesTheDish() {
+        val plan = DishPlanner.plan("Tomato Soup", MealType.MAIN, listOf("tomatoes", "onion", "salt"))
+        val c = plan.colour!!
+        fun ch(x: Int, s: Int) = (x shr s and 0xFF)
+        val d = listOf(16, 8, 0).maxOf { kotlin.math.abs(ch(c, it) - ch(plan.ware, it)) }
+        assertTrue(d > 90)
     }
 
     @Test

@@ -1,7 +1,7 @@
 """Renders dish pictures the way the app stacks them, from plans dumped by the Kotlin DishPlanner.
 
     python3 preview.py plans.tsv out.png [count]
-plans.tsv rows: id, title, kind, colour hex, hero, toppings (|), creamy
+plans.tsv rows: id, title, kind, colour hex, hero, toppings (|), creamy, dishware colour hex
 """
 import random
 import sys
@@ -26,20 +26,28 @@ def multiply(items, colour):
     return out
 
 
-def compose(kind, colour, hero, toppings, creamy):
+def compose(kind, colour, hero, toppings, creamy, ware="2F8A57"):
     spec = dish_layers.KINDS[kind.lower()]()
-    out = list(spec["back"])
-    if spec["fill"]:
-        out += multiply(spec["fill"], "#" + colour if colour else "#FFFFFF")
+
+    def layer(items, role):
+        if role == "fill":
+            return multiply(items, "#" + colour if colour else "#FFFFFF")
+        if role == "ware":
+            return multiply(items, "#" + ware)
+        return list(items)
+
+    out = []
+    for items, role in spec["under"]:
+        out += layer(items, role)
     if creamy:
         out += dish_layers.cream_swirl()
-    out += spec["mid"]
     if hero and spec["hero"]:
         x, y, k = spec["hero"]
         out += top(S[hero](), x, y, k)
     for food, (x, y, k) in zip(toppings, spec["slots"]):
         out += top(S[food](), x, y, k)
-    out += spec["front"]
+    for items, role in spec["over"]:
+        out += layer(items, role)
     return out
 
 
@@ -49,8 +57,8 @@ def main():
     random.seed(7)
     pick = random.sample(rows, n)
     entries = []
-    for _, title, kind, colour, hero, tops, creamy in pick:
-        entries.append((title[:22], compose(kind, colour, hero or None, [t for t in tops.split("|") if t], creamy == "true")))
+    for _, title, kind, colour, hero, tops, creamy, *ware in pick:
+        entries.append((title[:22], compose(kind, colour, hero or None, [t for t in tops.split("|") if t], creamy == "true", *ware)))
     sheet(entries, "/tmp/preview.svg", cols=9, cell=130)
     png("/tmp/preview.svg", sys.argv[2])
 

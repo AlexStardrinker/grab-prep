@@ -32,30 +32,34 @@ import com.grabprep.matching.MealType
 
 /**
  * A recipe's picture, put together from the recipe itself: its kind of dish picks the bowl, plate,
- * glass or jar, its main food colours what's inside, and its main foods sit on top
- * (see DishPlanner and tools/illustrations). Decorative, so screen readers skip it.
+ * glass or jar, its main food colours what's inside, its main foods sit on top, and the dishware
+ * takes one of a few colours (see DishPlanner and tools/illustrations). Decorative, so screen readers skip it.
  */
 @Composable
 fun DishPicture(title: String, meal: MealType, foods: List<String>, modifier: Modifier = Modifier, size: Dp = 64.dp) {
     val plan = remember(title, meal, foods) { DishPlanner.plan(title, meal, foods) }
     val layers = ArtResources.dish(plan.kind)
-    val tint = plan.colour?.let { Color(0xFF000000.toInt() or it) }
+    val fill = plan.colour?.let { Color(0xFF000000.toInt() or it) }
+    val ware = Color(0xFF000000.toInt() or plan.ware)
     val unit = size / 48f
+    fun tintOf(layer: Layer): Color? = when (layer.tint) {
+        Tint.NONE -> null
+        Tint.FILL -> fill
+        Tint.WARE -> ware
+    }
     Box(modifier.size(size).clearAndSetSemantics {}) {
-        layers.back?.let { Layer(it) }
-        layers.fill?.let { Layer(it, tint) }
-        if (plan.creamy) Layer(ArtResources.creamSwirl)
-        layers.mid?.let { Layer(it) }
+        layers.under.forEach { Drawn(it.res, tintOf(it)) }
+        if (plan.creamy) Drawn(ArtResources.creamSwirl)
         val hero = plan.hero
         val heroSlot = layers.hero
         if (hero != null && heroSlot != null) OnDish(hero, heroSlot, unit)
         plan.toppings.zip(layers.slots).forEach { (food, slot) -> OnDish(food, slot, unit) }
-        layers.front?.let { Layer(it) }
+        layers.over.forEach { Drawn(it.res, tintOf(it)) }
     }
 }
 
 @Composable
-private fun BoxScope.Layer(@DrawableRes res: Int, tint: Color? = null) {
+private fun BoxScope.Drawn(@DrawableRes res: Int, tint: Color? = null) {
     Image(
         painterResource(res),
         contentDescription = null,
