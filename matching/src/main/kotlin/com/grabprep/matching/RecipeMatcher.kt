@@ -33,13 +33,21 @@ class RecipeMatcher(
         PreparedRecipe(recipe, ingredients)
     }
 
-    fun rank(pantry: Collection<String>, options: MatchOptions = MatchOptions()): List<RecipeMatch> {
+    /**
+     * @param useUp a food the user wants to use up ("use this up"): only recipes that use it are returned.
+     */
+    fun rank(pantry: Collection<String>, options: MatchOptions = MatchOptions(), useUp: String? = null): List<RecipeMatch> {
         val have = coveredKeys(pantry)
+        val mustUse = useUp?.let { coveredKeys(listOf(it)) }
         return prepared
+            .filter { recipe -> mustUse == null || recipe.ingredients.any { it.key in mustUse } }
             .map { match(it, have, options) }
             .filter { !options.hideRecipesUsingNothing || it.usedCount > 0 }
             .sortedWith(RANKING)
     }
+
+    /** The normaliser this matcher uses, so callers can compare food names the same way. */
+    val foodNormalizer: IngredientNormalizer get() = normalizer
 
     /**
      * Every recipe ingredient key the pantry satisfies. A specific food also covers the general
