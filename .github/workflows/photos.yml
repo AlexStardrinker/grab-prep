@@ -1,0 +1,28 @@
+name: Food photos
+
+# Generates food photos with an image AI. Needs the OPENAI_API_KEY repository secret.
+# Runs when the prompt lists change on a claude/** branch, or by hand. Photos come out as the
+# "food-photos" artifact; nothing is committed automatically.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/photos/**", ".github/workflows/photos.yml"]
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Generate sample photos
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python tools/photos/generate.py tools/photos/samples.json out/photos
+      - uses: actions/upload-artifact@v5
+        with:
+          name: food-photos
+          path: out/photos/

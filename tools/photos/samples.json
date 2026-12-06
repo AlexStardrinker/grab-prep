@@ -1,0 +1,14 @@
+[
+ {"id": "food-eggs", "kind": "food", "subject": "three brown eggs"},
+ {"id": "food-spinach", "kind": "food", "subject": "a small heap of fresh baby spinach leaves"},
+ {"id": "food-feta", "kind": "food", "subject": "a block of feta cheese with a few crumbles"},
+ {"id": "food-chicken", "kind": "food", "subject": "two raw chicken breasts"},
+ {"id": "food-bell-pepper", "kind": "food", "subject": "one red bell pepper"},
+ {"id": "food-rice", "kind": "food", "subject": "a small bowl of uncooked white rice"},
+ {"id": "dish-frittata", "kind": "dish", "subject": "a vegetable frittata with roasted red pepper and artichoke in a cast iron pan"},
+ {"id": "dish-omelette", "kind": "dish", "subject": "a folded omelette with herbs"},
+ {"id": "dish-fried-rice", "kind": "dish", "subject": "egg fried rice with peas, carrot and spring onion"},
+ {"id": "dish-chicken-curry", "kind": "dish", "subject": "a chicken curry with rice"},
+ {"id": "dish-spaghetti-bolognese", "kind": "dish", "subject": "spaghetti bolognese"},
+ {"id": "dish-greek-salad", "kind": "dish", "subject": "a greek salad with tomato, cucumber, olives and feta"}
+]
