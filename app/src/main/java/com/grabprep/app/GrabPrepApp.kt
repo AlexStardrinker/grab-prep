@@ -1,6 +1,8 @@
 package com.grabprep.app
 
 import android.app.Application
+import com.grabprep.app.billing.BillingRepository
+import com.grabprep.app.billing.UnlockCache
 import com.grabprep.app.data.GrabPrepDatabase
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.SampleRecipes
@@ -15,4 +17,9 @@ class GrabPrepApp : Application() {
     // Built once from the recipe list and reused. Swap SampleRecipes for the real dataset later.
     val recipeMatcher: RecipeMatcher by lazy { RecipeMatcher(SampleRecipes.all) }
     val ingredientSearch: IngredientSearch by lazy { IngredientSearch(SampleRecipes.all) }
+
+    // The one-time unlock. Checked with Google Play each time the app comes to the front.
+    val billing: BillingRepository by lazy {
+        BillingRepository(this, UnlockCache(this), testUnlockAllowed = BuildConfig.DEBUG)
+    }
 }

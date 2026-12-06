@@ -39,6 +39,8 @@ android {
 
     buildFeatures {
         compose = true
+        // BuildConfig.DEBUG turns on the test unlock in debug builds only.
+        buildConfig = true
     }
 }
 
@@ -66,6 +68,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+
+    implementation(libs.play.billing)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -28,3 +28,17 @@ class RecipeTextTest {
         assertTrue(toastie.readyToCook)
     }
 }
+
+class UnlockTextTest {
+    @Test
+    fun countsHiddenRecipes() {
+        assertEquals("1 more recipe matches your kitchen", hiddenRecipesText(1))
+        assertEquals("7 more recipes match your kitchen", hiddenRecipesText(7))
+    }
+
+    @Test
+    fun showsPriceWhenKnown() {
+        assertEquals("Unlock all recipes", unlockButtonText(null))
+        assertEquals("Unlock all recipes for €3.99", unlockButtonText("€3.99"))
+    }
+}
