@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "com.grabprep.app"
-    compileSdk = 36
+    // Current AndroidX/Compose releases need API 37.1+ to compile against. targetSdk stays 36.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.grabprep.app"

@@ -8,7 +8,7 @@ One-time price, no account, works offline.
 - Kotlin, Jetpack Compose (Material 3)
 - Room for the on-device database (no server, no sign-in, no INTERNET permission)
 - Android Gradle Plugin 9.5 with built-in Kotlin, Gradle 9.9, version catalog in `gradle/libs.versions.toml`
-- minSdk 26 (Android 8.0), targetSdk / compileSdk 36
+- minSdk 26 (Android 8.0), targetSdk 36, compileSdk 37.2
 
 ## Run it
 
