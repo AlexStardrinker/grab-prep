@@ -7,6 +7,7 @@ import com.grabprep.app.data.GrabPrepDatabase
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.BundledRecipes
 import com.grabprep.app.data.recipes.RecipeCatalog
+import com.grabprep.app.data.saved.SavedRecipes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ class GrabPrepApp : Application() {
     val database: GrabPrepDatabase by lazy { GrabPrepDatabase.build(this) }
     val pantryRepository: PantryRepository by lazy { PantryRepository(database.pantryItemDao()) }
     val bundledRecipes: BundledRecipes by lazy { BundledRecipes(this) }
+    val savedRecipes: SavedRecipes by lazy { SavedRecipes(this) }
 
     /** The recipe collection, loaded once off the main thread (about 15,000 recipes). */
     val recipeCatalog: Deferred<RecipeCatalog> by lazy {
