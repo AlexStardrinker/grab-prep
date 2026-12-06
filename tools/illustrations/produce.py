@@ -90,7 +90,7 @@ def translate(items, dx, dy):
         def flush():
             if cmd is None:
                 return
-            if cmd in "MLQT":
+            if cmd in "MLQTCS":
                 vals = [float(v) for v in nums]
                 vals = [v + (dx if i % 2 == 0 else dy) for i, v in enumerate(vals)]
                 out.append(cmd + " ".join(f(v) for v in vals))
@@ -138,7 +138,7 @@ def scale_items(items, k, cx=24, cy=42):
             if cmd is None:
                 return
             vals = [float(v) for v in nums]
-            if cmd in "MLQT":
+            if cmd in "MLQTCS":
                 vals = [(cx + (v - cx) * k) if i % 2 == 0 else (cy + (v - cy) * k) for i, v in enumerate(vals)]
             elif cmd == "H":
                 vals = [cx + (v - cx) * k for v in vals]
