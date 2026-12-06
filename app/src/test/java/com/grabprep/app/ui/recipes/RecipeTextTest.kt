@@ -36,11 +36,30 @@ class RecipeTextTest {
     }
 }
 
+class CookTonightTextTest {
+    @Test
+    fun summaryCounts() {
+        assertEquals("dishes you can make now", cookableText(24, MealChip.Dinner))
+        assertEquals("dish you can make now", cookableText(1, MealChip.Dinner))
+        assertEquals("breakfasts you can make now", cookableText(0, MealChip.Breakfast))
+        assertEquals("From 17 foods in your kitchen", summaryDetail(17, null))
+        assertEquals("Using up spinach, from 1 food in your kitchen", summaryDetail(1, "spinach"))
+    }
+
+    @Test
+    fun emptyFilterExplainsWhy() {
+        assertEquals("No sweets match your kitchen yet", noMatchesTitle(CookControls(meal = MealChip.Sweet)))
+        assertEquals("No quick dishes match your kitchen yet", noMatchesTitle(CookControls(quick = true)))
+        assertEquals("No dishes use up kale yet", noMatchesTitle(CookControls(useUp = "kale")))
+    }
+}
+
 class UnlockTextTest {
     @Test
     fun countsHiddenRecipes() {
-        assertEquals("1 more recipe matches your kitchen", hiddenRecipesText(1))
-        assertEquals("7 more recipes match your kitchen", hiddenRecipesText(7))
+        assertEquals("1 more recipe in the full app", hiddenRecipesText(1))
+        assertEquals("7 more recipes in the full app", hiddenRecipesText(7))
+        assertEquals("21 more dinners in the full app", hiddenRecipesText(21, MealChip.Dinner.noun))
     }
 
     @Test

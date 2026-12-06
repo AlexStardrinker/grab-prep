@@ -12,53 +12,113 @@ import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.RecipeCatalog
+import com.grabprep.matching.BuyOneThing
+import com.grabprep.matching.KitchenInsights
+import com.grabprep.matching.MealType
 import com.grabprep.matching.RecipeFilter
 import com.grabprep.matching.RecipeMatch
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
-/** What the Recipes tab shows: the matches this user can see, and the unlock offer if any. */
+/** The meal chips on Cook tonight. One is always selected; Dinner is the default. */
+enum class MealChip(
+    val label: String,
+    /** For "21 more dinners in the full app". */
+    val noun: String,
+    /** For "24 dishes you can make now" and "1 dish you can make now". */
+    val many: String,
+    val one: String,
+    val meals: Set<MealType>,
+) {
+    Dinner("Dinner", "dinners", "dishes", "dish", RecipeFilter.DINNER),
+    Breakfast("Breakfast", "breakfasts", "breakfasts", "breakfast", setOf(MealType.BREAKFAST)),
+    Sweet("Sweet", "sweets", "sweets", "sweet", setOf(MealType.SWEET)),
+    Drinks("Drinks", "drinks", "drinks", "drink", setOf(MealType.DRINK)),
+    Basics("Sauces and dips", "sauces and dips", "sauces and dips", "sauce or dip", setOf(MealType.BASICS)),
+}
+
+/** What the user has picked above the list. */
+data class CookControls(
+    val meal: MealChip = MealChip.Dinner,
+    val quick: Boolean = false,
+    /** A kitchen food to use up, or null. */
+    val useUp: String? = null,
+    /** How many matches to show; grows with "Show more". */
+    val shownLimit: Int = RecipesViewModel.PAGE,
+)
+
+/** What Cook tonight shows: the matches this user can see, the summary, and the unlock offer if any. */
 data class RecipesUiState(
     /** False until the recipe collection has loaded (a fraction of a second after launch). */
     val loaded: Boolean = true,
+    val controls: CookControls = CookControls(),
+    val kitchenFoods: List<String> = emptyList(),
+    /** Dishes in the current filter needing nothing you don't have. */
+    val cookableNow: Int = 0,
     val matches: List<RecipeMatch> = emptyList(),
-    /** Matches beyond the [RecipesViewModel.MAX_SHOWN] shown to unlocked users. */
+    /** Matches beyond the ones shown; "Show more" reveals them. */
     val notShownCount: Int = 0,
     /** Matches the free version hides; the unlock would show them. */
     val hiddenCount: Int = 0,
+    val buyOneThing: BuyOneThing? = null,
     val unlockStatus: UnlockStatus = UnlockStatus.Locked,
     /** The unlock price as Google Play shows it, or null before it loads. */
     val price: String? = null,
     val testUnlocked: Boolean = false,
 )
 
-/** Recipes ranked against what's in the kitchen, updated whenever the kitchen changes. */
+/** Recipes ranked against what's in the kitchen, updated whenever the kitchen or the filters change. */
 class RecipesViewModel(
     pantryRepository: PantryRepository,
     catalog: Deferred<RecipeCatalog>,
     private val billing: BillingRepository,
 ) : ViewModel() {
-    private val ranked = combine(pantryRepository.items, flow { emit(catalog.await()) }) { items, catalog ->
-        // Real food first: drinks, sweets and sauces stay out of the list (filters for them come next).
-        val filter = RecipeFilter()
-        catalog.matcher.rank(items.map { it.name }).filter { filter.accepts(it.recipe) }
+    private val controls = MutableStateFlow(CookControls())
+
+    private class Ranked(
+        val kitchen: List<String>,
+        val matches: List<RecipeMatch>,
+        val cookableNow: Int,
+        val buy: BuyOneThing?,
+    )
+
+    private val ranked = combine(
+        pantryRepository.items,
+        flow { emit(catalog.await()) },
+        controls,
+    ) { items, catalog, c ->
+        val kitchen = items.map { it.name }
+        // A food to use up that has since left the kitchen no longer applies.
+        val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
+        val filter = RecipeFilter(meals = c.meal.meals, maxMinutes = if (c.quick) QUICK_MINUTES else null)
+        val matches = catalog.matcher.rank(kitchen, useUp = useUp).filter { filter.accepts(it.recipe) }
+        Ranked(
+            kitchen = kitchen,
+            matches = matches,
+            cookableNow = KitchenInsights.cookableNow(matches),
+            buy = if (useUp == null) KitchenInsights.buyOneThing(matches, catalog.matcher.foodNormalizer) else null,
+        )
     }.flowOn(Dispatchers.Default)
 
-    val state: StateFlow<RecipesUiState> = combine(ranked, billing.status, billing.price) { all, status, price ->
-        val limited = FreeTier.limit(all, unlocked = status == UnlockStatus.Unlocked)
-        // The best matches are all anyone scrolls through; a list of thousands helps nobody.
-        val shown = limited.visible.take(MAX_SHOWN)
+    val state: StateFlow<RecipesUiState> = combine(ranked, controls, billing.status, billing.price) { r, c, status, price ->
+        val limited = FreeTier.limit(r.matches, unlocked = status == UnlockStatus.Unlocked)
+        val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
+            controls = c,
+            kitchenFoods = r.kitchen,
+            cookableNow = r.cookableNow,
             matches = shown,
             notShownCount = limited.visible.size - shown.size,
             hiddenCount = limited.hiddenCount,
+            buyOneThing = r.buy,
             unlockStatus = status,
             price = price,
             testUnlocked = billing.testUnlocked,
@@ -66,6 +126,14 @@ class RecipesViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipesUiState(loaded = false))
 
     val notice: StateFlow<String?> = billing.notice
+
+    fun selectMeal(meal: MealChip) = controls.update { it.copy(meal = meal, shownLimit = PAGE) }
+
+    fun toggleQuick() = controls.update { it.copy(quick = !it.quick, shownLimit = PAGE) }
+
+    fun useUp(food: String?) = controls.update { it.copy(useUp = food, shownLimit = PAGE) }
+
+    fun showMore() = controls.update { it.copy(shownLimit = it.shownLimit + PAGE) }
 
     fun buy(activity: Activity) = billing.buy(activity)
 
@@ -76,7 +144,9 @@ class RecipesViewModel(
     fun clearNotice() = billing.clearNotice()
 
     companion object {
-        const val MAX_SHOWN = 200
+        /** A short list: the best few are what anyone reads. "Show more" adds another page. */
+        const val PAGE = 20
+        const val QUICK_MINUTES = 30
 
         val Factory = viewModelFactory {
             initializer {
