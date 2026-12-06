@@ -18,4 +18,12 @@ kotlin {
 
 dependencies {
     testImplementation(libs.junit)
+    // Lets tests read the bundled recipe collection (app/src/main/assets/recipes.db).
+    testImplementation(libs.sqlite.jdbc)
+}
+
+tasks.test {
+    testLogging {
+        showStandardStreams = true
+    }
 }

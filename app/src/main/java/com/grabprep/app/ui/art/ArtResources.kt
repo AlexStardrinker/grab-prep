@@ -7,8 +7,14 @@ import com.grabprep.matching.DishKind
 /** A food's base point and size on a dish: (x, y) on the 48-unit canvas, scale of the 48-unit food picture. */
 data class Slot(val x: Float, val y: Float, val scale: Float)
 
-/** The drawables of one kind of dish, bottom to top, and where foods sit on it. */
-data class DishLayers(val back: Int?, val fill: Int?, val mid: Int?, val front: Int?, val slots: List<Slot>, val hero: Slot?)
+/** How the app colours a layer: as drawn, by the dish's colour, or by the dishware colour. */
+enum class Tint { NONE, FILL, WARE }
+
+/** One drawable of a dish and how it is coloured. */
+data class Layer(val res: Int, val tint: Tint)
+
+/** The layers of one kind of dish, bottom to top, under and over its foods, and where the foods sit. */
+data class DishLayers(val under: List<Layer>, val over: List<Layer>, val slots: List<Slot>, val hero: Slot?)
 
 object ArtResources {
     /** Picture of each canonical food. */
@@ -401,63 +407,147 @@ object ArtResources {
 
     fun dish(kind: DishKind): DishLayers = when (kind) {
         DishKind.SOUP -> DishLayers(
-            R.drawable.dish_soup_back, R.drawable.dish_soup_fill, null, R.drawable.dish_soup_front,
+            listOf(Layer(R.drawable.dish_soup_0, Tint.NONE), Layer(R.drawable.dish_soup_1, Tint.FILL)),
+            listOf(Layer(R.drawable.dish_soup_2, Tint.WARE), Layer(R.drawable.dish_soup_3, Tint.NONE)),
             listOf(Slot(15f, 27f, 0.27f), Slot(30f, 26.5f, 0.27f), Slot(24f, 23.5f, 0.27f)),
             null,
         )
         DishKind.CURRY -> DishLayers(
-            R.drawable.dish_curry_back, R.drawable.dish_curry_fill, null, R.drawable.dish_curry_front,
+            listOf(Layer(R.drawable.dish_curry_0, Tint.NONE), Layer(R.drawable.dish_curry_1, Tint.FILL)),
+            listOf(Layer(R.drawable.dish_curry_2, Tint.WARE), Layer(R.drawable.dish_curry_3, Tint.NONE)),
             listOf(Slot(26f, 26f, 0.27f), Slot(16f, 26.5f, 0.27f), Slot(31f, 24.5f, 0.27f)),
             null,
         )
         DishKind.GRAIN -> DishLayers(
-            R.drawable.dish_grain_back, R.drawable.dish_grain_fill, null, R.drawable.dish_grain_front,
+            listOf(Layer(R.drawable.dish_grain_0, Tint.NONE), Layer(R.drawable.dish_grain_1, Tint.FILL)),
+            listOf(Layer(R.drawable.dish_grain_2, Tint.WARE), Layer(R.drawable.dish_grain_3, Tint.NONE)),
             listOf(Slot(16f, 24.5f, 0.3f), Slot(31f, 24.5f, 0.28f), Slot(24f, 22f, 0.32f)),
             Slot(24f, 23f, 0.45f),
         )
         DishKind.SALAD -> DishLayers(
-            R.drawable.dish_salad_back, null, R.drawable.dish_salad_mid, R.drawable.dish_salad_front,
+            listOf(Layer(R.drawable.dish_salad_0, Tint.NONE), Layer(R.drawable.dish_salad_1, Tint.NONE)),
+            listOf(Layer(R.drawable.dish_salad_2, Tint.WARE), Layer(R.drawable.dish_salad_3, Tint.NONE)),
             listOf(Slot(15f, 25.5f, 0.27f), Slot(24f, 23f, 0.27f), Slot(32f, 25.5f, 0.27f), Slot(20f, 27.5f, 0.27f)),
             null,
         )
         DishKind.PLATE -> DishLayers(
-            R.drawable.dish_plate_back, null, null, null,
+            listOf(Layer(R.drawable.dish_plate_0, Tint.NONE), Layer(R.drawable.dish_plate_1, Tint.WARE)),
+            listOf(),
             listOf(Slot(13.5f, 35f, 0.28f), Slot(34.5f, 35f, 0.28f), Slot(24f, 37.5f, 0.28f)),
             Slot(24f, 36.5f, 0.72f),
         )
         DishKind.OMELETTE -> DishLayers(
-            R.drawable.dish_omelette_back, R.drawable.dish_omelette_fill, R.drawable.dish_omelette_mid, null,
+            listOf(Layer(R.drawable.dish_omelette_0, Tint.NONE), Layer(R.drawable.dish_omelette_1, Tint.WARE), Layer(R.drawable.dish_omelette_2, Tint.FILL), Layer(R.drawable.dish_omelette_3, Tint.NONE)),
+            listOf(),
             listOf(Slot(31f, 37f, 0.26f), Slot(14f, 37f, 0.26f), Slot(23f, 29.5f, 0.24f)),
             null,
         )
         DishKind.NOODLES -> DishLayers(
-            R.drawable.dish_noodles_back, R.drawable.dish_noodles_fill, null, null,
+            listOf(Layer(R.drawable.dish_noodles_0, Tint.NONE), Layer(R.drawable.dish_noodles_1, Tint.WARE), Layer(R.drawable.dish_noodles_2, Tint.NONE), Layer(R.drawable.dish_noodles_3, Tint.FILL)),
+            listOf(),
             listOf(Slot(21f, 32f, 0.32f), Slot(29f, 31.5f, 0.32f), Slot(16f, 35f, 0.3f), Slot(32f, 35.5f, 0.3f)),
             null,
         )
         DishKind.PANCAKES -> DishLayers(
-            R.drawable.dish_pancakes_back, R.drawable.dish_pancakes_fill, R.drawable.dish_pancakes_mid, null,
+            listOf(Layer(R.drawable.dish_pancakes_0, Tint.NONE), Layer(R.drawable.dish_pancakes_1, Tint.WARE), Layer(R.drawable.dish_pancakes_2, Tint.NONE), Layer(R.drawable.dish_pancakes_3, Tint.FILL), Layer(R.drawable.dish_pancakes_4, Tint.NONE)),
+            listOf(),
             listOf(Slot(30.5f, 24f, 0.25f), Slot(17f, 24.5f, 0.25f), Slot(35f, 37f, 0.25f), Slot(12.5f, 37f, 0.25f)),
             null,
         )
         DishKind.DRINK -> DishLayers(
-            R.drawable.dish_drink_back, R.drawable.dish_drink_fill, R.drawable.dish_drink_mid, null,
+            listOf(Layer(R.drawable.dish_drink_0, Tint.NONE), Layer(R.drawable.dish_drink_1, Tint.WARE), Layer(R.drawable.dish_drink_2, Tint.NONE), Layer(R.drawable.dish_drink_3, Tint.FILL), Layer(R.drawable.dish_drink_4, Tint.NONE)),
+            listOf(),
             listOf(Slot(32.5f, 15f, 0.3f), Slot(18f, 14.5f, 0.22f)),
             null,
         )
         DishKind.CUPCAKE -> DishLayers(
-            R.drawable.dish_cupcake_back, R.drawable.dish_cupcake_fill, R.drawable.dish_cupcake_mid, null,
+            listOf(Layer(R.drawable.dish_cupcake_0, Tint.NONE), Layer(R.drawable.dish_cupcake_1, Tint.WARE), Layer(R.drawable.dish_cupcake_2, Tint.NONE), Layer(R.drawable.dish_cupcake_3, Tint.FILL), Layer(R.drawable.dish_cupcake_4, Tint.NONE)),
+            listOf(),
             listOf(Slot(25f, 18f, 0.3f)),
             null,
         )
         DishKind.BAKE -> DishLayers(
-            R.drawable.dish_bake_back, R.drawable.dish_bake_fill, null, R.drawable.dish_bake_front,
+            listOf(Layer(R.drawable.dish_bake_0, Tint.NONE), Layer(R.drawable.dish_bake_1, Tint.WARE), Layer(R.drawable.dish_bake_2, Tint.FILL)),
+            listOf(Layer(R.drawable.dish_bake_3, Tint.WARE), Layer(R.drawable.dish_bake_4, Tint.NONE)),
             listOf(Slot(16f, 29.5f, 0.27f), Slot(31f, 29.5f, 0.27f), Slot(24f, 27.5f, 0.27f)),
             null,
         )
         DishKind.JAR -> DishLayers(
-            R.drawable.dish_jar_back, R.drawable.dish_jar_fill, R.drawable.dish_jar_mid, null,
+            listOf(Layer(R.drawable.dish_jar_0, Tint.NONE), Layer(R.drawable.dish_jar_1, Tint.FILL), Layer(R.drawable.dish_jar_2, Tint.NONE), Layer(R.drawable.dish_jar_3, Tint.WARE), Layer(R.drawable.dish_jar_4, Tint.NONE)),
+            listOf(),
             listOf(Slot(34f, 42f, 0.36f), Slot(14f, 42f, 0.32f)),
+            null,
+        )
+        DishKind.COOKIES -> DishLayers(
+            listOf(Layer(R.drawable.dish_cookies_0, Tint.NONE), Layer(R.drawable.dish_cookies_1, Tint.WARE), Layer(R.drawable.dish_cookies_2, Tint.FILL), Layer(R.drawable.dish_cookies_3, Tint.NONE)),
+            listOf(),
+            listOf(Slot(23.5f, 27.4f, 0.26f), Slot(12.5f, 37f, 0.26f), Slot(36f, 38.5f, 0.24f)),
+            null,
+        )
+        DishKind.CAKE -> DishLayers(
+            listOf(Layer(R.drawable.dish_cake_0, Tint.NONE), Layer(R.drawable.dish_cake_1, Tint.WARE), Layer(R.drawable.dish_cake_2, Tint.NONE), Layer(R.drawable.dish_cake_3, Tint.FILL), Layer(R.drawable.dish_cake_4, Tint.NONE)),
+            listOf(),
+            listOf(Slot(20f, 19.2f, 0.26f), Slot(29f, 19.8f, 0.26f), Slot(24.5f, 17.6f, 0.22f)),
+            null,
+        )
+        DishKind.BARS -> DishLayers(
+            listOf(Layer(R.drawable.dish_bars_0, Tint.NONE), Layer(R.drawable.dish_bars_1, Tint.WARE), Layer(R.drawable.dish_bars_2, Tint.FILL), Layer(R.drawable.dish_bars_3, Tint.NONE)),
+            listOf(),
+            listOf(Slot(21.5f, 24.8f, 0.24f), Slot(27.5f, 30.4f, 0.22f), Slot(15.5f, 29.6f, 0.22f)),
+            null,
+        )
+        DishKind.DONUT -> DishLayers(
+            listOf(Layer(R.drawable.dish_donut_0, Tint.NONE), Layer(R.drawable.dish_donut_1, Tint.WARE), Layer(R.drawable.dish_donut_2, Tint.NONE), Layer(R.drawable.dish_donut_3, Tint.FILL), Layer(R.drawable.dish_donut_4, Tint.NONE)),
+            listOf(),
+            listOf(Slot(30.5f, 27.5f, 0.22f), Slot(36.5f, 38f, 0.24f), Slot(12f, 37.5f, 0.24f)),
+            null,
+        )
+        DishKind.CANDY -> DishLayers(
+            listOf(Layer(R.drawable.dish_candy_0, Tint.NONE), Layer(R.drawable.dish_candy_1, Tint.WARE), Layer(R.drawable.dish_candy_2, Tint.NONE), Layer(R.drawable.dish_candy_3, Tint.FILL), Layer(R.drawable.dish_candy_4, Tint.NONE)),
+            listOf(),
+            listOf(Slot(19.3f, 25.6f, 0.2f), Slot(28.7f, 25.6f, 0.2f), Slot(24f, 31.6f, 0.2f)),
+            null,
+        )
+        DishKind.PIE -> DishLayers(
+            listOf(Layer(R.drawable.dish_pie_0, Tint.NONE), Layer(R.drawable.dish_pie_1, Tint.WARE), Layer(R.drawable.dish_pie_2, Tint.FILL), Layer(R.drawable.dish_pie_3, Tint.NONE)),
+            listOf(Layer(R.drawable.dish_pie_4, Tint.WARE), Layer(R.drawable.dish_pie_5, Tint.NONE)),
+            listOf(Slot(18f, 27.5f, 0.22f), Slot(30f, 27.5f, 0.22f)),
+            null,
+        )
+        DishKind.DESSERT -> DishLayers(
+            listOf(Layer(R.drawable.dish_dessert_0, Tint.NONE), Layer(R.drawable.dish_dessert_1, Tint.WARE), Layer(R.drawable.dish_dessert_2, Tint.NONE), Layer(R.drawable.dish_dessert_3, Tint.FILL), Layer(R.drawable.dish_dessert_4, Tint.NONE)),
+            listOf(),
+            listOf(Slot(26f, 15f, 0.26f), Slot(19.5f, 15.4f, 0.22f)),
+            null,
+        )
+        DishKind.BREAD -> DishLayers(
+            listOf(Layer(R.drawable.dish_bread_0, Tint.NONE), Layer(R.drawable.dish_bread_1, Tint.NONE), Layer(R.drawable.dish_bread_2, Tint.WARE), Layer(R.drawable.dish_bread_3, Tint.NONE), Layer(R.drawable.dish_bread_4, Tint.FILL), Layer(R.drawable.dish_bread_5, Tint.NONE)),
+            listOf(),
+            listOf(Slot(20f, 22.6f, 0.22f), Slot(28.5f, 22.6f, 0.22f), Slot(11f, 39.5f, 0.24f)),
+            null,
+        )
+        DishKind.PIZZA -> DishLayers(
+            listOf(Layer(R.drawable.dish_pizza_0, Tint.NONE), Layer(R.drawable.dish_pizza_1, Tint.WARE), Layer(R.drawable.dish_pizza_2, Tint.NONE), Layer(R.drawable.dish_pizza_3, Tint.FILL), Layer(R.drawable.dish_pizza_4, Tint.NONE)),
+            listOf(),
+            listOf(Slot(17.5f, 31f, 0.22f), Slot(29.5f, 30.5f, 0.22f), Slot(23.5f, 34.4f, 0.22f), Slot(24f, 28.8f, 0.2f)),
+            null,
+        )
+        DishKind.SANDWICH -> DishLayers(
+            listOf(Layer(R.drawable.dish_sandwich_0, Tint.NONE), Layer(R.drawable.dish_sandwich_1, Tint.WARE), Layer(R.drawable.dish_sandwich_2, Tint.NONE), Layer(R.drawable.dish_sandwich_3, Tint.NONE)),
+            listOf(Layer(R.drawable.dish_sandwich_4, Tint.NONE)),
+            listOf(Slot(16f, 31.4f, 0.24f), Slot(32f, 31.4f, 0.24f), Slot(24f, 32f, 0.24f)),
+            Slot(24f, 31.2f, 0.36f),
+        )
+        DishKind.TACO -> DishLayers(
+            listOf(Layer(R.drawable.dish_taco_0, Tint.NONE), Layer(R.drawable.dish_taco_1, Tint.WARE), Layer(R.drawable.dish_taco_2, Tint.NONE), Layer(R.drawable.dish_taco_3, Tint.NONE)),
+            listOf(Layer(R.drawable.dish_taco_4, Tint.NONE)),
+            listOf(Slot(14f, 23.6f, 0.26f), Slot(34f, 23.6f, 0.26f), Slot(24f, 23.4f, 0.26f)),
+            Slot(24f, 24.4f, 0.34f),
+        )
+        DishKind.SKEWER -> DishLayers(
+            listOf(Layer(R.drawable.dish_skewer_0, Tint.NONE), Layer(R.drawable.dish_skewer_1, Tint.WARE), Layer(R.drawable.dish_skewer_2, Tint.NONE)),
+            listOf(),
+            listOf(Slot(11.5f, 38.6f, 0.3f), Slot(19.2f, 36.6f, 0.3f), Slot(26.9f, 34.6f, 0.3f), Slot(34.6f, 32.6f, 0.3f)),
             null,
         )
     }

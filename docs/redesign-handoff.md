@@ -41,6 +41,10 @@ random results (sauces, spice blends, cocktails), cluttered lists, and subscript
 - Step 5 notes: the recipe page shows "You have X of Y" with swaps (`matching/Swaps.kt`) and a food picture per line;
   hearts are stored in a small preferences file (`data/saved/SavedRecipes.kt`); cook mode (`ui/cook/CookModeScreen.kt`)
   finds timers with `matching/StepTimers.kt` and keeps the screen on. "Serves" is not shown: the recipe data has no servings.
+- Dish variety (after step 5): 12 more dish kinds drawn (cookies, cake, bars, donut, sweets, pie, pudding cup, bread,
+  pizza, burger/sandwich, taco/wrap, skewers) and six dishware colours picked per recipe, so far fewer recipes share
+  one picture (largest group was 278 recipes). `DishVarietyTest` prints the counts on CI and fails if one picture is
+  shared by more than 40 recipes. Dish layers can be rebuilt without Playwright: `python tools/illustrations/build.py --dishes`.
 - Next: step 6 (polish). Open product items: more realistic dish pictures (Lucas to choose), Google Play account.
 
 ## Notes
