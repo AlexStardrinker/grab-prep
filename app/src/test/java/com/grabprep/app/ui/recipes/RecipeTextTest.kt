@@ -52,6 +52,14 @@ class CookTonightTextTest {
         assertEquals("No quick dishes match your kitchen yet", noMatchesTitle(CookControls(quick = true)))
         assertEquals("No dishes use up kale yet", noMatchesTitle(CookControls(useUp = "kale")))
     }
+
+    @Test
+    fun searchSaysHowManyMatch() {
+        assertEquals("1 recipe matches \"lasagne\"", searchSummary(1, "lasagne"))
+        assertEquals("12 recipes match \"curry\"", searchSummary(12, "curry"))
+        assertEquals("recipes", CookControls(query = "curry").noun)
+        assertEquals("dinners", CookControls().noun)
+    }
 }
 
 class UnlockTextTest {
