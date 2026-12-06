@@ -2,6 +2,7 @@ package com.grabprep.app.ui.recipes
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +35,7 @@ import com.grabprep.matching.RecipeMatcher
 
 @Composable
 fun RecipesScreen(
+    onOpenRecipe: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipesViewModel = viewModel(factory = RecipesViewModel.Factory),
 ) {
@@ -46,6 +49,7 @@ fun RecipesScreen(
         onRestore = viewModel::restore,
         onDismissNotice = viewModel::clearNotice,
         onResetTestUnlock = viewModel::resetTestUnlock,
+        onOpenRecipe = onOpenRecipe,
         modifier = modifier,
     )
 }
@@ -59,7 +63,12 @@ fun RecipesContent(
     onRestore: () -> Unit = {},
     onDismissNotice: () -> Unit = {},
     onResetTestUnlock: () -> Unit = {},
+    onOpenRecipe: (String) -> Unit = {},
 ) {
+    if (!state.loaded) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
     val matches = state.matches
     val (ready, more) = matches.partition { it.readyToCook }
     LazyColumn(
@@ -80,11 +89,21 @@ fun RecipesContent(
         }
         if (ready.isNotEmpty()) {
             item(key = "header-ready") { SectionHeader("Ready to cook") }
-            items(ready, key = { it.recipe.id }) { RecipeCard(it) }
+            items(ready, key = { it.recipe.id }) { RecipeCard(it, onOpenRecipe) }
         }
         if (more.isNotEmpty()) {
             item(key = "header-more") { SectionHeader("Need a few more things") }
-            items(more, key = { it.recipe.id }) { RecipeCard(it) }
+            items(more, key = { it.recipe.id }) { RecipeCard(it, onOpenRecipe) }
+        }
+        if (state.notShownCount > 0) {
+            item(key = "not-shown") {
+                Text(
+                    "Showing the best ${matches.size} of ${matches.size + state.notShownCount} recipes. " +
+                        "Add more food to narrow them down.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (state.unlockStatus == UnlockStatus.Pending) {
             item(key = "pending") { PendingCard() }
@@ -161,8 +180,8 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun RecipeCard(match: RecipeMatch) {
-    Card(Modifier.fillMaxWidth()) {
+private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit) {
+    Card(onClick = { onOpenRecipe(match.recipe.id) }, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(match.recipe.title, style = MaterialTheme.typography.titleMedium)
             Text(usesText(match), style = MaterialTheme.typography.bodyMedium)
@@ -194,6 +213,6 @@ private fun RecipesContentPreview() {
     GrabPrepTheme {
         val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
         val limited = FreeTier.limit(all, unlocked = false)
-        RecipesContent(RecipesUiState(limited.visible, limited.hiddenCount, price = "\$3.99"))
+        RecipesContent(RecipesUiState(matches = limited.visible, hiddenCount = limited.hiddenCount, price = "\$3.99"))
     }
 }

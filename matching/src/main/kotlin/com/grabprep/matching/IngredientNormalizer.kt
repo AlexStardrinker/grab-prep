@@ -23,6 +23,27 @@ class IngredientNormalizer(
     }
 
     companion object {
+        /**
+         * A normalizer that also knows the bundled recipe data's alias table (other name -> food
+         * name used in recipes), on top of [DEFAULT_ALIASES]. An alias is skipped when it would
+         * redirect a food that recipes use under its own name, so "cheese" never turns into
+         * "cheddar cheese".
+         */
+        fun withAliasTable(aliasTable: Map<String, String>, recipeFoods: Collection<String>): IngredientNormalizer {
+            val plain = IngredientNormalizer(aliases = emptyMap())
+            val foodKeys = recipeFoods.map(plain::key).toHashSet()
+            val merged = HashMap<String, String>()
+            fun put(alias: String, target: String) {
+                val from = plain.key(alias)
+                val to = plain.key(target)
+                if (from.isEmpty() || to.isEmpty() || from == to || from in foodKeys || from in merged) return
+                merged[from] = to
+            }
+            aliasTable.forEach { (alias, target) -> put(alias, target) }
+            DEFAULT_ALIASES.forEach { (alias, target) -> put(alias, target) }
+            return IngredientNormalizer(merged)
+        }
+
         private val NON_LETTERS = Regex("[^a-z ]")
 
         /** Words that describe preparation or size, not which food it is. */

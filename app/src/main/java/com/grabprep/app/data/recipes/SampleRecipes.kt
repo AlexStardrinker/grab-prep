@@ -4,8 +4,8 @@ import com.grabprep.matching.Recipe
 import com.grabprep.matching.RecipeIngredient
 
 /**
- * A small hand-written recipe list so the app works end to end.
- * Placeholder: it gets replaced by the bundled offline dataset once that import exists.
+ * A small hand-written recipe list for Compose previews and unit tests.
+ * The app itself uses the bundled collection (see [BundledRecipes]).
  */
 object SampleRecipes {
     private fun recipe(id: String, title: String, vararg ingredients: String, optional: List<String> = emptyList()) =
