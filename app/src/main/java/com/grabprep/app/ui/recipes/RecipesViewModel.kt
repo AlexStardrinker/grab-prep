@@ -92,14 +92,16 @@ class RecipesViewModel(
 
     private val ranked = combine(
         pantryRepository.items,
+        pantryRepository.avoided,
         flow { emit(catalog.await()) },
         controls,
-    ) { items, catalog, c ->
-        val kitchen = items.map { it.name }
+    ) { items, avoided, catalog, c ->
+        // Foods marked "ran out" stay on the fridge door but don't count.
+        val kitchen = items.filterNot { it.ranOut }.map { it.name }
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
         val filter = RecipeFilter(meals = c.meal.meals, maxMinutes = if (c.quick) QUICK_MINUTES else null)
-        val matches = catalog.matcher.rank(kitchen, useUp = useUp).filter { filter.accepts(it.recipe) }
+        val matches = catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
         Ranked(
             kitchen = kitchen,
             matches = matches,

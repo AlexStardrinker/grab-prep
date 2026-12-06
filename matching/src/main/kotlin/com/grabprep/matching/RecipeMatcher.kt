@@ -35,12 +35,22 @@ class RecipeMatcher(
 
     /**
      * @param useUp a food the user wants to use up ("use this up"): only recipes that use it are returned.
+     * @param avoid foods the user never wants ("foods I avoid"): recipes using any of them, even as a
+     *   garnish, are left out. Avoiding "cheese" also hides "cheddar cheese"; avoiding "peanuts" hides
+     *   "peanut butter"; avoiding "butter" does not hide "peanut butter".
      */
-    fun rank(pantry: Collection<String>, options: MatchOptions = MatchOptions(), useUp: String? = null): List<RecipeMatch> {
+    fun rank(
+        pantry: Collection<String>,
+        options: MatchOptions = MatchOptions(),
+        useUp: String? = null,
+        avoid: Collection<String> = emptyList(),
+    ): List<RecipeMatch> {
         val have = coveredKeys(pantry)
         val mustUse = useUp?.let { coveredKeys(listOf(it)) }
+        val avoidKeys = avoid.map(normalizer::key).filter { it.isNotEmpty() }
         return prepared
             .filter { recipe -> mustUse == null || recipe.ingredients.any { it.key in mustUse } }
+            .filter { recipe -> avoidKeys.isEmpty() || recipe.ingredients.none { avoids(it.key, avoidKeys) } }
             .map { match(it, have, options) }
             .filter { !options.hideRecipesUsingNothing || it.usedCount > 0 }
             .sortedWith(RANKING)
@@ -68,6 +78,17 @@ class RecipeMatcher(
             }
         }
         return covered
+    }
+
+    private fun avoids(ingredientKey: String, avoidKeys: List<String>): Boolean = avoidKeys.any { avoided ->
+        when {
+            ingredientKey == avoided -> true
+            // Whole words only: "egg" is not in "eggplant".
+            !" $ingredientKey ".contains(" $avoided ") -> false
+            // "peanut butter" is not butter, but it is peanuts.
+            ingredientKey in compoundKeys && ingredientKey.endsWith(" $avoided") -> false
+            else -> true
+        }
     }
 
     private fun match(recipe: PreparedRecipe, have: Set<String>, options: MatchOptions): RecipeMatch {
