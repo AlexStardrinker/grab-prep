@@ -5,7 +5,42 @@ data class Recipe(
     val id: String,
     val title: String,
     val ingredients: List<RecipeIngredient>,
+    val meal: MealType = MealType.MAIN,
+    /** About how long it takes, or null when the recipe doesn't say. */
+    val minutes: Int? = null,
+    val stepCount: Int = 0,
 )
+
+/** What kind of dish a recipe is (worked out by tools/recipes/enrich.py). */
+enum class MealType(val code: String) {
+    MAIN("main"),
+    SIDE("side"),
+    BREAKFAST("breakfast"),
+    SWEET("sweet"),
+    DRINK("drink"),
+
+    /** Sauces, dressings, dips, spice mixes, doughs: made to use in another dish. */
+    BASICS("basics"),
+    ;
+
+    companion object {
+        fun fromCode(code: String?): MealType = entries.firstOrNull { it.code == code } ?: MAIN
+    }
+}
+
+/** Which recipes a list shows. The default is real food for tonight: no drinks, sweets or sauces. */
+data class RecipeFilter(
+    val meals: Set<MealType> = DINNER,
+    /** Only recipes known to take at most this long. */
+    val maxMinutes: Int? = null,
+) {
+    fun accepts(recipe: Recipe): Boolean =
+        recipe.meal in meals && (maxMinutes == null || (recipe.minutes != null && recipe.minutes <= maxMinutes))
+
+    companion object {
+        val DINNER: Set<MealType> = setOf(MealType.MAIN, MealType.SIDE)
+    }
+}
 
 /**
  * One ingredient line of a recipe, already reduced to a food name ("onion", not "2 onions, diced").

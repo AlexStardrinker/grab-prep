@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
+import com.grabprep.matching.MealType
 import com.grabprep.matching.Recipe
 import java.io.File
 
@@ -19,12 +20,15 @@ class BundledRecipes(private val context: Context) {
     /** All recipes as the matcher needs them (id, title, food names), plus the alias table. */
     fun loadCatalog(): RecipeCatalog {
         val recipes = ArrayList<Recipe>(16_000)
-        db.rawQuery("SELECT id, title, foods FROM recipe", null).use { c ->
+        db.rawQuery("SELECT id, title, foods, meal, minutes, step_count FROM recipe", null).use { c ->
             while (c.moveToNext()) {
                 recipes += Recipe(
                     id = c.getLong(0).toString(),
                     title = c.getString(1),
                     ingredients = RecipeRows.parseFoods(c.getString(2)),
+                    meal = MealType.fromCode(c.getString(3)),
+                    minutes = if (c.isNull(4)) null else c.getInt(4),
+                    stepCount = c.getInt(5),
                 )
             }
         }
@@ -38,7 +42,7 @@ class BundledRecipes(private val context: Context) {
     fun detail(id: String): RecipeDetail? {
         val rowId = id.toLongOrNull() ?: return null
         val sql = """
-            SELECT r.title, r.author, r.url, r.ingredients, r.steps, s.id, s.name, s.licence, s.licence_url, r.foods
+            SELECT r.title, r.author, r.url, r.ingredients, r.steps, s.id, s.name, s.licence, s.licence_url, r.foods, r.minutes
             FROM recipe r JOIN source s ON s.id = r.source WHERE r.id = ?
         """.trimIndent()
         return db.rawQuery(sql, arrayOf(rowId.toString())).use { c ->
@@ -52,6 +56,7 @@ class BundledRecipes(private val context: Context) {
                 steps = RecipeRows.parseSteps(c.getString(4)),
                 source = RecipeSource(c.getString(5), c.getString(6), c.getString(7), c.getString(8)),
                 foods = RecipeRows.parseFoods(c.getString(9)).map { it.name },
+                minutes = if (c.isNull(10)) null else c.getInt(10),
             )
         }
     }
