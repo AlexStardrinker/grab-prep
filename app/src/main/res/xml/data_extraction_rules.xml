@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: back up and transfer the pantry database so it survives a phone change. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="grabprep.db" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="grabprep.db" />
+    </device-transfer>
+</data-extraction-rules>
