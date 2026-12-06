@@ -41,31 +41,20 @@ class BundledRecipes(private val context: Context) {
 
     fun detail(id: String): RecipeDetail? {
         val rowId = id.toLongOrNull() ?: return null
-        val sql = """
-            SELECT r.title, r.author, r.url, r.ingredients, r.steps, s.id, s.name, s.licence, s.licence_url, r.foods, r.minutes
-            FROM recipe r JOIN source s ON s.id = r.source WHERE r.id = ?
-        """.trimIndent()
+        val sql = "SELECT title, ingredients, steps, foods, minutes, meal FROM recipe WHERE id = ?"
         return db.rawQuery(sql, arrayOf(rowId.toString())).use { c ->
             if (!c.moveToFirst()) return@use null
             RecipeDetail(
                 id = id,
                 title = c.getString(0),
-                author = c.getString(1),
-                url = c.getString(2),
-                ingredients = RecipeRows.parseIngredientLines(c.getString(3)),
-                steps = RecipeRows.parseSteps(c.getString(4)),
-                source = RecipeSource(c.getString(5), c.getString(6), c.getString(7), c.getString(8)),
-                foods = RecipeRows.parseFoods(c.getString(9)).map { it.name },
-                minutes = if (c.isNull(10)) null else c.getInt(10),
+                ingredients = RecipeRows.parseIngredientLines(c.getString(1)),
+                steps = RecipeRows.parseSteps(c.getString(2)),
+                foods = RecipeRows.parseFoods(c.getString(3)).map { it.name },
+                minutes = if (c.isNull(4)) null else c.getInt(4),
+                meal = MealType.fromCode(c.getString(5)),
             )
         }
     }
-
-    /** Recipe count per source, for the credits screen. */
-    fun countsBySource(): Map<String, Int> =
-        db.rawQuery("SELECT source, COUNT(*) FROM recipe GROUP BY source", null).use { c ->
-            buildMap { while (c.moveToNext()) put(c.getString(0), c.getInt(1)) }
-        }
 
     private fun open(): SQLiteDatabase {
         val file = File(context.noBackupFilesDir, DB_NAME)
