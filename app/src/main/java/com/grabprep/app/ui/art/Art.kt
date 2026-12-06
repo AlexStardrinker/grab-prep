@@ -1,0 +1,111 @@
+package com.grabprep.app.ui.art
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.grabprep.app.ui.theme.GrabPrepTheme
+import com.grabprep.app.ui.theme.Palette
+import com.grabprep.app.ui.theme.plateColor
+import com.grabprep.matching.DishPlanner
+import com.grabprep.matching.FoodGroups
+import com.grabprep.matching.MealType
+
+/**
+ * A recipe's picture, put together from the recipe itself: its kind of dish picks the bowl, plate,
+ * glass or jar, its main food colours what's inside, and its main foods sit on top
+ * (see DishPlanner and tools/illustrations). Decorative, so screen readers skip it.
+ */
+@Composable
+fun DishPicture(title: String, meal: MealType, foods: List<String>, modifier: Modifier = Modifier, size: Dp = 64.dp) {
+    val plan = remember(title, meal, foods) { DishPlanner.plan(title, meal, foods) }
+    val layers = ArtResources.dish(plan.kind)
+    val tint = plan.colour?.let { Color(0xFF000000.toInt() or it) }
+    val unit = size / 48f
+    Box(modifier.size(size).clearAndSetSemantics {}) {
+        layers.back?.let { Layer(it) }
+        layers.fill?.let { Layer(it, tint) }
+        if (plan.creamy) Layer(ArtResources.creamSwirl)
+        layers.mid?.let { Layer(it) }
+        val hero = plan.hero
+        val heroSlot = layers.hero
+        if (hero != null && heroSlot != null) OnDish(hero, heroSlot, unit)
+        plan.toppings.zip(layers.slots).forEach { (food, slot) -> OnDish(food, slot, unit) }
+        layers.front?.let { Layer(it) }
+    }
+}
+
+@Composable
+private fun BoxScope.Layer(@DrawableRes res: Int, tint: Color? = null) {
+    Image(
+        painterResource(res),
+        contentDescription = null,
+        modifier = Modifier.matchParentSize(),
+        colorFilter = tint?.let { ColorFilter.tint(it, BlendMode.Modulate) },
+    )
+}
+
+/** A food shrunk onto the dish: its picture's base point (24, 42) lands on the slot. */
+@Composable
+private fun OnDish(food: String, slot: Slot, unit: Dp) {
+    val res = ArtResources.foods[food] ?: return
+    Image(
+        painterResource(res),
+        contentDescription = null,
+        modifier = Modifier
+            .offset(x = unit * (slot.x - 24f * slot.scale), y = unit * (slot.y - 42f * slot.scale))
+            .size(unit * (48f * slot.scale)),
+    )
+}
+
+/** A food's own picture, or a coloured dot with its first letter for a food that has none. */
+@Composable
+fun FoodPicture(food: String, modifier: Modifier = Modifier, size: Dp = 40.dp, alpha: Float = 1f) {
+    val res = ArtResources.foods[food.trim().lowercase()]
+    if (res != null) {
+        Image(painterResource(res), contentDescription = null, modifier = modifier.size(size), alpha = alpha)
+    } else {
+        Box(
+            modifier.size(size).clearAndSetSemantics {}.padding(size / 8).background(FoodGroups.of(food).plateColor().copy(alpha = alpha), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                food.trim().take(1).uppercase(),
+                style = MaterialTheme.typography.titleMedium,
+                color = Palette.Aubergine.copy(alpha = alpha),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DishPicturePreview() {
+    GrabPrepTheme {
+        DishPicture(
+            "Cream of Tomato Soup",
+            MealType.MAIN,
+            listOf("tomatoes", "onion", "butter", "garlic", "cream", "mint"),
+            size = 160.dp,
+        )
+    }
+}

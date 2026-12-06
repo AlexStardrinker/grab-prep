@@ -2,6 +2,7 @@ package com.grabprep.app.ui.recipes
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,7 @@ import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.RecipeRows
 import com.grabprep.app.data.recipes.SampleRecipes
 import com.grabprep.app.ui.components.EmptyState
-import com.grabprep.app.ui.components.Plate
+import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.BuyOneThing
@@ -392,7 +393,12 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Plate(foods, size = 52.dp)
+            Box(
+                Modifier.size(68.dp).background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.Center,
+            ) {
+                DishPicture(match.recipe.title, match.recipe.meal, foods, size = 64.dp)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(match.recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
