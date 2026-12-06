@@ -39,10 +39,6 @@ android {
     }
 }
 
-kotlin {
-    jvmToolchain(17)
-}
-
 ksp {
     // Keep Room's schema history in git so future database migrations can be checked.
     arg("room.schemaLocation", "$projectDir/schemas")
