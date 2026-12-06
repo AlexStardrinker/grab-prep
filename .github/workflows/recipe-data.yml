@@ -6,7 +6,10 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/**"]
-    paths: ["tools/recipes/**", ".github/workflows/recipe-data.yml"]
+    paths: ["tools/recipes/*.py", ".github/workflows/recipe-data.yml"]
+
+permissions:
+  contents: write
 
 jobs:
   data:
@@ -19,8 +22,14 @@ jobs:
       - run: pip install huggingface_hub
       - name: Download raw sources
         run: python tools/recipes/fetch_raw.py raw
-      - uses: actions/upload-artifact@v5
-        with:
-          name: recipe-raw
-          path: raw/
-          retention-days: 7
+      - name: Commit raw sources to the branch (temporary, for local parsing work)
+        if: github.ref_name != 'main'
+        run: |
+          mkdir -p tools/recipes/raw
+          cp raw/foodista_filtered/*.json.gz tools/recipes/raw/
+          gzip -c raw/wikibooks-cookbook/recipes_parsed.json > tools/recipes/raw/wikibooks.json.gz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/recipes/raw
+          git commit -m "Temporary: raw recipe sources [skip ci]"
+          git push
