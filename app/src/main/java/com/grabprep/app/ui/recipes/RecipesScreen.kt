@@ -213,6 +213,6 @@ private fun RecipesContentPreview() {
     GrabPrepTheme {
         val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
         val limited = FreeTier.limit(all, unlocked = false)
-        RecipesContent(RecipesUiState(limited.visible, limited.hiddenCount, price = "\$3.99"))
+        RecipesContent(RecipesUiState(matches = limited.visible, hiddenCount = limited.hiddenCount, price = "\$3.99"))
     }
 }
