@@ -17,14 +17,21 @@ class RecipeTextTest {
     @Test
     fun describesWhatYouHaveAndWhatIsMissing() {
         val toastie = matcher.rank(listOf("bread", "cheese")).first { it.recipe.id == "grilled-cheese" }
-        assertEquals("Uses 2 of your foods: bread, cheese", usesText(toastie))
-        assertEquals("Missing: butter", missingText(toastie))
+        assertEquals("Uses bread, cheese", usesText(toastie))
+        assertEquals("Needs butter", statusText(toastie))
+    }
+
+    @Test
+    fun countsSeveralMissingFoods() {
+        val pancakes = matcher.rank(listOf("eggs")).first { it.recipe.id == "pancakes" }
+        assertEquals("Needs ${pancakes.missing.size} more", statusText(pancakes))
+        assertTrue(pancakes.missing.size > 1)
     }
 
     @Test
     fun saysWhenNothingIsMissing() {
         val toastie = matcher.rank(listOf("bread", "cheese", "butter")).first { it.recipe.id == "grilled-cheese" }
-        assertEquals("You have everything", missingText(toastie))
+        assertEquals("You have everything", statusText(toastie))
         assertTrue(toastie.readyToCook)
     }
 }

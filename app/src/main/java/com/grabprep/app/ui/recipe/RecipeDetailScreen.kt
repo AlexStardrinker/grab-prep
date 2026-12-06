@@ -2,6 +2,8 @@ package com.grabprep.app.ui.recipe
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +20,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -31,6 +35,8 @@ import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.data.recipes.IngredientLine
 import com.grabprep.app.data.recipes.RecipeDetail
 import com.grabprep.app.data.recipes.RecipeSource
+import com.grabprep.app.ui.components.BackBar
+import com.grabprep.app.ui.components.Plate
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,19 +48,22 @@ private sealed interface DetailState {
 }
 
 @Composable
-fun RecipeDetailScreen(recipeId: String, modifier: Modifier = Modifier) {
+fun RecipeDetailScreen(recipeId: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val app = LocalContext.current.applicationContext as GrabPrepApp
     val state by produceState<DetailState>(DetailState.Loading, recipeId) {
         value = withContext(Dispatchers.IO) {
             app.bundledRecipes.detail(recipeId)?.let { DetailState.Loaded(it) } ?: DetailState.NotFound
         }
     }
-    when (val s = state) {
-        DetailState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+    Column(modifier) {
+        BackBar(onBack = onBack)
+        when (val s = state) {
+            DetailState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            DetailState.NotFound -> Text("This recipe could not be found.", Modifier.padding(16.dp))
+            is DetailState.Loaded -> RecipeDetailContent(s.detail)
         }
-        DetailState.NotFound -> Text("This recipe could not be found.", modifier.padding(16.dp))
-        is DetailState.Loaded -> RecipeDetailContent(s.detail, modifier)
     }
 }
 
@@ -62,10 +71,21 @@ fun RecipeDetailScreen(recipeId: String, modifier: Modifier = Modifier) {
 fun RecipeDetailContent(detail: RecipeDetail, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        item { Text(detail.title, style = MaterialTheme.typography.headlineSmall) }
+        item {
+            Box(Modifier.fillMaxWidth().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
+                Plate(detail.foods, size = 112.dp)
+            }
+        }
+        item {
+            Text(
+                detail.title,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
         item {
             Text(
                 "By ${detail.author} · ${detail.source.name}",
@@ -93,9 +113,8 @@ fun RecipeDetailContent(detail: RecipeDetail, modifier: Modifier = Modifier) {
 private fun SectionTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 12.dp),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
     )
 }
 
@@ -130,6 +149,7 @@ private fun RecipeDetailPreview() {
                 author = "Wikibooks contributors",
                 url = "https://en.wikibooks.org/wiki/Cookbook:Omelette",
                 source = RecipeSource("wikibooks", "Wikibooks Cookbook", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+                foods = listOf("eggs", "cheese", "butter"),
                 ingredients = listOf(IngredientLine("For the eggs", true), IngredientLine("2 eggs", false), IngredientLine("30 g cheese, grated", false)),
                 steps = listOf("Beat the eggs.", "Cook in butter, add the cheese and fold."),
             ),

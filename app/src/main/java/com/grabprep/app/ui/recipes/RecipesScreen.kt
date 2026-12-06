@@ -1,6 +1,7 @@
 package com.grabprep.app.ui.recipes
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,20 +16,31 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.grabprep.app.R
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.SampleRecipes
+import com.grabprep.app.ui.components.EmptyState
+import com.grabprep.app.ui.components.Plate
+import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.RecipeMatch
 import com.grabprep.matching.RecipeMatcher
@@ -36,6 +48,8 @@ import com.grabprep.matching.RecipeMatcher
 @Composable
 fun RecipesScreen(
     onOpenRecipe: (String) -> Unit,
+    onOpenCredits: () -> Unit,
+    onGoToKitchen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipesViewModel = viewModel(factory = RecipesViewModel.Factory),
 ) {
@@ -50,6 +64,8 @@ fun RecipesScreen(
         onDismissNotice = viewModel::clearNotice,
         onResetTestUnlock = viewModel::resetTestUnlock,
         onOpenRecipe = onOpenRecipe,
+        onOpenCredits = onOpenCredits,
+        onGoToKitchen = onGoToKitchen,
         modifier = modifier,
     )
 }
@@ -64,26 +80,52 @@ fun RecipesContent(
     onDismissNotice: () -> Unit = {},
     onResetTestUnlock: () -> Unit = {},
     onOpenRecipe: (String) -> Unit = {},
+    onOpenCredits: () -> Unit = {},
+    onGoToKitchen: () -> Unit = {},
 ) {
-    if (!state.loaded) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        return
+    Column(modifier.fillMaxSize()) {
+        ScreenTitle("Cook tonight") {
+            IconButton(onClick = onOpenCredits) {
+                Icon(painterResource(R.drawable.ic_settings), contentDescription = "About and credits")
+            }
+        }
+        if (!state.loaded) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Column
+        }
+        RecipeList(state, notice, onBuy, onRestore, onDismissNotice, onResetTestUnlock, onOpenRecipe, onGoToKitchen)
     }
+}
+
+@Composable
+private fun RecipeList(
+    state: RecipesUiState,
+    notice: String?,
+    onBuy: () -> Unit,
+    onRestore: () -> Unit,
+    onDismissNotice: () -> Unit,
+    onResetTestUnlock: () -> Unit,
+    onOpenRecipe: (String) -> Unit,
+    onGoToKitchen: () -> Unit,
+) {
     val matches = state.matches
     val (ready, more) = matches.partition { it.readyToCook }
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (notice != null) {
             item(key = "notice") { NoticeCard(notice, onDismissNotice) }
         }
-        if (matches.isEmpty()) {
+        if (matches.isEmpty() && state.hiddenCount == 0) {
             item(key = "empty") {
-                Text(
-                    "Add the food you have in My kitchen, and recipes you can make will show up here.",
-                    style = MaterialTheme.typography.bodyLarge,
+                EmptyState(
+                    icon = R.drawable.ic_kitchen,
+                    title = "What's in your kitchen?",
+                    body = "Add a few foods you have at home, and the dishes you can cook tonight show up here.",
+                    actionLabel = "Add food",
+                    onAction = onGoToKitchen,
                 )
             }
         }
@@ -122,7 +164,8 @@ fun RecipesContent(
 private fun UnlockCard(hiddenCount: Int, price: String?, onBuy: () -> Unit, onRestore: () -> Unit) {
     Card(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = CardDefaults.cardColors(containerColor = GrabPrepTheme.extra.panel, contentColor = GrabPrepTheme.extra.onPanel),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(hiddenRecipesText(hiddenCount), style = MaterialTheme.typography.titleMedium)
@@ -141,7 +184,10 @@ private fun UnlockCard(hiddenCount: Int, price: String?, onBuy: () -> Unit, onRe
 
 @Composable
 private fun PendingCard() {
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = GrabPrepTheme.extra.panel, contentColor = GrabPrepTheme.extra.onPanel),
+    ) {
         Text(
             "Your payment is being processed. Every recipe unlocks as soon as it clears.",
             style = MaterialTheme.typography.bodyMedium,
@@ -154,7 +200,10 @@ private fun PendingCard() {
 private fun NoticeCard(text: String, onDismiss: () -> Unit) {
     Card(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
     ) {
         Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -173,39 +222,54 @@ internal fun unlockButtonText(price: String?): String =
 private fun SectionHeader(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp).semantics { heading() },
     )
 }
 
 @Composable
 private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit) {
-    Card(onClick = { onOpenRecipe(match.recipe.id) }, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(match.recipe.title, style = MaterialTheme.typography.titleMedium)
-            Text(usesText(match), style = MaterialTheme.typography.bodyMedium)
-            Text(
-                missingText(match),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (match.missing.isEmpty()) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-            )
+    val foods = remember(match.recipe.id) { match.recipe.ingredients.map { it.name } }
+    Card(
+        onClick = { onOpenRecipe(match.recipe.id) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Plate(foods, size = 52.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(match.recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    statusText(match),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (match.missing.isEmpty()) GrabPrepTheme.extra.have else MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    usesText(match),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
 
-internal fun usesText(match: RecipeMatch): String {
-    val n = match.usedCount
-    val foods = if (n == 1) "food" else "foods"
-    return "Uses $n of your $foods: ${match.used.joinToString(", ")}"
+/** "You have everything", "Needs butter", or "Needs 3 more". */
+internal fun statusText(match: RecipeMatch): String = when (match.missing.size) {
+    0 -> "You have everything"
+    1 -> "Needs ${match.missing.first()}"
+    else -> "Needs ${match.missing.size} more"
 }
 
-internal fun missingText(match: RecipeMatch): String =
-    if (match.missing.isEmpty()) "You have everything" else "Missing: ${match.missing.joinToString(", ")}"
+internal fun usesText(match: RecipeMatch): String = "Uses ${match.used.joinToString(", ")}"
 
 @Preview(showBackground = true)
 @Composable

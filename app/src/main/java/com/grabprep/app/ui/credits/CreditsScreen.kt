@@ -23,27 +23,31 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.grabprep.app.GrabPrepApp
+import com.grabprep.app.ui.components.BackBar
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** "Recipe sources and licences": the attribution the recipe licences ask for. */
 @Composable
-fun CreditsScreen(modifier: Modifier = Modifier) {
+fun CreditsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val app = LocalContext.current.applicationContext as GrabPrepApp
     val counts by produceState(emptyMap<String, Int>()) {
         value = withContext(Dispatchers.IO) { app.bundledRecipes.countsBySource() }
     }
-    CreditsContent(counts, modifier)
+    Column(modifier) {
+        BackBar(onBack = onBack, title = "About and credits")
+        CreditsContent(counts)
+    }
 }
 
 @Composable
 fun CreditsContent(counts: Map<String, Int>, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Recipe sources and licences", style = MaterialTheme.typography.headlineSmall)
+        Text("Recipe sources and licences", style = MaterialTheme.typography.titleLarge)
         Text(
             "Grab&Prep's recipes come from two open recipe collections. Each recipe page names its author " +
                 "and links to the original.",
@@ -77,6 +81,27 @@ fun CreditsContent(counts: Map<String, Int>, modifier: Modifier = Modifier) {
             "Recipes were reformatted, introductions and photos were left out, and each ingredient was given " +
                 "a simple food name so the app can match recipes to the food you have. The original wording " +
                 "of ingredients and steps is kept. No endorsement by the authors or sources is implied.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+
+        Text("Font", style = MaterialTheme.typography.titleMedium)
+        Text(
+            link(
+                "Grab&Prep uses the Figtree typeface, copyright 2022 The Figtree Project Authors, used under the ",
+                "SIL Open Font License 1.1",
+                "https://openfontlicense.org/",
+                ".",
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text("Icons", style = MaterialTheme.typography.titleMedium)
+        Text(
+            link(
+                "Icons from Google's Material Icons, used under the ",
+                "Apache License 2.0",
+                "https://www.apache.org/licenses/LICENSE-2.0",
+                ".",
+            ),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
