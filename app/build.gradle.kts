@@ -15,10 +15,22 @@ android {
         applicationId = "com.grabprep.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // CI run number, so each test build installs as a newer version.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // Shared debug key (standard public "android" passwords, NOT a release key) so every
+        // CI build installs as an update over the previous one on test phones.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
