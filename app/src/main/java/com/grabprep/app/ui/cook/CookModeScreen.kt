@@ -193,7 +193,7 @@ private fun TimerButton(timer: CookTimer, now: Long, onClick: () -> Unit) {
             .background(if (done) Palette.Tomato else Palette.Saffron, MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
             .heightIn(min = 64.dp)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
