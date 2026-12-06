@@ -1,25 +1,33 @@
 package com.grabprep.app.ui.recipes
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.grabprep.app.billing.FreeTier
+import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.SampleRecipes
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.RecipeMatch
@@ -31,41 +39,54 @@ fun RecipesScreen(
     modifier: Modifier = Modifier,
     viewModel: RecipesViewModel = viewModel(factory = RecipesViewModel.Factory),
 ) {
-    when (val state = viewModel.state.collectAsStateWithLifecycle().value) {
-        RecipesState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-        is RecipesState.Ready -> RecipesContent(
-            matches = state.matches,
-            totalMatches = state.totalMatches,
-            onOpenRecipe = onOpenRecipe,
-            modifier = modifier,
-        )
-    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val notice by viewModel.notice.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    RecipesContent(
+        state = state,
+        notice = notice,
+        onBuy = { activity?.let(viewModel::buy) },
+        onRestore = viewModel::restore,
+        onDismissNotice = viewModel::clearNotice,
+        onResetTestUnlock = viewModel::resetTestUnlock,
+        onOpenRecipe = onOpenRecipe,
+        modifier = modifier,
+    )
 }
 
 @Composable
 fun RecipesContent(
-    matches: List<RecipeMatch>,
+    state: RecipesUiState,
     modifier: Modifier = Modifier,
-    totalMatches: Int = matches.size,
+    notice: String? = null,
+    onBuy: () -> Unit = {},
+    onRestore: () -> Unit = {},
+    onDismissNotice: () -> Unit = {},
+    onResetTestUnlock: () -> Unit = {},
     onOpenRecipe: (String) -> Unit = {},
 ) {
-    if (matches.isEmpty()) {
-        Text(
-            "Add the food you have in My kitchen, and recipes you can make will show up here.",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = modifier.padding(16.dp),
-        )
+    if (!state.loaded) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-
+    val matches = state.matches
     val (ready, more) = matches.partition { it.readyToCook }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (notice != null) {
+            item(key = "notice") { NoticeCard(notice, onDismissNotice) }
+        }
+        if (matches.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    "Add the food you have in My kitchen, and recipes you can make will show up here.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
         if (ready.isNotEmpty()) {
             item(key = "header-ready") { SectionHeader("Ready to cook") }
             items(ready, key = { it.recipe.id }) { RecipeCard(it, onOpenRecipe) }
@@ -74,17 +95,79 @@ fun RecipesContent(
             item(key = "header-more") { SectionHeader("Need a few more things") }
             items(more, key = { it.recipe.id }) { RecipeCard(it, onOpenRecipe) }
         }
-        if (totalMatches > matches.size) {
-            item(key = "footer-more") {
+        if (state.notShownCount > 0) {
+            item(key = "not-shown") {
                 Text(
-                    "Showing the best ${matches.size} of $totalMatches recipes. Add more food to narrow them down.",
+                    "Showing the best ${matches.size} of ${matches.size + state.notShownCount} recipes. " +
+                        "Add more food to narrow them down.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+        if (state.unlockStatus == UnlockStatus.Pending) {
+            item(key = "pending") { PendingCard() }
+        } else if (state.hiddenCount > 0) {
+            item(key = "unlock") { UnlockCard(state.hiddenCount, state.price, onBuy, onRestore) }
+        }
+        if (state.testUnlocked) {
+            item(key = "reset-test") {
+                TextButton(onClick = onResetTestUnlock) { Text("Turn off test unlock") }
+            }
+        }
     }
 }
+
+@Composable
+private fun UnlockCard(hiddenCount: Int, price: String?, onBuy: () -> Unit, onRestore: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(hiddenRecipesText(hiddenCount), style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Unlock Grab&Prep once to see every recipe that fits your kitchen. " +
+                    "One payment, no subscription, no account.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(price)) }
+            TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
+                Text("Already bought it? Restore purchase")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingCard() {
+    Card(Modifier.fillMaxWidth()) {
+        Text(
+            "Your payment is being processed. Every recipe unlocks as soon as it clears.",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun NoticeCard(text: String, onDismiss: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onDismiss) { Text("OK") }
+        }
+    }
+}
+
+internal fun hiddenRecipesText(hiddenCount: Int): String =
+    if (hiddenCount == 1) "1 more recipe matches your kitchen" else "$hiddenCount more recipes match your kitchen"
+
+internal fun unlockButtonText(price: String?): String =
+    if (price == null) "Unlock all recipes" else "Unlock all recipes for $price"
 
 @Composable
 private fun SectionHeader(text: String) {
@@ -128,6 +211,8 @@ internal fun missingText(match: RecipeMatch): String =
 @Composable
 private fun RecipesContentPreview() {
     GrabPrepTheme {
-        RecipesContent(RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes")))
+        val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
+        val limited = FreeTier.limit(all, unlocked = false)
+        RecipesContent(RecipesUiState(limited.visible, limited.hiddenCount, price = "\$3.99"))
     }
 }

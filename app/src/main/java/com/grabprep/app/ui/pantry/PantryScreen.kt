@@ -120,11 +120,12 @@ fun PantryContent(
             LazyColumn {
                 items(items, key = { it.id }) { item ->
                     ListItem(
-                        headlineContent = { Text(item.name) },
                         trailingContent = {
                             TextButton(onClick = { onRemove(item) }) { Text("Remove") }
                         },
-                    )
+                    ) {
+                        Text(item.name)
+                    }
                     HorizontalDivider()
                 }
             }

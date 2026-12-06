@@ -14,6 +14,7 @@
 *.keystore
 *.jks
 build/
+!/app/debug.keystore
 
 # Raw recipe sources (downloaded by tools/recipes/fetch_raw.py)
 raw/

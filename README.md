@@ -61,3 +61,10 @@ checks it matches the committed one. Its `recipes-db` artifact is the file to co
 
 Room schema history is exported to `app/schemas/` and should be committed, so future
 database versions can ship tested migrations instead of wiping users' pantries.
+
+## Try it on a phone
+
+Every green build of `main` publishes the debug APK to the rolling **latest** release:
+https://github.com/AlexStardrinker/grab-prep/releases/latest/download/grabprep.apk
+(the repo is private, so the phone's browser must be signed in to GitHub). Builds share a
+committed debug key (`app/debug.keystore`, not a release key), so each one installs as an update.

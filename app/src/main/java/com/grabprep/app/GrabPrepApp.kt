@@ -1,6 +1,8 @@
 package com.grabprep.app
 
 import android.app.Application
+import com.grabprep.app.billing.BillingRepository
+import com.grabprep.app.billing.UnlockCache
 import com.grabprep.app.data.GrabPrepDatabase
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.BundledRecipes
@@ -22,6 +24,11 @@ class GrabPrepApp : Application() {
     /** The recipe collection, loaded once off the main thread (about 15,000 recipes). */
     val recipeCatalog: Deferred<RecipeCatalog> by lazy {
         appScope.async(Dispatchers.IO) { bundledRecipes.loadCatalog() }
+    }
+
+    // The one-time unlock. Checked with Google Play each time the app comes to the front.
+    val billing: BillingRepository by lazy {
+        BillingRepository(this, UnlockCache(this), testUnlockAllowed = BuildConfig.DEBUG)
     }
 
     override fun onCreate() {

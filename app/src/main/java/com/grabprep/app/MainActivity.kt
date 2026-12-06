@@ -37,6 +37,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Picks up purchases made or cleared while the app was in the background, and refunds.
+        (application as GrabPrepApp).billing.refresh()
+    }
 }
 
 private val TABS = listOf("My kitchen", "Recipes")
