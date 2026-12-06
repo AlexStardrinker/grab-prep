@@ -18,9 +18,10 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clean_line import clean, is_section_header  # noqa: E402
 from vocab import Vocab, norm, DROP  # noqa: E402
+from enrich import enrich_db  # noqa: E402
 
 # Bump when the database layout changes; the app re-copies the file when this differs.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MIN_INGREDIENTS = 3
 MAX_INGREDIENTS = 25
 MAX_STEPS_CHARS = 5000
@@ -232,6 +233,10 @@ def build(raw_dir: str, out_path: str):
             aliases[alias_key] = canon
     db.executemany("INSERT INTO alias VALUES (?,?)", sorted(aliases.items()))
     db.commit()
+    db.close()
+    # Meal type, cooking time and step count (columns meal, minutes, step_count).
+    stats.update(enrich_db(out_path))
+    db = sqlite3.connect(out_path)
     db.execute("VACUUM")
     db.close()
     stats["recipes_total"] = len(rows)

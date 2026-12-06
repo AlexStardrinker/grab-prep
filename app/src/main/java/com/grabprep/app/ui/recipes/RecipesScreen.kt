@@ -29,7 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,11 +41,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grabprep.app.R
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
+import com.grabprep.app.data.recipes.RecipeRows
 import com.grabprep.app.data.recipes.SampleRecipes
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.components.Plate
 import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
+import com.grabprep.matching.Recipe
 import com.grabprep.matching.RecipeMatch
 import com.grabprep.matching.RecipeMatcher
 
@@ -246,9 +252,20 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(match.recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    statusText(match),
+                    buildAnnotatedString {
+                        withStyle(
+                            SpanStyle(
+                                color = if (match.missing.isEmpty()) GrabPrepTheme.extra.have else MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                        ) { append(statusText(match)) }
+                        val facts = factsText(match.recipe)
+                        if (facts.isNotEmpty()) append("  ·  $facts")
+                    },
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (match.missing.isEmpty()) GrabPrepTheme.extra.have else MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     usesText(match),
@@ -268,6 +285,12 @@ internal fun statusText(match: RecipeMatch): String = when (match.missing.size) 
     1 -> "Needs ${match.missing.first()}"
     else -> "Needs ${match.missing.size} more"
 }
+
+/** "25 min · 6 steps"; parts the recipe doesn't state are left out. */
+internal fun factsText(recipe: Recipe): String = listOfNotNull(
+    recipe.minutes?.let { RecipeRows.durationText(it) },
+    recipe.stepCount.takeIf { it > 0 }?.let { if (it == 1) "1 step" else "$it steps" },
+).joinToString(" · ")
 
 internal fun usesText(match: RecipeMatch): String = "Uses ${match.used.joinToString(", ")}"
 

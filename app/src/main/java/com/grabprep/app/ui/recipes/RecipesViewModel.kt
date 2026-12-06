@@ -12,6 +12,7 @@ import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.RecipeCatalog
+import com.grabprep.matching.RecipeFilter
 import com.grabprep.matching.RecipeMatch
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +46,9 @@ class RecipesViewModel(
     private val billing: BillingRepository,
 ) : ViewModel() {
     private val ranked = combine(pantryRepository.items, flow { emit(catalog.await()) }) { items, catalog ->
-        catalog.matcher.rank(items.map { it.name })
+        // Real food first: drinks, sweets and sauces stay out of the list (filters for them come next).
+        val filter = RecipeFilter()
+        catalog.matcher.rank(items.map { it.name }).filter { filter.accepts(it.recipe) }
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<RecipesUiState> = combine(ranked, billing.status, billing.price) { all, status, price ->
