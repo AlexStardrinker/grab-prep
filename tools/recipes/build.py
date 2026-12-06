@@ -158,6 +158,7 @@ def pick_best(rows: list[tuple], limit: int) -> list[tuple]:
 
 
 def build(raw_dir: str, out_path: str):
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     if os.path.exists(out_path):
         os.remove(out_path)
     db = sqlite3.connect(out_path)
