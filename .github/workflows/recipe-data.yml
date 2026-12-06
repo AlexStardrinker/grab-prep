@@ -1,0 +1,26 @@
+name: Recipe data
+
+# Downloads the raw recipe sources (Hugging Face is not reachable from every dev machine)
+# and builds the bundled recipe file. Runs when the data tools change, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/recipes/**", ".github/workflows/recipe-data.yml"]
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install huggingface_hub
+      - name: Download raw sources
+        run: python tools/recipes/fetch_raw.py raw
+      - uses: actions/upload-artifact@v5
+        with:
+          name: recipe-raw
+          path: raw/
+          retention-days: 7
