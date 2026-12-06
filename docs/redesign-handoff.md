@@ -35,15 +35,13 @@ random results (sauces, spice blends, cocktails), cluttered lists, and subscript
    timers detected in step text, screen kept on).
 6. Polish: empty states, unlock screen, settings/about with credits (add Figtree OFL credit), accessibility pass.
 
-## Done so far (step 1, unfinished, not built yet)
-- `matching/.../FoodGroup.kt` + `FoodGroupsTest.kt`: `FoodGroups.of(food)` and `FoodGroups.plate(foods)`
-  map our ~380 canonical foods to 14 groups for plate colours (and later kitchen shelves). Not run yet:
-  the cloud container can't build; rely on GitHub Actions.
-- `app/src/main/res/font/figtree.ttf`: Figtree variable font (weights 300-900). Use it with
-  `Font(R.font.figtree, weight, variationSettings = FontVariation.Settings(FontVariation.weight(w)))` (minSdk 26).
-  Licence in `docs/figtree-OFL.txt`; credit it on the credits screen.
-- Not started: Theme.kt colours/typography, Plate composable, bottom bar, screen restyles.
-  `RecipeDetail` needs a `foods` field (select `r.foods` in `BundledRecipes.detail`) for the plate on the recipe page.
+## Progress
+- Steps 1-5 merged (PRs #8-#11 and the step 5 PR), plus drawn food and dish pictures for every recipe
+  (#12, `ui/art`, replaced the Plate composable) and a recipe search bar (#13). Recipe source lines removed at Lucas's request.
+- Step 5 notes: the recipe page shows "You have X of Y" with swaps (`matching/Swaps.kt`) and a food picture per line;
+  hearts are stored in a small preferences file (`data/saved/SavedRecipes.kt`); cook mode (`ui/cook/CookModeScreen.kt`)
+  finds timers with `matching/StepTimers.kt` and keeps the screen on. "Serves" is not shown: the recipe data has no servings.
+- Next: step 6 (polish). Open product items: more realistic dish pictures (Lucas to choose), Google Play account.
 
 ## Notes
 - Builds only run on GitHub Actions (`./gradlew assembleDebug testDebugUnitTest :matching:test lintDebug`).

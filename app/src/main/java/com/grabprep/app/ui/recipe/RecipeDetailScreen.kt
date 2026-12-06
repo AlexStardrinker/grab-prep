@@ -3,6 +3,8 @@ package com.grabprep.app.ui.recipe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,10 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,13 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,13 +45,13 @@ import com.grabprep.app.R
 import com.grabprep.app.data.recipes.IngredientLine
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
-import com.grabprep.app.data.recipes.RecipeRows
-import com.grabprep.app.data.recipes.RecipeSource
+import com.grabprep.app.ui.art.DishPicture
+import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.components.BackBar
-import com.grabprep.app.ui.components.Plate
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.Swaps
 import kotlinx.coroutines.Dispatchers
+import com.grabprep.matching.MealType
 import kotlinx.coroutines.withContext
 
 private sealed interface DetailState {
@@ -136,6 +130,7 @@ fun RecipeDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipeDetailContent(detail: RecipeDetail, checks: List<FoodCheck>?, modifier: Modifier = Modifier) {
     LazyColumn(
@@ -144,8 +139,15 @@ fun RecipeDetailContent(detail: RecipeDetail, checks: List<FoodCheck>?, modifier
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         item {
-            Box(Modifier.fillMaxWidth().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
-                Plate(detail.foods, size = 112.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.large)
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                DishPicture(detail.title, detail.meal, detail.foods, size = 200.dp)
             }
         }
         item {
@@ -157,17 +159,27 @@ fun RecipeDetailContent(detail: RecipeDetail, checks: List<FoodCheck>?, modifier
         }
         item {
             Text(
-                "By ${detail.author} · ${detail.source.name}",
+                facts(detail),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        item { FactChips(detail, Modifier.padding(top = 8.dp)) }
         if (checks != null) {
+            // What you have, what's missing (with a swap when there is one), and what's assumed.
             val counted = checks.filter { it.status == FoodCheck.Status.Have || it.status == FoodCheck.Status.Missing }
             val have = counted.count { it.status == FoodCheck.Status.Have }
             item { SectionTitle(haveText(have, counted.size)) }
             itemsIndexed(checks, key = { i, c -> "check-$i-${c.food}" }) { _, check -> FoodCheckRow(check) }
+        } else if (detail.foods.isNotEmpty()) {
+            item {
+                FlowRow(
+                    modifier = Modifier.padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    detail.foods.forEach { food -> FoodChip(food) }
+                }
+            }
         }
         item { SectionTitle("Ingredients") }
         itemsIndexed(detail.ingredients) { _, line -> IngredientRow(line) }
@@ -183,10 +195,32 @@ fun RecipeDetailContent(detail: RecipeDetail, checks: List<FoodCheck>?, modifier
                 Text(step, style = MaterialTheme.typography.bodyLarge)
             }
         }
-        item {
-            HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 8.dp))
-            Text(attribution(detail), style = MaterialTheme.typography.bodySmall)
-        }
+    }
+}
+
+private fun facts(detail: RecipeDetail): String {
+    val meal = when (detail.meal) {
+        MealType.BREAKFAST -> "Breakfast"
+        MealType.MAIN -> "Main meal"
+        MealType.SIDE -> "Side"
+        MealType.SWEET -> "Sweet"
+        MealType.DRINK -> "Drink"
+        MealType.BASICS -> "Sauce or basic"
+    }
+    return listOfNotNull(detail.minutes?.let { "$it min" }, meal, "${detail.steps.size} steps").joinToString(" · ")
+}
+
+@Composable
+private fun FoodChip(food: String) {
+    Row(
+        Modifier
+            .background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.small)
+            .padding(start = 4.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        FoodPicture(food, size = 28.dp)
+        Text(food, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -216,6 +250,7 @@ private fun FoodCheckRow(check: FoodCheck) {
             FoodCheck.Status.Missing -> Box(dot.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape))
             else -> Box(dot.border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
         }
+        FoodPicture(check.food, size = 32.dp)
         Text(
             check.food,
             style = MaterialTheme.typography.bodyLarge,
@@ -247,26 +282,6 @@ private fun FoodCheckRow(check: FoodCheck) {
     }
 }
 
-/** "25 min", "6 steps": small outlined chips under the title. */
-@Composable
-private fun FactChips(detail: RecipeDetail, modifier: Modifier = Modifier) {
-    val facts = listOfNotNull(
-        detail.minutes?.let { RecipeRows.durationText(it) },
-        detail.steps.size.let { if (it == 1) "1 step" else "$it steps" },
-    )
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        facts.forEach { fact ->
-            Text(
-                fact,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-        }
-    }
-}
-
 @Composable
 private fun SectionTitle(text: String) {
     Text(
@@ -293,17 +308,6 @@ private fun IngredientRow(line: IngredientLine) {
     }
 }
 
-/** The credit line CC BY and CC BY-SA require: who made it, where it's from, the licence, and that it was changed. */
-@Composable
-private fun attribution(detail: RecipeDetail) = buildAnnotatedString {
-    val linkStyle = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
-    append("\"${detail.title}\" by ${detail.author}, from ")
-    withLink(LinkAnnotation.Url(detail.url, linkStyle)) { append(detail.source.name) }
-    append(", licensed under ")
-    withLink(LinkAnnotation.Url(detail.source.licenceUrl, linkStyle)) { append(detail.source.licence) }
-    append(". Adapted for Grab&Prep: reformatted, and ingredient names simplified for matching.")
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun RecipeDetailPreview() {
@@ -312,11 +316,9 @@ private fun RecipeDetailPreview() {
             RecipeDetail(
                 id = "1",
                 title = "Cheese omelette",
-                author = "Wikibooks contributors",
-                url = "https://en.wikibooks.org/wiki/Cookbook:Omelette",
-                source = RecipeSource("wikibooks", "Wikibooks Cookbook", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+                minutes = 10,
+                meal = MealType.BREAKFAST,
                 foods = listOf("eggs", "cheese", "butter"),
-                minutes = 15,
                 ingredients = listOf(IngredientLine("For the eggs", true), IngredientLine("2 eggs", false), IngredientLine("30 g cheese, grated", false)),
                 steps = listOf("Beat the eggs.", "Cook in butter for 3 minutes, add the cheese and fold."),
             ),

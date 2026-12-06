@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -41,17 +41,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,11 +59,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grabprep.app.R
 import com.grabprep.app.data.AvoidedFood
 import com.grabprep.app.data.PantryItem
+import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
-import com.grabprep.app.ui.theme.Palette
-import com.grabprep.app.ui.theme.plateColor
-import com.grabprep.matching.FoodGroups
 import com.grabprep.matching.Shelf
 import com.grabprep.matching.Shelves
 
@@ -213,34 +211,29 @@ private fun ShelfRow(shelf: Shelf, foods: List<PantryItem>, actions: KitchenActi
     }
 }
 
-/** A food as a fridge magnet: coloured by its food group; tap = ran out / back in, hold = more. */
+/** A food as a fridge magnet: its picture and name; tap = ran out / back in, hold = more. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Magnet(item: PantryItem, actions: KitchenActions) {
     var menuOpen by remember { mutableStateOf(false) }
-    val fill = FoodGroups.of(item.name).plateColor()
-    val ink = readableInkOn(fill)
     val outline = MaterialTheme.colorScheme.outline
-    val shape = MaterialTheme.shapes.small
+    val shape = MaterialTheme.shapes.medium
     Box {
-        Text(
-            item.name,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (item.ranOut) MaterialTheme.colorScheme.onSurfaceVariant else ink,
-            textDecoration = if (item.ranOut) TextDecoration.LineThrough else null,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .heightIn(min = 40.dp)
+                .width(84.dp)
                 .then(
                     if (item.ranOut) {
                         Modifier.drawBehind {
                             drawRoundRect(
                                 color = outline,
-                                cornerRadius = CornerRadius(10.dp.toPx()),
+                                cornerRadius = CornerRadius(12.dp.toPx()),
                                 style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))),
                             )
                         }
                     } else {
-                        Modifier.background(fill, shape)
+                        Modifier.background(GrabPrepTheme.extra.panel, shape)
                     },
                 )
                 .combinedClickable(
@@ -250,9 +243,20 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
                     onLongClick = { menuOpen = true },
                     onClick = { actions.onToggleRanOut(item) },
                 )
-                .semantics { stateDescription = if (item.ranOut) "Ran out" else "In your kitchen" }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        )
+                .semantics(mergeDescendants = true) { stateDescription = if (item.ranOut) "Ran out" else "In your kitchen" }
+                .padding(horizontal = 6.dp, vertical = 8.dp),
+        ) {
+            FoodPicture(item.name, size = 52.dp, alpha = if (item.ranOut) 0.4f else 1f)
+            Text(
+                item.name,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (item.ranOut) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (item.ranOut) TextDecoration.LineThrough else null,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
                 text = { Text(if (item.ranOut) "Add back" else "Ran out") },
@@ -280,15 +284,6 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
     }
 }
 
-/** Dark ink or white, whichever reads better on the magnet colour. */
-private fun readableInkOn(fill: Color): Color {
-    fun contrast(a: Color, b: Color): Float {
-        val la = a.luminance() + 0.05f
-        val lb = b.luminance() + 0.05f
-        return maxOf(la, lb) / minOf(la, lb)
-    }
-    return if (contrast(Palette.Aubergine, fill) >= contrast(Color.White, fill)) Palette.Aubergine else Color.White
-}
 
 @Composable
 private fun RanOutHint(modifier: Modifier = Modifier) {

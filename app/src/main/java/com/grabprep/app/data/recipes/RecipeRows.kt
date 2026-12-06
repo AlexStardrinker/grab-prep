@@ -1,5 +1,6 @@
 package com.grabprep.app.data.recipes
 
+import com.grabprep.matching.MealType
 import com.grabprep.matching.RecipeIngredient
 
 /**
@@ -33,20 +34,15 @@ internal object RecipeRows {
 
 data class IngredientLine(val text: String, val isHeading: Boolean)
 
-/** Where a recipe comes from, for the credit line every recipe page must show. */
-data class RecipeSource(val id: String, val name: String, val licence: String, val licenceUrl: String)
-
 /** Everything the recipe page shows. */
 data class RecipeDetail(
     val id: String,
     val title: String,
-    val author: String,
-    val url: String,
-    val source: RecipeSource,
-    /** Simple food names ("eggs", "spinach"), for the plate and the "you have" list. */
+    /** Simple food names ("eggs", "spinach"), for the picture and the food list. */
     val foods: List<String>,
     /** About how long it takes, or null when the recipe doesn't say. */
     val minutes: Int? = null,
+    val meal: MealType = MealType.MAIN,
     val ingredients: List<IngredientLine>,
     val steps: List<String>,
 )

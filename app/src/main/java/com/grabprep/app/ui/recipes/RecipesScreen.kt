@@ -2,6 +2,7 @@ package com.grabprep.app.ui.recipes
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +60,7 @@ import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.RecipeRows
 import com.grabprep.app.data.recipes.SampleRecipes
 import com.grabprep.app.ui.components.EmptyState
-import com.grabprep.app.ui.components.Plate
+import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.BuyOneThing
@@ -71,6 +78,7 @@ data class CookActions(
     val onToggleQuick: () -> Unit = {},
     val onUseUp: (String?) -> Unit = {},
     val onShowMore: () -> Unit = {},
+    val onSearch: (String) -> Unit = {},
     val onBuy: () -> Unit = {},
     val onRestore: () -> Unit = {},
     val onDismissNotice: () -> Unit = {},
@@ -97,6 +105,7 @@ fun RecipesScreen(
             onToggleQuick = viewModel::toggleQuick,
             onUseUp = viewModel::useUp,
             onShowMore = viewModel::showMore,
+            onSearch = viewModel::search,
             onBuy = { activity?.let(viewModel::buy) },
             onRestore = viewModel::restore,
             onDismissNotice = viewModel::clearNotice,
@@ -123,7 +132,8 @@ fun RecipesContent(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
         }
-        if (state.kitchenFoods.isEmpty()) {
+        SearchField(actions.onSearch, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+        if (state.kitchenFoods.isEmpty() && !state.controls.searching) {
             EmptyState(
                 icon = R.drawable.ic_kitchen,
                 title = "What's in your kitchen?",
@@ -141,18 +151,37 @@ fun RecipesContent(
 private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActions) {
     val matches = state.matches
     val (ready, more) = matches.partition { it.readyToCook }
-    val noun = state.controls.meal.noun
+    val noun = state.controls.noun
+    val searching = state.controls.searching
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item(key = "summary") { Summary(state, Modifier.padding(horizontal = 16.dp)) }
-        item(key = "chips") { FilterRow(state, actions) }
+        if (searching) {
+            item(key = "search-summary") {
+                Text(
+                    searchSummary(matches.size + state.notShownCount + state.hiddenCount, state.controls.query),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        } else {
+            item(key = "summary") { Summary(state, Modifier.padding(horizontal = 16.dp)) }
+            item(key = "chips") { FilterRow(state, actions) }
+        }
         if (notice != null) {
             item(key = "notice") { NoticeCard(notice, actions.onDismissNotice, Modifier.padding(horizontal = 16.dp)) }
         }
-        if (matches.isEmpty() && state.hiddenCount == 0) {
+        if (searching && matches.isEmpty() && state.hiddenCount == 0) {
+            item(key = "empty-search") {
+                EmptyState(
+                    icon = R.drawable.ic_search,
+                    title = "No recipes match \"${state.controls.query}\"",
+                    body = "Check the spelling, or search for one food or dish name.",
+                )
+            }
+        } else if (matches.isEmpty() && state.hiddenCount == 0) {
             item(key = "empty") {
                 EmptyState(
                     icon = R.drawable.ic_cook,
@@ -184,7 +213,7 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
                 OutlinedButton(
                     onClick = actions.onShowMore,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                ) { Text("Show more ${state.controls.meal.noun} (${state.notShownCount} left)") }
+                ) { Text("Show more $noun (${state.notShownCount} left)") }
             }
         }
         if (state.unlockStatus == UnlockStatus.Pending) {
@@ -205,6 +234,38 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
             }
         }
     }
+}
+
+/** The recipe search box. Holds its own text so typing stays instant; the list follows after a short pause. */
+@Composable
+private fun SearchField(onSearch: (String) -> Unit, modifier: Modifier = Modifier) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    OutlinedTextField(
+        value = text,
+        onValueChange = {
+            text = it
+            onSearch(it)
+        },
+        modifier = modifier.fillMaxWidth(),
+        placeholder = { Text("Search recipes") },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+        trailingIcon = if (text.isNotEmpty()) {
+            {
+                IconButton(onClick = {
+                    text = ""
+                    onSearch("")
+                    focus.clearFocus()
+                }) { Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search") }
+            }
+        } else {
+            null
+        },
+        singleLine = true,
+        shape = MaterialTheme.shapes.large,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+    )
 }
 
 /** "24 dishes you can make now, from 17 foods in your kitchen." */
@@ -392,7 +453,12 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Plate(foods, size = 52.dp)
+            Box(
+                Modifier.size(68.dp).background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.Center,
+            ) {
+                DishPicture(match.recipe.title, match.recipe.meal, foods, size = 64.dp)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(match.recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -430,6 +496,9 @@ internal fun unlockButtonText(price: String?): String =
     if (price == null) "Unlock all recipes" else "Unlock all recipes for $price"
 
 /** "dishes you can make now", "breakfasts you can make now"... */
+internal fun searchSummary(count: Int, query: String): String =
+    if (count == 1) "1 recipe matches \"$query\"" else "$count recipes match \"$query\""
+
 internal fun cookableText(count: Int, meal: MealChip): String =
     if (count == 1) "${meal.one} you can make now" else "${meal.many} you can make now"
 

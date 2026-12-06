@@ -14,19 +14,24 @@ import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.matching.BuyOneThing
 import com.grabprep.matching.KitchenInsights
+import com.grabprep.matching.MatchOptions
 import com.grabprep.matching.MealType
 import com.grabprep.matching.RecipeFilter
 import com.grabprep.matching.RecipeMatch
+import com.grabprep.matching.RecipeSearch
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /** The meal chips on Cook tonight. One is always selected; Dinner is the default. */
 enum class MealChip(
@@ -53,7 +58,14 @@ data class CookControls(
     val useUp: String? = null,
     /** How many matches to show; grows with "Show more". */
     val shownLimit: Int = RecipesViewModel.PAGE,
-)
+    /** What's typed in the search box (after a short pause). Blank = not searching. */
+    val query: String = "",
+) {
+    val searching: Boolean get() = query.isNotBlank()
+
+    /** "recipes" while searching, otherwise the meal chip's word ("dinners"). */
+    val noun: String get() = if (searching) "recipes" else meal.noun
+}
 
 /** What Cook tonight shows: the matches this user can see, the summary, and the unlock offer if any. */
 data class RecipesUiState(
@@ -76,12 +88,14 @@ data class RecipesUiState(
 )
 
 /** Recipes ranked against what's in the kitchen, updated whenever the kitchen or the filters change. */
+@OptIn(FlowPreview::class)
 class RecipesViewModel(
     pantryRepository: PantryRepository,
     catalog: Deferred<RecipeCatalog>,
     private val billing: BillingRepository,
 ) : ViewModel() {
     private val controls = MutableStateFlow(CookControls())
+    private val typed = MutableStateFlow("")
 
     private class Ranked(
         val kitchen: List<String>,
@@ -100,8 +114,17 @@ class RecipesViewModel(
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
-        val filter = RecipeFilter(meals = c.meal.meals, maxMinutes = if (c.quick) QUICK_MINUTES else null)
-        val matches = catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
+        val matches = if (c.searching) {
+            // A search looks through every recipe, whatever the meal chip, ranked by what you have,
+            // with recipes named after the search first.
+            val words = RecipeSearch.words(c.query)
+            catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = false), useUp = useUp, avoid = avoided.map { it.name })
+                .filter { (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) && RecipeSearch.matches(it.recipe, words) }
+                .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) }
+        } else {
+            val filter = RecipeFilter(meals = c.meal.meals, maxMinutes = if (c.quick) QUICK_MINUTES else null)
+            catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
+        }
         Ranked(
             kitchen = kitchen,
             matches = matches,
@@ -129,6 +152,19 @@ class RecipesViewModel(
 
     val notice: StateFlow<String?> = billing.notice
 
+    /** Called on every keystroke; the list follows once typing pauses. */
+    fun search(text: String) {
+        typed.value = text
+    }
+
+    init {
+        viewModelScope.launch {
+            typed.debounce { if (it.isBlank()) 0L else SEARCH_PAUSE_MS }.collect { q ->
+                controls.update { if (it.query == q.trim()) it else it.copy(query = q.trim(), shownLimit = PAGE) }
+            }
+        }
+    }
+
     fun selectMeal(meal: MealChip) = controls.update { it.copy(meal = meal, shownLimit = PAGE) }
 
     fun toggleQuick() = controls.update { it.copy(quick = !it.quick, shownLimit = PAGE) }
@@ -149,6 +185,7 @@ class RecipesViewModel(
         /** A short list: the best few are what anyone reads. "Show more" adds another page. */
         const val PAGE = 20
         const val QUICK_MINUTES = 30
+        const val SEARCH_PAUSE_MS = 250L
 
         val Factory = viewModelFactory {
             initializer {

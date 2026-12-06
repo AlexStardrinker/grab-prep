@@ -1,13 +1,16 @@
 package com.grabprep.app.ui.saved
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -19,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,10 +33,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.R
 import com.grabprep.app.data.recipes.RecipeCatalog
+import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.EmptyState
-import com.grabprep.app.ui.components.Plate
 import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.recipes.factsText
+import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.Recipe
 
 /** Recipes the user hearted, newest first, kept on the phone. */
@@ -78,7 +83,13 @@ private fun SavedCard(recipe: Recipe, onOpen: () -> Unit, onUnsave: () -> Unit) 
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Plate(recipe.ingredients.map { it.name }, size = 52.dp)
+            val foods = remember(recipe.id) { recipe.ingredients.map { it.name } }
+            Box(
+                Modifier.size(60.dp).background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.Center,
+            ) {
+                DishPicture(recipe.title, recipe.meal, foods, size = 56.dp)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val facts = factsText(recipe)
