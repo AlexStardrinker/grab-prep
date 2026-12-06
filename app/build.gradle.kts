@@ -49,6 +49,8 @@ ksp {
 }
 
 dependencies {
+    implementation(project(":matching"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -28,7 +28,9 @@ Needs JDK 17+ and the Android SDK (Android Studio installs both).
 ```
 app/src/main/java/com/grabprep/app/
   data/        Room entity, DAO, database, repository
-  ui/pantry/   "What's in your kitchen?" screen and its ViewModel
+  data/recipes/ SampleRecipes: placeholder recipe list until the offline dataset is imported
+  ui/pantry/   "My kitchen" tab: add food by typing (with suggestions) or quick-add chips
+  ui/recipes/  "Recipes" tab: ready-to-cook recipes first, with what's missing
   ui/theme/    Material 3 theme
 matching/src/main/kotlin/com/grabprep/matching/
   RecipeMatcher        ranks recipes against your food, lists what's missing
