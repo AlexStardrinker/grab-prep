@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "GrabAndPrep"
 include(":app")
+include(":matching")

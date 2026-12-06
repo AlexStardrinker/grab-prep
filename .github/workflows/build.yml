@@ -16,7 +16,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
       - name: Build debug APK and run unit tests
-        run: ./gradlew assembleDebug testDebugUnitTest lintDebug
+        run: ./gradlew assembleDebug testDebugUnitTest :matching:test lintDebug
       - uses: actions/upload-artifact@v5
         with:
           name: grabprep-debug-apk

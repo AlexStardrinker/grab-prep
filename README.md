@@ -17,6 +17,7 @@ Open the folder in Android Studio and press Run, or from a terminal:
 ```
 ./gradlew assembleDebug          # APK in app/build/outputs/apk/debug/
 ./gradlew testDebugUnitTest      # JVM unit tests
+./gradlew :matching:test         # recipe matching tests (no Android SDK needed)
 ./gradlew connectedDebugAndroidTest  # Room tests on a device or emulator
 ```
 
@@ -29,7 +30,14 @@ app/src/main/java/com/grabprep/app/
   data/        Room entity, DAO, database, repository
   ui/pantry/   "What's in your kitchen?" screen and its ViewModel
   ui/theme/    Material 3 theme
+matching/src/main/kotlin/com/grabprep/matching/
+  RecipeMatcher        ranks recipes against your food, lists what's missing
+  IngredientNormalizer plurals, aliases ("scallion" = "green onion")
+  IngredientSearch     type-ahead suggestions and quick picks
 ```
+
+Ranking: recipes missing 0 or 1 ingredients come first ("ready to cook"), then recipes that
+use the most of your food. Salt, pepper, oil and water are assumed to be on hand.
 
 Room schema history is exported to `app/schemas/` and should be committed, so future
 database versions can ship tested migrations instead of wiping users' pantries.

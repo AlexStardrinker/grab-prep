@@ -1,6 +1,8 @@
 # Ingredient-to-recipe matching: design
 
-Status: draft, waiting for Lucas's approval. Items marked *(guess)* are Claude's calls, open to change.
+Status: approved by Lucas on 2026-12-06 ("just approve the PRs automatically"). Items marked *(guess)* are Claude's calls, open to change.
+
+Main use case: cook tonight without going shopping. Using up food is a secondary benefit.
 
 ## Intent
 Someone in their kitchen enters the food they have (search plus quick picks). The app lists recipes they can make, best match first, and shows what each one is missing. Fully offline, no account.
@@ -27,7 +29,8 @@ Someone in their kitchen enters the food they have (search plus quick picks). Th
 
 ## Matching rules *(guess)*
 - **Staples** (salt, pepper, oil, water) count as always on hand and never appear as missing. A setting turns this off.
-- **Normalisation**: lowercase, trim, strip simple plurals ("tomatoes" -> "tomato"), and an alias table ("scallion" -> "green onion").
+- **Normalisation**: lowercase, trim, drop preparation words ("chopped", "fresh"), strip simple plurals ("tomatoes" -> "tomato"), and an alias table ("scallion" -> "green onion").
+- **Specific covers general**: "cheddar cheese" in the kitchen covers a recipe's "cheese", except for compound foods that are a different thing ("peanut butter" does not cover "butter").
 - **Optional ingredients** in a recipe (garnishes) never count as missing.
 
 ## Ingredient entry *(guess)*
