@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Brazilian Portuguese (also shown in Portugal and other Portuguese-speaking countries). -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity">
     <string name="tab_cook">Cozinhar hoje</string>
     <string name="tab_kitchen">Minha cozinha</string>
     <string name="tab_saved">Salvas</string>

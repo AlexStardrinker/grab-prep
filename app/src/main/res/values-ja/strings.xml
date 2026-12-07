@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity">
     <string name="tab_cook">今夜の料理</string>
     <string name="tab_kitchen">マイキッチン</string>
     <string name="tab_saved">保存済み</string>

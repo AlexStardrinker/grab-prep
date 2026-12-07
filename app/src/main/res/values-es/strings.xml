@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish, written to read naturally in Latin America and Spain. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity">
     <string name="tab_cook">Cocinar hoy</string>
     <string name="tab_kitchen">Mi cocina</string>
     <string name="tab_saved">Guardadas</string>
