@@ -39,9 +39,15 @@ object DailyPick {
     /** Not so many that the pick stops being a good match. */
     private const val MAX_CHOICES = 30
 
+    /** A Christmas or July 4th dish is an odd suggestion on an ordinary day. */
+    private val HOLIDAY = Regex(
+        """(christmas|xmas|thanksgiving|halloween|easter|valentine|hanukkah|passover|new year|st\.? patrick|july 4|4th of july|fourth of july)""",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** [ranked] is the whole collection as [RecipeMatcher.rank] orders it for this kitchen. */
     fun pick(ranked: List<RecipeMatch>, time: MealTime): RecipeMatch? {
-        val fitting = ranked.filter { time.slot.filter.accepts(it.recipe) }
+        val fitting = ranked.filter { time.slot.filter.accepts(it.recipe) && !HOLIDAY.containsMatchIn(it.recipe.title) }
         if (fitting.isEmpty()) return null
         val choices = fitting.count { it.readyToCook }.coerceIn(MIN_CHOICES, MAX_CHOICES).coerceAtMost(fitting.size)
         return fitting[Math.floorMod(time.day, choices.toLong()).toInt()]

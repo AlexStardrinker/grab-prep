@@ -311,10 +311,9 @@ private fun DailyCard(daily: DailyDish, onOpenRecipe: (String) -> Unit, modifier
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(dailyLabel(t, daily.slot), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 Text(LocalRecipeTexts.current.title(match.recipe), style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(
-                    listOf(statusText(t, names, match), factsText(t, match.recipe)).filter { it.isNotEmpty() }.joinToString("  ·  "),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Text(statusText(t, names, match), style = MaterialTheme.typography.labelLarge)
+                val facts = factsText(t, match.recipe)
+                if (facts.isNotEmpty()) Text(facts, style = MaterialTheme.typography.bodyMedium)
             }
             Box(
                 Modifier.size(96.dp).background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.large),

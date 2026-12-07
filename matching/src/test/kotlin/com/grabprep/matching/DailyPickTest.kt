@@ -63,6 +63,12 @@ class DailyPickTest {
     }
 
     @Test
+    fun holidayDishesAreNotSuggested() {
+        val all = ranked(listOf(recipe("Pasta Salad For July 4th"), recipe("Christmas Ham"), recipe("Roast")))
+        (1..7).forEach { assertEquals("Roast", DailyPick.pick(all, at(it, 18))?.recipe?.id) }
+    }
+
+    @Test
     fun nothingFittingMeansNoSuggestion() {
         assertNull(DailyPick.pick(ranked(listOf(recipe("roast"))), at(7, 8)))
         assertNull(DailyPick.pick(emptyList(), at(7, 18)))
