@@ -59,28 +59,42 @@ class BundledRecipes(private val context: Context) {
 
     /**
      * Translated recipe titles and texts for [language] ("pt", "ja"), or English when there are
-     * none. Opens a database, so call it off the main thread.
+     * none. A recipe without a whole translation gets its English text in metric amounts and
+     * Celsius (metric.db). Opens a database, so call it off the main thread.
      */
     @Synchronized
     fun texts(language: String?): RecipeTexts {
         textsCache?.let { if (it.language == language) return it }
         val asset = "${RecipeTexts.FOLDER}/$language.db"
-        val shipped = language != null && context.assets.list(RecipeTexts.FOLDER).orEmpty().contains("$language.db")
+        val shippedFiles = context.assets.list(RecipeTexts.FOLDER).orEmpty()
+        val shipped = language != null && shippedFiles.contains("$language.db")
         if (!shipped) return RecipeTexts.English.also { textsCache = null }
         val textDb = openAssetDatabase(context, asset, "recipe_text_$language")
+        val metricDb = if (shippedFiles.contains(METRIC_DB)) {
+            openAssetDatabase(context, "${RecipeTexts.FOLDER}/$METRIC_DB", "recipe_text_metric")
+        } else null
         val titles = HashMap<String, String>(16_000)
         textDb.rawQuery("SELECT id, title FROM text", null).use { c ->
             while (c.moveToNext()) titles[c.getLong(0).toString()] = c.getString(1)
         }
         val sql = "SELECT title, ingredients, steps FROM text WHERE id = ?"
-        return RecipeTexts(language, titles) { id ->
-            textDb.rawQuery(sql, arrayOf(id)).use { c ->
+        fun row(db: SQLiteDatabase?, id: String): RecipeTexts.Translated? =
+            db?.rawQuery(sql, arrayOf(id))?.use { c ->
                 if (!c.moveToFirst()) null
                 else RecipeTexts.Translated(
                     title = c.getString(0),
                     ingredients = if (c.isNull(1)) null else c.getString(1),
                     steps = if (c.isNull(2)) null else c.getString(2),
                 )
+            }
+        return RecipeTexts(language, titles) { id ->
+            val translated = row(textDb, id)
+            if (translated?.ingredients != null && translated.steps != null) {
+                translated
+            } else {
+                // No whole translation: the English text in metric amounts, under the translated title.
+                row(metricDb, id)?.let { m -> m.copy(title = translated?.title ?: titles[id] ?: m.title) }
+                    ?: translated
             }
         }.also { textsCache = it }
     }
@@ -90,5 +104,6 @@ class BundledRecipes(private val context: Context) {
     private companion object {
         const val DB_NAME = "recipes.db"
         const val PREFS = "bundled_recipes"
+        const val METRIC_DB = "metric.db"
     }
 }

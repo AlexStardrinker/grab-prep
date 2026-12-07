@@ -55,12 +55,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            // Food names follow the screens: the phone's language when the whole app is translated
-            // into it, English otherwise (see AppLanguages).
+            // Food names in the phone's language when we have them, English otherwise (see AppLanguages).
             val locale = LocalConfiguration.current.locales[0]
             val app = application as GrabPrepApp
-            val foodNames = app.foodNames(AppLanguages.screenLocale(locale))
-            // Recipe titles (and, for German, whole recipes) in the phone's language; English until loaded.
+            val foodNames = app.foodNames(AppLanguages.foodLocale(locale))
+            // Recipe titles (and, for German, whole recipes) in the phone's language, with metric
+            // amounts and Celsius in the rest; English until loaded.
             val recipeLanguage = AppLanguages.recipeLanguage(locale)
             val recipeTexts by produceState(RecipeTexts.English, recipeLanguage) {
                 value = withContext(Dispatchers.IO) { app.bundledRecipes.texts(recipeLanguage) }
