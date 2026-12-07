@@ -82,5 +82,5 @@ private fun Line(width: Float, height: Dp = 12.dp) {
 
 @Composable
 private fun Block(modifier: Modifier, shape: Shape) {
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant, shape))
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, shape))
 }
