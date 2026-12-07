@@ -27,8 +27,10 @@ MIN_INGREDIENTS = 3
 MAX_INGREDIENTS = 25
 MAX_STEPS_CHARS = 5000
 MAX_TITLE = 80
-# How many recipes to ship. The full set (~33k) makes a ~45 MB database; this keeps the app small.
+# How many recipes to number. The full set (~33k) makes a ~45 MB database; this keeps the app small.
+# The app ships these minus the ones listed in dropped.tsv (about 10,000), see left_out().
 MAX_RECIPES = 15000
+DROPPED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dropped.tsv")
 
 FOODISTA = ("foodista", "Foodista", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/")
 WIKIBOOKS = ("wikibooks", "Wikibooks Cookbook", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/")
@@ -159,6 +161,12 @@ def pick_best(rows: list[tuple], limit: int) -> list[tuple]:
     return ranked[:limit]
 
 
+def left_out(path: str = DROPPED) -> set[str]:
+    """Source URLs of the recipes kept in the repo but not shipped. Delete a line to bring one back."""
+    with open(path, encoding="utf-8") as f:
+        return {line.split("\t")[1] for line in f.read().splitlines()[1:] if line}
+
+
 def build(raw_dir: str, out_path: str):
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     if os.path.exists(out_path):
@@ -227,8 +235,14 @@ def build(raw_dir: str, out_path: str):
     stats["near_duplicates_removed"] = len(removed)
     rows = pick_best(rows, MAX_RECIPES)
     rows.sort(key=lambda r: (r[1].lower(), r[3]))
+    # Ids are given before leaving recipes out, so translations and saved recipes keep pointing at the same dish.
+    skip = left_out()
+    numbered = [(i, *r) for i, r in enumerate(rows, 1) if r[3] not in skip]
+    stats["left_out"] = len(rows) - len(numbered)
+    rows = [r[1:] for r in numbered]
     db.executemany(
-        "INSERT INTO recipe (source, title, author, url, foods, ingredients, steps) VALUES (?,?,?,?,?,?,?)", rows)
+        "INSERT INTO recipe (id, source, title, author, url, foods, ingredients, steps) VALUES (?,?,?,?,?,?,?,?)",
+        numbered)
 
     used = {f.rstrip("?") for r in rows for f in r[4].split("|")}
     aliases = {}

@@ -46,6 +46,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RECIPES_DB = ROOT / "app/src/main/assets/recipes.db"
 APP_DIR = ROOT / "app/src/main/assets/recipe-text"
+DROPPED = HERE.parent / "dropped.tsv"
 LANGUAGES = ["pt", "es", "de", "fr", "it", "ja"]
 
 
@@ -63,6 +64,11 @@ def block(rid: int, title: str, ingredients: list[str], steps: list[str]) -> str
     rows += [l if l.startswith("## ") else f"- {l}" for l in ingredients]
     rows += [f"> {s}" for s in steps]
     return "\n".join(rows)
+
+
+def dropped() -> set[int]:
+    """Recipes left out of the app. Their translations stay in the repo and are skipped when packing."""
+    return {int(line.split("\t")[0]) for line in DROPPED.read_text(encoding="utf-8").splitlines()[1:] if line}
 
 
 def parse_blocks(path: Path) -> dict[int, tuple[str, list[str], list[str]]]:
@@ -107,6 +113,7 @@ def load(lang: str, en: dict) -> dict[int, tuple[str, str | None, str | None]]:
     """id -> (title, ingredients, steps) for one language, checked against the English recipes."""
     rows: dict[int, tuple[str, str | None, str | None]] = {}
     col = LANGUAGES.index(lang) + 1
+    skip = dropped()
     for path in sorted((HERE / "titles").glob("*.tsv")):
         lines = path.read_text(encoding="utf-8").splitlines()
         if lines[0].split("\t") != ["id", *LANGUAGES]:
@@ -118,6 +125,8 @@ def load(lang: str, en: dict) -> dict[int, tuple[str, str | None, str | None]]:
             if len(cells) != len(LANGUAGES) + 1:
                 raise ValueError(f"{path.name}:{n}: expected {len(LANGUAGES) + 1} columns, got {len(cells)}")
             rid = int(cells[0])
+            if rid in skip:
+                continue
             if rid not in en:
                 raise ValueError(f"{path.name}:{n}: no recipe {rid}")
             title = cells[col].strip()
@@ -126,6 +135,8 @@ def load(lang: str, en: dict) -> dict[int, tuple[str, str | None, str | None]]:
             rows[rid] = (title, None, None)
     for path in sorted((HERE / lang).glob("*.txt")) if (HERE / lang).is_dir() else []:
         for rid, (title, ingredients, steps) in parse_blocks(path).items():
+            if rid in skip:
+                continue
             if rid not in en:
                 raise ValueError(f"{path.name}: no recipe {rid}")
             _, en_ing, en_steps = en[rid]
