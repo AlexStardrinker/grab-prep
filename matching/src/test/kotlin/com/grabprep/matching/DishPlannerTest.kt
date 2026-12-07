@@ -65,6 +65,20 @@ class DishPlannerTest {
     }
 
     @Test
+    fun onlyBreadGetsTheBreadPicture() {
+        val dough = listOf("flour", "milk", "eggs", "cheese", "butter")
+        assertEquals(DishKind.PANCAKES, DishPlanner.kindOf("Crêpes II", MealType.MAIN, dough))
+        assertEquals(DishKind.PANCAKES, DishPlanner.kindOf("Sour Cream Blintzes", MealType.MAIN, dough))
+        assertEquals(DishKind.PLATE, DishPlanner.kindOf("Cheese Dumplings", MealType.MAIN, dough + "bread"))
+        assertEquals(DishKind.PLATE, DishPlanner.kindOf("Cheese Puffs (Pão de Queijo)", MealType.MAIN, dough))
+        assertEquals(DishKind.PLATE, DishPlanner.kindOf("Fried Cheese", MealType.MAIN, dough))
+        assertEquals(DishKind.COOKIES, DishPlanner.kindOf("Cheese Strips - Crackers", MealType.MAIN, dough))
+        assertEquals(DishKind.PIE, kind("Spinach Puff Pastry"))
+        assertEquals(DishKind.CANDY, kind("Profiteroles", MealType.SWEET))
+        assertEquals(DishKind.BARS, kind("Chocolate Eclairs", MealType.SWEET))
+    }
+
+    @Test
     fun similarRecipesGetDifferentDishware() {
         val wares = listOf("Chocolate Chip Cookies", "Best Chocolate Chip Cookies", "Chewy Chocolate Chip Cookies",
             "Chocolate Chip Cookies II", "Soft Chocolate Chip Cookies", "Easy Chocolate Chip Cookies")
