@@ -36,8 +36,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -153,6 +155,8 @@ class RecipesViewModel(
     private val typed = MutableStateFlow("")
 
     private class Ranked(
+        /** The search these matches answer. */
+        val query: String,
         val kitchen: List<String>,
         val matches: List<RecipeMatch>,
         val cookableNow: Int,
@@ -163,40 +167,65 @@ class RecipesViewModel(
         val free: Collection<String>,
     )
 
+    private data class RankKey(
+        val kitchen: List<String>,
+        val avoid: List<String>,
+        val useUp: String?,
+        val hideUnused: Boolean,
+    )
+
+    /**
+     * Ranking all the recipes is the slow part; changing a chip or the search text reuses it.
+     * The whole-kitchen ranking has its own place: the daily dish and the free picks need it too.
+     */
+    private val everydayRank = LastResult<RankKey, List<RecipeMatch>>()
+    private val otherRank = LastResult<RankKey, List<RecipeMatch>>()
+
+    private fun rank(catalog: RecipeCatalog, key: RankKey): List<RecipeMatch> {
+        val cache = if (key.useUp == null && key.hideUnused) everydayRank else otherRank
+        return cache.get(key) {
+            val options = MatchOptions(hideRecipesUsingNothing = key.hideUnused)
+            catalog.matcher.rank(key.kitchen, options, useUp = key.useUp, avoid = key.avoid)
+        }
+    }
+
     private val ranked = combine(
         pantryRepository.items,
         pantryRepository.avoided,
         flow { emit(catalog.await()) },
-        controls,
+        // "Show more" only shows more of the same list, so it doesn't rank again.
+        controls.map { it.copy(shownLimit = PAGE) }.distinctUntilChanged(),
     ) { items, avoided, catalog, c ->
         // Foods marked "ran out" stay on the fridge door but don't count.
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
+        val avoid = avoided.map { it.name }
         val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
         // The kitchen's matches without "quick" or "use this up": the free recipes come from these.
         val base: List<RecipeMatch>
+        fun everyday() = rank(catalog, RankKey(kitchen, avoid, useUp = null, hideUnused = true))
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
-            val all = catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = false), useUp = useUp, avoid = avoided.map { it.name })
-            base = (if (useUp == null) all else catalog.matcher.rank(kitchen, avoid = avoided.map { it.name }))
-                .filter { it.usedCount > 0 }
+            val all = rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = false))
+            base = if (useUp == null) all.filter { it.usedCount > 0 } else everyday()
             all.filter {
-                    (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
-                        (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
-                }
+                (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
+                    (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
+            }
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
-            val ranked = catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name })
-            base = if (useUp == null) ranked else catalog.matcher.rank(kitchen, avoid = avoided.map { it.name })
+            val ranked = rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = true))
+            base = if (useUp == null) ranked else everyday()
             ranked.filter { filter.accepts(it.recipe) }
         }
         val picks = FreeTier.picks(base)
         // Any of the free recipes opens from a search; a meal's list shows only that meal's one.
         val free = if (c.searching) picks.values else listOfNotNull(c.meal.freeSlot?.let(picks::get))
         Ranked(
+            query = c.query,
             kitchen = kitchen,
             matches = matches,
             cookableNow = KitchenInsights.cookableNow(matches),
@@ -216,7 +245,8 @@ class RecipesViewModel(
         mealTime,
     ) { items, avoided, catalog, time ->
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
-        val ranked = catalog.matcher.rank(kitchen, avoid = avoided.map { it.name })
+        // Usually the same ranking the list below needs, so the two share it.
+        val ranked = rank(catalog, RankKey(kitchen, avoided.map { it.name }, useUp = null, hideUnused = true))
         DailyPick.pick(ranked, time)?.let { DailyDish(time.slot, it) }
     }.flowOn(Dispatchers.Default)
 
@@ -225,7 +255,8 @@ class RecipesViewModel(
         val limited = FreeTier.limit(r.matches, r.free, unlocked || r.searched) { it.recipe.id }
         val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
-            controls = c,
+            // Until a new search is ready, keep the heading that goes with the list on screen.
+            controls = c.copy(query = r.query),
             kitchenFoods = r.kitchen,
             daily = daily,
             cookableNow = r.cookableNow,

@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -111,6 +112,8 @@ private fun GrabPrepAppContent(themeMode: ThemeMode, onThemeModeChange: (ThemeMo
     var showCredits by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     var cooking by rememberSaveable { mutableStateOf(false) }
+    // Keeps each tab's scroll position and typed text while a recipe or another tab is on screen.
+    val tabStates = rememberSaveableStateHolder()
 
     val closeTop: () -> Unit = {
         when {
@@ -149,14 +152,18 @@ private fun GrabPrepAppContent(themeMode: ThemeMode, onThemeModeChange: (ThemeMo
                 onStartCooking = { cooking = true },
                 modifier = content,
             )
-            tab == Tab.Cook -> RecipesScreen(
-                onOpenRecipe = { openRecipeId = it },
-                onOpenCredits = { showCredits = true },
-                onGoToKitchen = { tab = Tab.Kitchen },
-                modifier = content,
-            )
-            tab == Tab.Kitchen -> PantryScreen(content)
-            else -> SavedScreen(onOpenRecipe = { openRecipeId = it }, onGoToCook = { tab = Tab.Cook }, modifier = content)
+            else -> tabStates.SaveableStateProvider(tab) {
+                when (tab) {
+                    Tab.Cook -> RecipesScreen(
+                        onOpenRecipe = { openRecipeId = it },
+                        onOpenCredits = { showCredits = true },
+                        onGoToKitchen = { tab = Tab.Kitchen },
+                        modifier = content,
+                    )
+                    Tab.Kitchen -> PantryScreen(content)
+                    Tab.Saved -> SavedScreen(onOpenRecipe = { openRecipeId = it }, onGoToCook = { tab = Tab.Cook }, modifier = content)
+                }
+            }
         }
     }
 }

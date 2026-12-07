@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -83,6 +82,7 @@ import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.ScreenTitle
+import com.grabprep.app.ui.components.SkeletonRecipeList
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.BuyOneThing
 import com.grabprep.matching.KitchenInsights
@@ -162,11 +162,12 @@ fun RecipesContent(
                 Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_and_credits))
             }
         }
+        // The search box is there from the first moment; what's typed applies once recipes are in.
+        SearchField(actions.onSearch, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
         if (!state.loaded) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            SkeletonRecipeList(Modifier.padding(top = 8.dp))
             return@Column
         }
-        SearchField(actions.onSearch, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
         if (state.kitchenFoods.isEmpty() && !state.controls.searching) {
             EmptyState(
                 icon = R.drawable.ic_kitchen,

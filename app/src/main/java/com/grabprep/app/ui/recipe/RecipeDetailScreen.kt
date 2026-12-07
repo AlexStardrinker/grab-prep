@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,7 @@ import com.grabprep.app.ui.art.ArtResources
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.components.BackBar
+import com.grabprep.app.ui.components.SkeletonRecipePage
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.Swaps
 import kotlinx.coroutines.Dispatchers
@@ -128,9 +128,7 @@ fun RecipeDetailScreen(
             }
         }
         when (val s = state) {
-            DetailState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            DetailState.Loading -> SkeletonRecipePage()
             DetailState.NotFound -> Text(stringResource(R.string.recipe_not_found), Modifier.padding(16.dp))
             is DetailState.Loaded -> {
                 RecipeDetailContent(s.detail, checks, Modifier.weight(1f), stepFoods)
