@@ -82,7 +82,10 @@ fun RecipeDetailScreen(
     val recipeTexts = LocalRecipeTexts.current
     val state by produceState<DetailState>(DetailState.Loading, recipeId, recipeTexts) {
         value = withContext(Dispatchers.IO) {
-            app.bundledRecipes.detail(recipeId)?.let { DetailState.Loaded(recipeTexts.detail(it)) } ?: DetailState.NotFound
+            app.bundledRecipes.detail(recipeId)?.let {
+                val description = app.bundledRecipes.description(recipeId, recipeTexts.language)
+                DetailState.Loaded(recipeTexts.detail(it).copy(description = description))
+            } ?: DetailState.NotFound
         }
     }
     val catalog by produceState<RecipeCatalog?>(null) {
@@ -180,6 +183,9 @@ fun RecipeDetailContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        detail.description?.let { description ->
+            item { Text(description, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp)) }
         }
         if (checks != null) {
             // What you have, what's missing (with a swap when there is one), and what's assumed.

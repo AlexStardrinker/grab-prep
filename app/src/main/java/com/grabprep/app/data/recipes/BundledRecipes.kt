@@ -55,6 +55,20 @@ class BundledRecipes(private val context: Context) {
         }
     }
 
+    private val descriptions: SQLiteDatabase? by lazy {
+        if (context.assets.list("").orEmpty().contains(DESCRIPTIONS_DB)) {
+            openAssetDatabase(context, DESCRIPTIONS_DB, "recipe_descriptions")
+        } else null
+    }
+
+    /** The dish description, German for [language] "de" and English for everyone else. */
+    fun description(id: String, language: String?): String? {
+        val column = if (language == "de") "de" else "en"
+        return descriptions?.rawQuery("SELECT $column FROM description WHERE id = ?", arrayOf(id))?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }
+
     private var textsCache: RecipeTexts? = null
 
     /**
@@ -105,5 +119,6 @@ class BundledRecipes(private val context: Context) {
         const val DB_NAME = "recipes.db"
         const val PREFS = "bundled_recipes"
         const val METRIC_DB = "metric.db"
+        const val DESCRIPTIONS_DB = "descriptions.db"
     }
 }

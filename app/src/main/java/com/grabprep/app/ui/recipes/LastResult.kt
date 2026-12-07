@@ -7,7 +7,7 @@ internal class LastResult<K : Any, V : Any> {
     @Synchronized
     fun get(key: K, compute: () -> V): V {
         last?.let { (k, v) -> if (k == key) return v }
-        // Let go of the old answer first: a ranked recipe list is too big to keep two of.
+        // Let go of the old answer first: a ranked recipe list is big.
         last = null
         return compute().also { last = key to it }
     }

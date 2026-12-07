@@ -87,6 +87,15 @@ enum class MealChip(
     ),
 }
 
+/** The meal this chip has a free recipe for; sweets, drinks and sauces have none. */
+private val MealChip.freeSlot: MealSlot?
+    get() = when (this) {
+        MealChip.Dinner -> MealSlot.DINNER
+        MealChip.Lunch -> MealSlot.LUNCH
+        MealChip.Breakfast -> MealSlot.BREAKFAST
+        MealChip.Sweet, MealChip.Drinks, MealChip.Basics -> null
+    }
+
 /** What the user has picked above the list. */
 data class CookControls(
     val meal: MealChip = MealChip.Dinner,
@@ -109,7 +118,7 @@ data class CookControls(
     val showMoreText: Int get() = if (searching) R.plurals.show_more_recipes else meal.showMore
 }
 
-/** The one dish suggested for this time of day, from the whole collection, free to open. */
+/** The one dish suggested for this time of day, from the whole collection. Opening it needs the unlock. */
 data class DailyDish(val slot: MealSlot, val match: RecipeMatch)
 
 /** What Cook tonight shows: the matches this user can see, the summary, and the unlock offer if any. */
@@ -148,6 +157,8 @@ class RecipesViewModel(
         val matches: List<RecipeMatch>,
         val cookableNow: Int,
         val buy: BuyOneThing?,
+        /** The recipes this list may show without the unlock. */
+        val free: Collection<String>,
     )
 
     private data class RankKey(
@@ -157,12 +168,19 @@ class RecipesViewModel(
         val hideUnused: Boolean,
     )
 
-    /** Ranking all the recipes is the slow part; changing a chip or the search text reuses it. */
-    private val lastRank = LastResult<RankKey, List<RecipeMatch>>()
+    /**
+     * Ranking all the recipes is the slow part; changing a chip or the search text reuses it.
+     * The whole-kitchen ranking has its own place: the daily dish and the free picks need it too.
+     */
+    private val everydayRank = LastResult<RankKey, List<RecipeMatch>>()
+    private val otherRank = LastResult<RankKey, List<RecipeMatch>>()
 
-    private fun rank(catalog: RecipeCatalog, key: RankKey): List<RecipeMatch> = lastRank.get(key) {
-        val options = MatchOptions(hideRecipesUsingNothing = key.hideUnused)
-        catalog.matcher.rank(key.kitchen, options, useUp = key.useUp, avoid = key.avoid)
+    private fun rank(catalog: RecipeCatalog, key: RankKey): List<RecipeMatch> {
+        val cache = if (key.useUp == null && key.hideUnused) everydayRank else otherRank
+        return cache.get(key) {
+            val options = MatchOptions(hideRecipesUsingNothing = key.hideUnused)
+            catalog.matcher.rank(key.kitchen, options, useUp = key.useUp, avoid = key.avoid)
+        }
     }
 
     private val ranked = combine(
@@ -177,25 +195,35 @@ class RecipesViewModel(
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
         val avoid = avoided.map { it.name }
+        val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
+        // The kitchen's matches without "quick" or "use this up": the free recipes come from these.
+        val base: List<RecipeMatch>
+        fun everyday() = rank(catalog, RankKey(kitchen, avoid, useUp = null, hideUnused = true))
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
-            rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = false))
-                .filter {
-                    (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
-                        (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
-                }
+            val all = rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = false))
+            base = if (useUp == null) all.filter { it.usedCount > 0 } else everyday()
+            all.filter {
+                (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
+                    (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
+            }
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
-            val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
-            rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = true)).filter { filter.accepts(it.recipe) }
+            val ranked = rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = true))
+            base = if (useUp == null) ranked else everyday()
+            ranked.filter { filter.accepts(it.recipe) }
         }
+        val picks = FreeTier.picks(base)
+        // A search covers all the free recipes; a meal's list only that meal's one.
+        val free = if (c.searching) picks.values else listOfNotNull(c.meal.freeSlot?.let(picks::get))
         Ranked(
             kitchen = kitchen,
             matches = matches,
             cookableNow = KitchenInsights.cookableNow(matches),
             buy = if (useUp == null) KitchenInsights.buyOneThing(matches, catalog.matcher.foodNormalizer) else null,
+            free = free,
         )
     }.flowOn(Dispatchers.Default)
 
@@ -215,7 +243,8 @@ class RecipesViewModel(
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<RecipesUiState> = combine(ranked, daily, controls, billing.status, billing.price) { r, daily, c, status, price ->
-        val limited = FreeTier.limit(r.matches, unlocked = status == UnlockStatus.Unlocked)
+        val unlocked = status == UnlockStatus.Unlocked
+        val limited = FreeTier.limit(r.matches, r.free, unlocked) { it.recipe.id }
         val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
             controls = c,
@@ -234,7 +263,7 @@ class RecipesViewModel(
 
     val notice: StateFlow<Int?> = billing.notice
 
-    /** Called when the screen comes to the front, so the suggestion follows the clock. */
+    /** Called while the screen is in front, so the suggestion follows the clock. */
     fun checkTime() {
         mealTime.value = MealTime.at(LocalDateTime.now())
     }

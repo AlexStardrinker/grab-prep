@@ -53,4 +53,6 @@ data class RecipeDetail(
     val englishSteps: List<String> = steps,
     /** True when the ingredient lines and steps are in the app's language (not just the title). */
     val translated: Boolean = false,
+    /** A sentence or two about the dish, or null when none has been written. */
+    val description: String? = null,
 )

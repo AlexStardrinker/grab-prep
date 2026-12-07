@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -52,9 +54,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
 import com.grabprep.app.R
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
@@ -108,9 +113,15 @@ fun RecipesScreen(
     val activity = LocalActivity.current
     viewModel.foodNames = LocalFoodNames.current
     viewModel.recipeTexts = LocalRecipeTexts.current
-    LifecycleResumeEffect(viewModel) {
-        viewModel.checkTime()
-        onPauseOrDispose {}
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        // Now, and again at the start of every minute, so an open app moves on to the next meal.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                viewModel.checkTime()
+                delay(60_000 - System.currentTimeMillis() % 60_000)
+            }
+        }
     }
     val actions = remember(viewModel, activity, onOpenRecipe, onOpenCredits, onGoToKitchen) {
         CookActions(
@@ -171,6 +182,11 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
     val searching = state.controls.searching
     val t = rememberTexts()
     val names = LocalFoodNames.current
+    var offerDaily by rememberSaveable { mutableStateOf(false) }
+    val unlocked = state.unlockStatus == UnlockStatus.Unlocked
+    if (offerDaily && !unlocked) {
+        DailyUnlockDialog(state, actions, onDismiss = { offerDaily = false })
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -186,7 +202,14 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
             }
         } else {
             state.daily?.let { daily ->
-                item(key = "daily") { DailyCard(daily, actions.onOpenRecipe, Modifier.padding(horizontal = 16.dp)) }
+                item(key = "daily") {
+                    DailyCard(
+                        daily,
+                        locked = !unlocked,
+                        onClick = { if (unlocked) actions.onOpenRecipe(daily.match.recipe.id) else offerDaily = true },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
             }
             item(key = "summary") { Summary(state, Modifier.padding(horizontal = 16.dp)) }
             item(key = "chips") { FilterRow(state, actions) }
@@ -291,13 +314,13 @@ private fun SearchField(onSearch: (String) -> Unit, modifier: Modifier = Modifie
 
 /** "Meal of the day": a bigger card above the list, with the dish picked for this time of day. */
 @Composable
-private fun DailyCard(daily: DailyDish, onOpenRecipe: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val match = daily.match
     val foods = remember(match.recipe.id) { match.recipe.ingredients.map { it.name } }
     val t = rememberTexts()
     val names = LocalFoodNames.current
     Card(
-        onClick = { onOpenRecipe(match.recipe.id) },
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -315,6 +338,14 @@ private fun DailyCard(daily: DailyDish, onOpenRecipe: (String) -> Unit, modifier
                 Text(statusText(t, names, match), style = MaterialTheme.typography.labelLarge)
                 val facts = factsText(t, match.recipe)
                 if (facts.isNotEmpty()) Text(facts, style = MaterialTheme.typography.bodyMedium)
+                if (locked) {
+                    Text(
+                        stringResource(R.string.daily_locked),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
             Box(
                 Modifier.size(96.dp).background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.large),
@@ -324,6 +355,31 @@ private fun DailyCard(daily: DailyDish, onOpenRecipe: (String) -> Unit, modifier
             }
         }
     }
+}
+
+/** The unlock offer shown when a free user taps the meal of the day. */
+@Composable
+private fun DailyUnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
+    val pending = state.unlockStatus == UnlockStatus.Pending
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.daily_unlock_title)) },
+        text = {
+            Text(
+                if (pending) stringResource(R.string.pending_body)
+                else stringResource(R.string.unlock_body, state.price ?: stringResource(R.string.unlock_one_payment)),
+            )
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                if (!pending) {
+                    Button(onClick = { onDismiss(); actions.onBuy() }) { Text(unlockButtonText(rememberTexts(), state.price)) }
+                    TextButton(onClick = { onDismiss(); actions.onRestore() }) { Text(stringResource(R.string.restore)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(if (pending) R.string.ok else R.string.not_now)) }
+            }
+        },
+    )
 }
 
 /** "24 dishes you can make now, from 17 foods in your kitchen." */
@@ -607,7 +663,7 @@ internal fun usesText(t: Texts, names: FoodNames, match: RecipeMatch): String =
 private fun RecipesContentPreview() {
     GrabPrepTheme {
         val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
-        val limited = FreeTier.limit(all, unlocked = false)
+        val limited = FreeTier.limit(all, FreeTier.picks(all).values, unlocked = false) { it.recipe.id }
         RecipesContent(
             RecipesUiState(
                 kitchenFoods = listOf("eggs", "bread", "cheese", "tomatoes"),
