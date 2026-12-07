@@ -110,6 +110,12 @@
     <string name="meal_drinks">Drinks</string>
     <string name="meal_basics">Sauces and dips</string>
 
+    <!-- The title of the "meal of the day" card; which one depends on the time of day. -->
+    <string name="daily_breakfast">Breakfast of the day</string>
+    <string name="daily_lunch">Lunch of the day</string>
+    <string name="daily_sweet">Sweet treat of the day</string>
+    <string name="daily_dinner">Dinner of the day</string>
+
     <plurals name="cookable_dinner">
         <item quantity="one">dish you can make now</item>
         <item quantity="other">dishes you can make now</item>
@@ -268,7 +274,10 @@
     <string name="saved_remove">Remove %1$s from saved</string>
 
     <!-- About and credits -->
-    <string name="credits_title">About and credits</string>
+    <string name="theme_title">Appearance</string>
+    <string name="theme_system">Phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="credits_privacy">Privacy</string>
     <string name="credits_privacy_body">Grab&amp;Prep has no account, no ads and no tracking. Your kitchen list and saved recipes stay on this phone.</string>
     <string name="credits_read_policy">Read the privacy policy</string>

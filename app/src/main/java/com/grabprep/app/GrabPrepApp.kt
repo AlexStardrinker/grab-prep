@@ -3,6 +3,7 @@ package com.grabprep.app
 import android.app.Application
 import com.grabprep.app.billing.BillingRepository
 import com.grabprep.app.billing.UnlockCache
+import com.grabprep.app.data.Appearance
 import com.grabprep.app.data.GrabPrepDatabase
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.BundledRecipes
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import com.grabprep.app.i18n.AppLanguages
 import com.grabprep.app.i18n.FoodNames
 import java.util.Locale
 
@@ -24,8 +26,9 @@ class GrabPrepApp : Application() {
     val pantryRepository: PantryRepository by lazy { PantryRepository(database.pantryItemDao()) }
     val bundledRecipes: BundledRecipes by lazy { BundledRecipes(this) }
     val savedRecipes: SavedRecipes by lazy { SavedRecipes(this) }
+    val appearance: Appearance by lazy { Appearance(this) }
 
-    /** The recipe collection, loaded once off the main thread (about 15,000 recipes). */
+    /** The recipe collection, loaded once off the main thread (about 10,000 recipes). */
     val recipeCatalog: Deferred<RecipeCatalog> by lazy {
         appScope.async(Dispatchers.IO) { bundledRecipes.loadCatalog() }
     }
@@ -35,7 +38,7 @@ class GrabPrepApp : Application() {
 
     /** Food names in [locale]'s language, or English names when the app has none for it. */
     @Synchronized
-    fun foodNames(locale: Locale = resources.configuration.locales[0]): FoodNames {
+    fun foodNames(locale: Locale = AppLanguages.foodLocale(resources.configuration.locales[0])): FoodNames {
         foodNamesCache?.let { if (foodNamesLocale == locale) return it }
         val tsv = assets.open(FoodNames.ASSET).bufferedReader().use { it.readText() }
         return FoodNames.parse(tsv, locale).also {

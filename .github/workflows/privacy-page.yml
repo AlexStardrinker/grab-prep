@@ -1,7 +1,7 @@
 name: Privacy policy page
 
 # The privacy policy lives in app/src/main/assets/privacy-policy.md, with translations beside it
-# (privacy-policy.pt.md and so on). The app shows them offline.
+# (privacy-policy.pt.md and so on). The app shows the English and German ones offline.
 # The public copy for Google Play is published from the public repo AlexStardrinker/grab-prep-privacy
 # at https://alexstardrinker.github.io/grab-prep-privacy/ . This check fails if the two differ,
 # so a policy change is never shipped in the app without updating the web page too.

@@ -4,6 +4,7 @@
     python tools/recipes/translations/texts.py titles FIRST LAST        # English titles, id<TAB>title
     python tools/recipes/translations/texts.py pack [OUT_DIR]           # writes OUT_DIR/<lang>.db
     python tools/recipes/translations/texts.py check                    # check every translation
+    python tools/recipes/translations/texts.py metric FIRST LAST        # English in metric, block format
 
 Sources, all UTF-8 text in this folder:
 
@@ -26,6 +27,10 @@ app gets app/src/main/assets/recipe-text/<lang>.db (not kept in git):
 table text(id INTEGER PRIMARY KEY, title TEXT NOT NULL, ingredients TEXT, steps TEXT), stored like
 recipes.db (lines joined by newlines, "## " marks a heading); ingredients and steps are NULL when
 only the title is translated.
+
+"pack" also writes OUT_DIR/metric.db, the same table with the English recipes in metric amounts and
+Celsius (see metric.py), only for recipes that change. Phones in another language read it for any
+recipe without a whole translation, so the steps they read are in their units.
 """
 from __future__ import annotations
 
@@ -34,10 +39,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import metric  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RECIPES_DB = ROOT / "app/src/main/assets/recipes.db"
 APP_DIR = ROOT / "app/src/main/assets/recipe-text"
+DROPPED = HERE.parent / "dropped.tsv"
 LANGUAGES = ["pt", "es", "de", "fr", "it", "ja"]
 
 
@@ -55,6 +64,11 @@ def block(rid: int, title: str, ingredients: list[str], steps: list[str]) -> str
     rows += [l if l.startswith("## ") else f"- {l}" for l in ingredients]
     rows += [f"> {s}" for s in steps]
     return "\n".join(rows)
+
+
+def dropped() -> set[int]:
+    """Recipes left out of the app. Their translations stay in the repo and are skipped when packing."""
+    return {int(line.split("\t")[0]) for line in DROPPED.read_text(encoding="utf-8").splitlines()[1:] if line}
 
 
 def parse_blocks(path: Path) -> dict[int, tuple[str, list[str], list[str]]]:
@@ -99,6 +113,7 @@ def load(lang: str, en: dict) -> dict[int, tuple[str, str | None, str | None]]:
     """id -> (title, ingredients, steps) for one language, checked against the English recipes."""
     rows: dict[int, tuple[str, str | None, str | None]] = {}
     col = LANGUAGES.index(lang) + 1
+    skip = dropped()
     for path in sorted((HERE / "titles").glob("*.tsv")):
         lines = path.read_text(encoding="utf-8").splitlines()
         if lines[0].split("\t") != ["id", *LANGUAGES]:
@@ -110,6 +125,8 @@ def load(lang: str, en: dict) -> dict[int, tuple[str, str | None, str | None]]:
             if len(cells) != len(LANGUAGES) + 1:
                 raise ValueError(f"{path.name}:{n}: expected {len(LANGUAGES) + 1} columns, got {len(cells)}")
             rid = int(cells[0])
+            if rid in skip:
+                continue
             if rid not in en:
                 raise ValueError(f"{path.name}:{n}: no recipe {rid}")
             title = cells[col].strip()
@@ -118,6 +135,8 @@ def load(lang: str, en: dict) -> dict[int, tuple[str, str | None, str | None]]:
             rows[rid] = (title, None, None)
     for path in sorted((HERE / lang).glob("*.txt")) if (HERE / lang).is_dir() else []:
         for rid, (title, ingredients, steps) in parse_blocks(path).items():
+            if rid in skip:
+                continue
             if rid not in en:
                 raise ValueError(f"{path.name}: no recipe {rid}")
             _, en_ing, en_steps = en[rid]
@@ -156,11 +175,32 @@ def pack(out_dir: Path) -> list[Path]:
         full = sum(1 for r in rows.values() if r[1] is not None)
         print(f"{lang}: {len(rows)} titles, {full} whole recipes -> {target}")
         written.append(target)
+    written.append(pack_metric(en, out_dir))
     return written
+
+
+def pack_metric(en: dict, out_dir: Path) -> Path:
+    target = out_dir / "metric.db"
+    if target.exists():
+        target.unlink()
+    rows = []
+    for rid, (title, ingredients, steps) in en.items():
+        m_ing, m_steps = metric.recipe(ingredients, steps)
+        if m_ing != ingredients or m_steps != steps:
+            rows.append((rid, title, "\n".join(m_ing), "\n".join(m_steps)))
+    con = sqlite3.connect(target)
+    con.execute("CREATE TABLE text (id INTEGER PRIMARY KEY, title TEXT NOT NULL, ingredients TEXT, steps TEXT)")
+    con.executemany("INSERT INTO text VALUES (?, ?, ?, ?)", rows)
+    con.commit()
+    con.execute("VACUUM")
+    con.close()
+    print(f"metric: {len(rows)} recipes -> {target}")
+    return target
 
 
 def check() -> int:
     """Packs into a temporary folder, which fails loudly on any translation that doesn't line up."""
+    metric.selftest()
     with tempfile.TemporaryDirectory() as tmp:
         pack(Path(tmp))
     return 0
@@ -176,6 +216,14 @@ def main(argv: list[str]) -> int:
                 continue
             title, ing, steps = en[rid]
             print(f"{rid}\t{title}" if argv[1] == "titles" else block(rid, title, ing, steps) + "\n")
+        return 0
+    if len(argv) >= 2 and argv[1] == "metric":
+        en = english()
+        sys.stdout.reconfigure(encoding="utf-8")
+        for rid in range(int(argv[2]), int(argv[3]) + 1):
+            if rid in en:
+                title, ing, steps = en[rid]
+                print(block(rid, title, *metric.recipe(ing, steps)) + "\n")
         return 0
     if len(argv) >= 2 and argv[1] == "pack":
         pack(Path(argv[2]) if len(argv) > 2 else APP_DIR)
