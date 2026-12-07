@@ -1,6 +1,7 @@
 """Short dish descriptions (about 150 characters, English and German), written by hand per recipe.
 
     python tools/recipes/descriptions/describe.py show FIRST LAST   # the facts to write from
+    python tools/recipes/descriptions/describe.py todo [N]          # the next N without a description
     python tools/recipes/descriptions/describe.py pack [OUT.db]     # check and pack for the app
     python tools/recipes/descriptions/describe.py check             # check only
 
@@ -61,20 +62,33 @@ def pack(target: Path) -> None:
     print(f"descriptions: {len(rows)} recipes -> {target}")
 
 
-def show(first: int, last: int) -> None:
+def show(where: str, args: tuple) -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    sql = "SELECT id, title, foods, minutes, steps FROM recipe WHERE id BETWEEN ? AND ? ORDER BY id"
-    for rid, title, foods, minutes, steps in sqlite3.connect(RECIPES_DB).execute(sql, (first, last)):
+    sql = f"SELECT id, title, foods, minutes, steps FROM recipe WHERE {where} ORDER BY id"
+    for rid, title, foods, minutes, steps in sqlite3.connect(RECIPES_DB).execute(sql, args):
         text = " ".join(steps.split())
         if len(text) > 260:
             text = text[:170] + " … " + text[-80:]
         print(f"{rid} {title} [{foods.replace('|', ', ')}] {minutes or '?'}m: {text}")
 
 
+def todo(count: int) -> None:
+    """Breakfasts, lunches and drinks first (all kept when the app was cut to 10,000), then the rest."""
+    done = set(read())
+    con = sqlite3.connect(RECIPES_DB)
+    first = "(meal IN ('breakfast', 'drink') OR lunch = 1)"
+    ids = [r[0] for r in con.execute(f"SELECT id FROM recipe ORDER BY NOT {first}, id") if r[0] not in done]
+    print(f"# {len(done)} written, {len(ids)} to go", flush=True)
+    batch = ids[:count]
+    show(f"id IN ({','.join('?' * len(batch))})", tuple(batch))
+
+
 def main(argv: list[str]) -> int:
     command = argv[1] if len(argv) > 1 else ""
     if command == "show":
-        show(int(argv[2]), int(argv[3]))
+        show("id BETWEEN ? AND ?", (int(argv[2]), int(argv[3])))
+    elif command == "todo":
+        todo(int(argv[2]) if len(argv) > 2 else 100)
     elif command == "pack":
         pack(Path(argv[2]) if len(argv) > 2 else APP_DB)
     elif command == "check":
