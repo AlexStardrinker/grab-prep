@@ -45,6 +45,7 @@ import com.grabprep.app.R
 import com.grabprep.app.data.recipes.IngredientLine
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
+import com.grabprep.app.ui.art.ArtResources
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.components.BackBar
@@ -102,6 +103,11 @@ fun RecipeDetailScreen(
             optionalMissing.map { FoodCheck(it, FoodCheck.Status.Optional) }
     }
 
+    val stepFoods: List<List<String>>? = remember(catalog, state) {
+        val detail = (state as? DetailState.Loaded)?.detail ?: return@remember null
+        catalog?.stepFoodsOf(detail) { it in ArtResources.foods }
+    }
+
     Column(modifier) {
         BackBar(onBack = onBack) {
             IconButton(onClick = { app.savedRecipes.toggle(recipeId) }) {
@@ -118,7 +124,7 @@ fun RecipeDetailScreen(
             }
             DetailState.NotFound -> Text("This recipe could not be found.", Modifier.padding(16.dp))
             is DetailState.Loaded -> {
-                RecipeDetailContent(s.detail, checks, Modifier.weight(1f))
+                RecipeDetailContent(s.detail, checks, Modifier.weight(1f), stepFoods)
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
                     Button(
                         onClick = onStartCooking,
@@ -132,7 +138,12 @@ fun RecipeDetailScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RecipeDetailContent(detail: RecipeDetail, checks: List<FoodCheck>?, modifier: Modifier = Modifier) {
+fun RecipeDetailContent(
+    detail: RecipeDetail,
+    checks: List<FoodCheck>?,
+    modifier: Modifier = Modifier,
+    stepFoods: List<List<String>>? = null,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -192,7 +203,10 @@ fun RecipeDetailContent(detail: RecipeDetail, checks: List<FoodCheck>?, modifier
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.ExtraBold,
                 )
-                Text(step, style = MaterialTheme.typography.bodyLarge)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(step, style = MaterialTheme.typography.bodyLarge)
+                    stepFoods?.getOrNull(index)?.takeIf { it.isNotEmpty() }?.let { StepFoodRow(it) }
+                }
             }
         }
     }
@@ -208,6 +222,24 @@ private fun facts(detail: RecipeDetail): String {
         MealType.BASICS -> "Sauce or basic"
     }
     return listOfNotNull(detail.minutes?.let { "$it min" }, meal, "${detail.steps.size} steps").joinToString(" · ")
+}
+
+/** Small pictures of the foods a step uses. Screen readers hear "Uses onion, garlic". */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StepFoodRow(foods: List<String>) {
+    FlowRow(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "Uses " + foods.joinToString(", ") },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        foods.forEach { food ->
+            Box(
+                Modifier.background(GrabPrepTheme.extra.panel, CircleShape).padding(3.dp),
+                contentAlignment = Alignment.Center,
+            ) { FoodPicture(food, size = 30.dp) }
+        }
+    }
 }
 
 @Composable
@@ -322,6 +354,7 @@ private fun RecipeDetailPreview() {
                 ingredients = listOf(IngredientLine("For the eggs", true), IngredientLine("2 eggs", false), IngredientLine("30 g cheese, grated", false)),
                 steps = listOf("Beat the eggs.", "Cook in butter for 3 minutes, add the cheese and fold."),
             ),
+            stepFoods = listOf(listOf("eggs"), listOf("butter", "cheese")),
             checks = listOf(
                 FoodCheck("eggs", FoodCheck.Status.Have),
                 FoodCheck("cheese", FoodCheck.Status.Have),

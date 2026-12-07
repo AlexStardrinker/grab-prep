@@ -50,6 +50,11 @@ random results (sauces, spice blends, cocktails), cluttered lists, and subscript
   after ignoring numbering ("Crêpes II"), brackets and filler words, plus at least 60% shared foods (salt, pepper,
   water ignored); word-for-word identical steps with the same food test also count. Rebuilding changes recipe ids,
   so hearts saved on a test phone may point at other recipes once.
+- Step pictures (2026-12-07): each recipe step shows small pictures of the foods it mentions, on the recipe page
+  and (with names) in cook mode. `matching/StepFoods.kt` looks only for the recipe's own foods: by name (plurals
+  too), by other names the recipe's ingredient list uses ("Kahlua" = liqueur, "scallions" = green onion), or by a
+  clear last word ("oil" for olive oil). It shows nothing when unsure ("onion powder", "cream the butter",
+  "peppers" when it can't tell which). About two thirds of all steps get pictures; `StepFoodsTest` prints the count.
 - Next: step 6 (polish). Open product items: more realistic dish pictures (Lucas to choose), Google Play account.
 
 ## Notes
