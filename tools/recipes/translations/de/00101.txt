@@ -1,46 +1,3 @@
-# 101
-Afrikanische Süßkartoffelsuppe
-- 1 EL Rapsöl
-- 1 Gemüsezwiebel, gehackt
-- 2 Knoblauchzehen, fein gehackt
-- 3 Süßkartoffeln (2 geschält, 1 mit Schale), gewürfelt
-- 950 ml Gemüsebrühe
-- 1 Dose gehackte Tomaten
-- 1 TL gemahlener Zimt
-- 1 TL gemahlener Kreuzkümmel
-- 1 TL Madras-Currypulver
-- 1 TL Salz
-- 1/2 TL Cayennepfeffer
-- 65 g stückige Erdnussbutter
-> Das Öl in einem großen Topf erhitzen und Zwiebel und Knoblauch hineingeben.
-> Einige Minuten weich dünsten, dann die Süßkartoffel hinzufügen.
-> Ein bis zwei Minuten unter Rühren garen, dann die übrigen Zutaten dazugeben.
-> Die Hitze erhöhen und aufkochen, dann auf Köcheln reduzieren und ohne Deckel etwa 10 Minuten garen.
-> Die Suppe kann jetzt serviert werden, oder man lässt sie länger kochen (mindestens 20 bis 30 Minuten) für eine Konsistenz wie bei einem Eintopf oder Curry. Wichtig ist nur, dass die Süßkartoffeln weich genug sind.
-> Heiß mit Vollkornbrötchen, Fladenbrot oder Pita servieren.
-
-# 102
-Blaubeer-Scones zum Nachmittagstee
-- 250 g Weizenmehl
-- 50 g Zucker
-- 1 EL Backpulver
-- 1/2 TL Salz
-- 1 Ei
-- 120 ml Buttermilch
-- 6 EL kalte Butter, klein gewürfelt
-- 2 Handvoll Blaubeeren
-- 2 EL geschmolzene Butter
-- Puderzucker
-> Den Backofen auf 205 °C vorheizen.
-> Mehl, Zucker, Backpulver und Salz in einer Schüssel mit dem Handrührgerät vermengen.
-> Die kalte Butter dazugeben und weitermixen, bis die Butter eingearbeitet ist und die Stücke etwa erbsengroß sind.
-> Die Blaubeeren unterrühren, sodass sie mit der Mehlmischung bedeckt sind.
-> In einem Messbecher Buttermilch und Ei verquirlen. Zu den trockenen Zutaten gießen und mit einem Löffel rühren, bis die trockenen Zutaten größtenteils eingearbeitet sind.
-> Den Teig auf eine nur ganz leicht bemehlte Fläche geben (zu viel Mehl macht die Scones schwer und kompakt). Vorsichtig zu einem etwa 4 cm hohen Kreis zusammendrücken.
-> In 6 gleiche Dreiecke schneiden. Auf ein mit Backpapier ausgelegtes Blech legen und mit etwas geschmolzener Butter bestreichen.
-> Etwa 22–24 Minuten backen, bis sie leicht goldbraun sind. Aus dem Ofen nehmen und erneut mit geschmolzener Butter bestreichen.
-> Abkühlen lassen und dann mit Puderzucker bestäuben.
-
 # 103
 Karotten mit Agavenglasur
 - 5 mittelgroße Karotten, geschält und in Scheiben (etwa 250 g)
@@ -73,17 +30,6 @@ Agbugbu (nigerianischer Brei aus Straucherbsen und Yams)
 > Den abgetropften Yams und die Straucherbsen hinzufügen und vorsichtig umrühren.
 > Mit Salz abschmecken.
 > Servieren.
-
-# 105
-Vinaigrette mit gereiftem Sherry
-- 55 g pasteurisierte Eier
-- 60 ml gereifter Sherryessig
-- 240 ml Rapsöl
-- 2 TL Dijon-Senf
-- 1 TL Zucker
-> Die Eier in einer Rührschüssel leicht schaumig schlagen. Das Öl in einem langsamen, gleichmäßigen Strahl unterschlagen, bis eine Emulsion entsteht. Die übrigen Zutaten hinzufügen und gut verrühren. Bis zur Verwendung im Kühlschrank aufbewahren.
-> Das Rezept ergibt etwa 360 ml.
-> Menge: etwa 360 ml.
 
 # 106
 Agedashi-Tofu
@@ -128,21 +74,6 @@ Agedashi-dofu (japanischer frittierter Tofu)
 > Den Tofu in zwei Portionen goldbraun frittieren oder in der Pfanne braten.
 > Auf Küchenpapier abtropfen lassen.
 > Zwei oder drei Stücke in eine flache Schale geben (pro Portion). Brühe dazugießen und mit einigen oder allen oben genannten Toppings garnieren. Am besten alles, solange der Tofu noch richtig heiß ist.
-
-# 108
-Agnolotti-Suppe (Agnolotti in Brodo)
-- 250 g Agnolotti oder andere kleine Ravioli
-- 500 ml Hühnerbrühe (aus der Dose oder selbstgemacht) oder 500 ml Wasser und 2 gute Hühnerbrühwürfel
-- 120 ml Sahne (leicht)
-- 1 Prise gemahlener schwarzer Pfeffer
-- 1 Handvoll gehackte glatte Petersilie
-- 1 Schuss (so groß oder klein, wie du magst) süßer Sherry
-- Frisch geriebener Parmesan (Parmigiano Reggiano) zum Garnieren
-> Die Hühnerbrühe sprudelnd aufkochen. Bei Wasser und Brühwürfeln das Wasser aufkochen, die Würfel hineingeben und auflösen lassen.
-> Die Agnolotti hineingeben und nach Packungsanweisung garen.
-> Etwa 2 Minuten vor Ende der Garzeit Sahne, frisch gemahlenen Pfeffer und gehackte Petersilie hinzufügen und die Hitze reduzieren.
-> Den Schuss Sherry erst kurz vor dem Servieren dazugeben. Für Kinder zuerst ihre Portionen schöpfen und dann den Sherry für die Erwachsenen hinzufügen.
-> Einige Minuten ziehen lassen, damit sich die Aromen verbinden, dann mit geriebenem Parmesan bestreut servieren und genießen.
 
 # 109
 Aioli
@@ -194,52 +125,6 @@ Asiatisch gefüllte Pilze (AIP)
 > Für den Dip Knoblauch, Coconut Aminos und Essig in einer kleinen Schüssel verrühren.
 > Die gedämpften gefüllten Pilze mit dem Dip servieren.
 
-# 112
-Gebackene Schweinerippchen mit Honig und Ingwer (AIP)
-- 1 Leiter Schweinerippchen (440 g)
-- 2 EL (30 ml) Honig
-- 2 EL (30 ml) Apfelmus
-- 2 EL (30 ml) Coconut Aminos
-- 1 EL (15 ml) Olivenöl
-- 1 EL (5 g) frischer Ingwer, fein gehackt
-- 2 Knoblauchzehen, geschält und fein gehackt
-- Salz nach Geschmack
-> Den Backofen auf 135 °C vorheizen.
-> Die Rippchen mit Salz einreiben.
-> Ein langes Stück Alufolie abrollen. Einfetten und die Rippchen darauflegen. Die Folie fest um die Rippchen wickeln, sodass keine Luft entweichen kann. Auf ein Blech legen und 3 Stunden im Ofen garen.
-> Honig, Apfelmus, Coconut Aminos, Olivenöl, Knoblauch und Ingwer in einer Schüssel verquirlen. Nach 3 Stunden die Rippchen aus dem Ofen nehmen und den Ofen auf höchste Stufe stellen.
-> Das Folienpaket etwas abkühlen lassen und dann ganz öffnen, sodass die Rippchen frei liegen. Die Marinade mit einem Backpinsel auf die Rippchen streichen und für 3–5 Minuten zurück in den Ofen schieben, bis die Glasur klebrig ist.
-
-# 113
-Gebackener Zitronenlachs (AIP)
-- 2 Zitronen, in dünnen Scheiben
-- 2 Lachsfilets, frisch oder tiefgekühlt (340 g)
-- 2 EL (30 ml) Olivenöl
-- Salz und frisch gemahlener schwarzer Pfeffer
-- Thymianzweige zum Garnieren
-- Rote-Bete-Salat zum Servieren
-> Den Backofen auf 180 °C vorheizen.
-> Die Zitronenscheiben in zwei Hälften teilen. Eine Hälfte auf ein Stück Alufolie legen. Den Lachs auf die Zitronen legen und mit der zweiten Hälfte bedecken. Olivenöl über die Filets träufeln.
-> Die Folie über die Filets schlagen und vollständig verschließen. 20 Minuten im Ofen backen.
-> Den Lachs mit Salz würzen und mit Thymian garniert zu einem frischen Rote-Bete-Salat servieren.
-
-# 114
-Rindfleisch-Teriyaki mit Süßkartoffelstücken (AIP)
-- 2 EL (30 ml) Coconut Aminos
-- 1 EL (15 ml) Apfelmus
-- 2 Knoblauchzehen (6 g), geschält und zerdrückt
-- 2 TL frischer Ingwer (3 g), fein gehackt
-- 2 Rinderhüftsteaks (400 g), Fett entfernt und in Scheiben geschnitten
-- 1,5 EL (23 ml) Olivenöl
-- 1 kleine Süßkartoffel (130 g), geschält und in Stücke geschnitten
-- 10 weiße Champignons (100 g), in dicken Scheiben
-- 2 Frühlingszwiebeln (10 g), schräg in Ringe geschnitten
-> Den Backofen auf 180 °C vorheizen.
-> Coconut Aminos, Apfelmus, Knoblauch und Ingwer in einer Schüssel verquirlen. Das Rindfleisch hineingeben und marinieren, während die Süßkartoffeln garen.
-> Die Süßkartoffelstücke mit einem halben EL Olivenöl vermengen. Mit Salz würzen und auf einem gefetteten Bratblech verteilen. Im Ofen etwa 25 Minuten weich backen.
-> Das restliche Olivenöl in einem großen Wok erhitzen und die Champignons darin karamellisieren. Rindfleisch und Marinade hinzufügen und 2–3 Minuten braten. Die Hälfte der Frühlingszwiebeln unterrühren und die gegarten Süßkartoffelstücke dazugeben.
-> Mit den restlichen Frühlingszwiebeln bestreut servieren.
-
 # 115
 Rinder-„Gulasch“ (AIP)
 - 4 EL (60 ml) Avocadoöl
@@ -258,37 +143,6 @@ Rinder-„Gulasch“ (AIP)
 > Garen, bis das Fleisch zart ist, und die Konsistenz der Soße prüfen. Ist sie nicht dick genug, den Deckel abnehmen und die Hitze etwas erhöhen, bis die Soße ausreichend eingedickt ist.
 > Zum Schluss kann man die Soße auch mit etwas Pfeilwurzelmehl weiter andicken. Mit Salz abschmecken.
 > Auf Blumenkohlreis oder Blumenkohlpüree servieren und mit gehackter Petersilie garnieren.
-
-# 116
-Karotten-Pommes mit Kokos und Zimt (AIP) [Paleo, nussfrei]
-- 115–140 g Karotten (etwa 2 mittelgroße), in dünne Stifte geschnitten (oder Babykarotten)
-- 2 EL Kokosöl, erwärmt
-- 1 EL Zimtpulver
-- 1 TL Ingwerpulver (optional)
-- 1 Prise Salz
-> Den Backofen auf 220 °C vorheizen.
-> Wenn die Karotten kalt sind (z. B. aus dem Kühlschrank), sie im Ofen auf Raumtemperatur erwärmen. So wird das Kokosöl nicht fest.
-> Mit Kokosöl, Zimt und einer Prise Salz vermengen.
-> Auf einem mit Backpapier ausgelegten Backblech verteilen.
-> 15–25 Minuten backen, bis die Pommes so weich oder knusprig sind, wie du sie magst.
-> Mit etwas mehr Zimt bestreuen und servieren.
-
-# 117
-Blumenkohl-Dip (AIP)
-- 1/2 Blumenkohl (300 g), in Röschen zerteilt
-- 3 EL (45 ml) Olivenöl, aufgeteilt
-- 3 Knoblauchzehen (9 g), ungeschält
-- 2 EL (30 ml) Zitronensaft
-- Meersalz nach Geschmack
-- Radieschen und Gurkensticks zum Servieren
-> Den Backofen auf 200 °C vorheizen.
-> Die Blumenkohlröschen in eine Schüssel geben und mit 2 EL Olivenöl vermengen.
-> Auf einem gefetteten Backblech verteilen.
-> Die Knoblauchzehen so, wie sie sind, in ein kleines, luftdicht verschlossenes Alufolienpäckchen packen. Auf dasselbe Blech legen.
-> 30 Minuten im Ofen rösten; den Blumenkohl nach 15 Minuten wenden, damit er gleichmäßig röstet.
-> Die gerösteten, karamellisierten Blumenkohlröschen (sie sollten ganz weich sein) herausnehmen und in einen kleinen Zerkleinerer geben.
-> Das Knoblauchpäckchen vorsichtig öffnen und das geröstete Fruchtfleisch aus den Schalen in den Zerkleinerer drücken. Zitronensaft (auf Kerne achten) und den restlichen EL Olivenöl hinzufügen und zu einem glatten Püree mixen. Nach Geschmack mit Salz würzen.
-> Den Blumenkohl-Dip mit frisch gewaschenen Radieschen und Gurkensticks oder anderem Gemüse nach Wahl servieren.
 
 # 118
 Blumenkohl-Pizza mit Pesto (AIP)
@@ -330,19 +184,3 @@ Hähnchen-Pilz-Auflauf (AIP)
 > Zusätzliches Olivenöl ist meist nicht nötig, da etwas Fett vom Hähnchen in der Pfanne bleibt. Zwiebeln, Knoblauch und Rosmarin hineingeben und bei niedriger bis mittlerer Hitze garen, bis die Zwiebeln ganz weich sind. Die Hitze erhöhen und weitergaren, bis sie marmeladig werden. Champignons und Karotten nur kurz unterrühren, damit sie überzogen sind, dann die Pfanne vom Herd nehmen.
 > Das Gemüse um die Hähnchenteile in die Bratform geben und die Form 30 Minuten in den Ofen stellen.
 > Mit Salz und weiteren Rosmarinzweigen würzen und zum Selbstbedienen auf den Tisch stellen.
-
-# 120
-Hähnchen-Salat-Wraps (AIP)
-- 2 EL (30 ml) Avocadoöl
-- 60 g Pilze, fein gehackt
-- 2 Knoblauchzehen, geschält und fein gehackt
-- 1 kleines Stück Ingwer, geschält und fein gehackt
-- 255 g Hähnchenhackfleisch
-- 1 TL (5 ml) Zitronensaft
-- 2 EL (30 ml) Coconut Aminos
-- 4 große Eisbergsalatblätter
-- 1 Frühlingszwiebel, in feinen Ringen
-- Koriandergrün zum Garnieren
-> Das Avocadoöl in einer Pfanne erhitzen und die Pilze darin karamellisieren.
-> Knoblauch, Ingwer und Hähnchenhack hinzufügen und unter regelmäßigem Rühren braten, bis das Hähnchen durchgegart ist. Zitronensaft und Coconut Aminos unterrühren und die Pfanne vom Herd nehmen.
-> Die Masse in große, geöffnete Salatblätter löffeln und mit Frühlingszwiebeln und Koriander bestreuen. Die Blätter einrollen und genießen!
