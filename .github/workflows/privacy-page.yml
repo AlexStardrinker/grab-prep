@@ -1,0 +1,33 @@
+name: Privacy policy page
+
+# The privacy policy lives in app/src/main/assets/privacy-policy.md (the app shows it offline).
+# The public copy for Google Play is published from the public repo AlexStardrinker/grab-prep-privacy
+# at https://alexstardrinker.github.io/grab-prep-privacy/ . This check fails if the two differ,
+# so a policy change is never shipped in the app without updating the web page too.
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/src/main/assets/privacy-policy.md", "tools/privacy/**", ".github/workflows/privacy-page.yml"]
+  pull_request:
+    paths: ["app/src/main/assets/privacy-policy.md", "tools/privacy/**", ".github/workflows/privacy-page.yml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the web page from the policy file
+        run: python3 tools/privacy/build_page.py privacy-site
+      - uses: actions/upload-artifact@v5
+        with:
+          name: privacy-page
+          path: privacy-site/index.html
+      - name: Compare with the published page
+        run: |
+          curl -fsSL --retry 3 https://alexstardrinker.github.io/grab-prep-privacy/ -o published.html
+          if ! diff -u published.html privacy-site/index.html; then
+            echo "::error::The public privacy policy page is out of date. Copy privacy-site/index.html (the privacy-page artifact) to index.html in AlexStardrinker/grab-prep-privacy and push it."
+            exit 1
+          fi

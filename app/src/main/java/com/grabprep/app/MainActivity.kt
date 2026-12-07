@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import com.grabprep.app.ui.cook.CookModeScreen
 import com.grabprep.app.ui.credits.CreditsScreen
 import com.grabprep.app.ui.pantry.PantryScreen
+import com.grabprep.app.ui.privacy.PrivacyPolicyScreen
 import com.grabprep.app.ui.recipe.RecipeDetailScreen
 import com.grabprep.app.ui.recipes.RecipesScreen
 import com.grabprep.app.ui.saved.SavedScreen
@@ -57,7 +58,7 @@ enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
     Saved("Saved", R.drawable.ic_heart_outline),
 }
 
-/** Recipe page and credits open over the tabs; kept as plain state since the app has only two such screens. */
+/** Recipe page, credits and privacy policy open over the tabs; kept as plain state since there are only a few such screens. */
 private const val NO_RECIPE = ""
 
 @Composable
@@ -65,10 +66,12 @@ private fun GrabPrepAppContent() {
     var tab by rememberSaveable { mutableStateOf(Tab.Cook) }
     var openRecipeId by rememberSaveable { mutableStateOf(NO_RECIPE) }
     var showCredits by rememberSaveable { mutableStateOf(false) }
+    var showPrivacy by rememberSaveable { mutableStateOf(false) }
     var cooking by rememberSaveable { mutableStateOf(false) }
 
     val closeTop: () -> Unit = {
         when {
+            showPrivacy -> showPrivacy = false
             showCredits -> showCredits = false
             cooking -> cooking = false
             else -> openRecipeId = NO_RECIPE
@@ -89,7 +92,12 @@ private fun GrabPrepAppContent() {
     ) { padding ->
         val content = Modifier.fillMaxSize().padding(padding)
         when {
-            showCredits -> CreditsScreen(onBack = closeTop, modifier = content)
+            showPrivacy -> PrivacyPolicyScreen(onBack = closeTop, modifier = content)
+            showCredits -> CreditsScreen(
+                onBack = closeTop,
+                onOpenPrivacyPolicy = { showPrivacy = true },
+                modifier = content,
+            )
             openRecipeId != NO_RECIPE -> RecipeDetailScreen(
                 openRecipeId,
                 onBack = closeTop,

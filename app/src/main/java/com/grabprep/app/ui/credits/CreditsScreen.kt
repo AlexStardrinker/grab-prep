@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,21 +22,28 @@ import androidx.compose.ui.unit.dp
 import com.grabprep.app.ui.components.BackBar
 import com.grabprep.app.ui.theme.GrabPrepTheme
 
-/** "About and credits": the font and icon licences, and who drew the pictures. */
+/** "About and credits": the privacy policy, the font and icon licences, and who drew the pictures. */
 @Composable
-fun CreditsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun CreditsScreen(onBack: () -> Unit, onOpenPrivacyPolicy: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
         BackBar(onBack = onBack, title = "About and credits")
-        CreditsContent()
+        CreditsContent(onOpenPrivacyPolicy)
     }
 }
 
 @Composable
-fun CreditsContent(modifier: Modifier = Modifier) {
+fun CreditsContent(onOpenPrivacyPolicy: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Text("Privacy", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Grab&Prep has no account, no ads and no tracking. Your kitchen list and saved recipes stay on this phone.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        OutlinedButton(onClick = onOpenPrivacyPolicy) { Text("Read the privacy policy") }
+
         Text("Pictures", style = MaterialTheme.typography.titleMedium)
         Text(
             "The food and dish pictures were drawn for Grab&Prep.",
@@ -80,5 +88,5 @@ private fun link(before: String, text: String, url: String, after: String) = bui
 @Preview(showBackground = true)
 @Composable
 private fun CreditsPreview() {
-    GrabPrepTheme { CreditsContent() }
+    GrabPrepTheme { CreditsContent(onOpenPrivacyPolicy = {}) }
 }
