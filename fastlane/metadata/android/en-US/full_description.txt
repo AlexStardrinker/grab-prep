@@ -3,7 +3,7 @@ What can I cook tonight with what I have? Grab&Prep answers in seconds.
 Add the foods in your kitchen, and Grab&Prep shows the dishes you can make right now, plus the ones that need just one or two more things. No more scrolling through recipes you can't cook.
 
 WHAT YOU GET
-• About 15,000 recipes for dinners, breakfasts, sweets, drinks, sauces and dips
+• About 10,000 recipes for dinners, breakfasts, sweets, drinks, sauces and dips
 • "Ready to cook" first: recipes you have everything for
 • "Use this up": find dishes for the spinach that needs eating today
 • Smart swaps: no lemon? Use lime or vinegar
