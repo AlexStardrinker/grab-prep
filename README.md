@@ -53,8 +53,8 @@ Wikibooks Cookbook (CC BY-SA 4.0). It is built once by `tools/recipes/build.py`:
 - `vocab.txt` maps what's left to about 380 plain food names ("scallions" -> "green onion").
   Recipes with an ingredient line it can't place are left out rather than shown with a wrong match.
 - The best 15,000 of the ~33,000 clean recipes are numbered (everyday foods, sensible length), and
-  the 5,000 listed in `dropped.tsv` are left out, so the app ships 10,000. The cut keeps every breakfast,
-  lunch and drink, and drops extra versions of the same dish and weaker dinners, sweets and sauces.
+  the ones listed in `dropped.tsv` are left out, so the app ships about 10,000: one recipe per dish
+  (different flavors, regional versions and gluten-free or vegan ones count as their own dish).
 - Nothing is thrown away: `dropped-recipes.jsonl.gz` holds the left-out recipes and their translations
   stay in `translations/`. To bring one back, delete its line in `dropped.tsv`, rebuild, and add its id
   to `kept-ids.txt`. Ids never change.

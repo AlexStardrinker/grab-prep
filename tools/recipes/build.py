@@ -28,7 +28,7 @@ MAX_INGREDIENTS = 25
 MAX_STEPS_CHARS = 5000
 MAX_TITLE = 80
 # How many recipes to number. The full set (~33k) makes a ~45 MB database; this keeps the app small.
-# The app ships these minus the ones listed in dropped.tsv (10,000), see left_out().
+# The app ships these minus the ones listed in dropped.tsv (about 10,000), see left_out().
 MAX_RECIPES = 15000
 DROPPED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dropped.tsv")
 
