@@ -12,14 +12,16 @@ class AppLanguagesTest {
     fun germanGetsTheWholeApp() {
         val de = Locale.forLanguageTag("de-DE")
         assertEquals(de, AppLanguages.screenLocale(de))
+        assertEquals(de, AppLanguages.foodLocale(de))
         assertEquals("de", AppLanguages.recipeLanguage(de))
     }
 
     @Test
-    fun otherLanguagesGetTitlesOnly() {
+    fun otherLanguagesGetTitlesAndFoodNames() {
         for (tag in listOf("pt-BR", "es-MX", "fr-FR", "it-IT", "ja-JP")) {
             val phone = Locale.forLanguageTag(tag)
             assertEquals(tag, Locale.ENGLISH, AppLanguages.screenLocale(phone))
+            assertEquals(tag, phone, AppLanguages.foodLocale(phone))
             assertEquals(tag, phone.language, AppLanguages.recipeLanguage(phone))
         }
     }
@@ -28,6 +30,7 @@ class AppLanguagesTest {
     fun unknownLanguagesGetEnglish() {
         val ko = Locale.forLanguageTag("ko-KR")
         assertEquals(Locale.ENGLISH, AppLanguages.screenLocale(ko))
+        assertEquals(Locale.ENGLISH, AppLanguages.foodLocale(ko))
         assertNull(AppLanguages.recipeLanguage(ko))
     }
 

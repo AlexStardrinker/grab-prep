@@ -36,7 +36,7 @@ class GrabPrepApp : Application() {
 
     /** Food names in [locale]'s language, or English names when the app has none for it. */
     @Synchronized
-    fun foodNames(locale: Locale = AppLanguages.screenLocale(resources.configuration.locales[0])): FoodNames {
+    fun foodNames(locale: Locale = AppLanguages.foodLocale(resources.configuration.locales[0])): FoodNames {
         foodNamesCache?.let { if (foodNamesLocale == locale) return it }
         val tsv = assets.open(FoodNames.ASSET).bufferedReader().use { it.readText() }
         return FoodNames.parse(tsv, locale).also {
