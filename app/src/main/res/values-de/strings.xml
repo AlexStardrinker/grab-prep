@@ -97,6 +97,12 @@
     <string name="meal_drinks">Getränke</string>
     <string name="meal_basics">Soßen und Dips</string>
 
+    <!-- The title of the "meal of the day" card; which one depends on the time of day. -->
+    <string name="daily_breakfast">Frühstück des Tages</string>
+    <string name="daily_lunch">Mittagessen des Tages</string>
+    <string name="daily_sweet">Süßes des Tages</string>
+    <string name="daily_dinner">Abendessen des Tages</string>
+
     <plurals name="cookable_dinner">
         <item quantity="one">Gericht, das du jetzt kochen kannst</item>
         <item quantity="other">Gerichte, die du jetzt kochen kannst</item>
