@@ -278,7 +278,10 @@
     <string name="saved_empty_action">Achar algo para cozinhar</string>
     <string name="saved_remove">Remover %1$s das salvas</string>
 
-    <string name="credits_title">Sobre e créditos</string>
+    <string name="theme_title">Aparência</string>
+    <string name="theme_system">Celular</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
     <string name="credits_privacy">Privacidade</string>
     <string name="credits_privacy_body">O Grab&amp;Prep não tem conta, anúncios nem rastreamento. Sua lista da cozinha e suas receitas salvas ficam neste celular.</string>
     <string name="credits_read_policy">Ler a política de privacidade</string>

@@ -278,7 +278,10 @@
     <string name="saved_empty_action">Buscar algo para cocinar</string>
     <string name="saved_remove">Quitar %1$s de guardadas</string>
 
-    <string name="credits_title">Acerca de y créditos</string>
+    <string name="theme_title">Apariencia</string>
+    <string name="theme_system">Teléfono</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
     <string name="credits_privacy">Privacidad</string>
     <string name="credits_privacy_body">Grab&amp;Prep no tiene cuenta, anuncios ni rastreo. Tu lista de la cocina y tus recetas guardadas se quedan en este teléfono.</string>
     <string name="credits_read_policy">Leer la política de privacidad</string>

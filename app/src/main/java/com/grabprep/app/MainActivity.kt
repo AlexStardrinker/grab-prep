@@ -1,6 +1,11 @@
 package com.grabprep.app
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -43,11 +48,11 @@ import com.grabprep.app.ui.recipe.RecipeDetailScreen
 import com.grabprep.app.ui.recipes.RecipesScreen
 import com.grabprep.app.ui.saved.SavedScreen
 import com.grabprep.app.ui.theme.GrabPrepTheme
+import com.grabprep.app.ui.theme.ThemeMode
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             // Food names follow the app's language (the phone's, or English when we don't have it).
             val locale = LocalConfiguration.current.locales[0]
@@ -58,8 +63,18 @@ class MainActivity : ComponentActivity() {
                 value = withContext(Dispatchers.IO) { app.bundledRecipes.texts(foodNames.language) }
             }
             CompositionLocalProvider(LocalFoodNames provides foodNames, LocalRecipeTexts provides recipeTexts) {
-                GrabPrepTheme {
-                    GrabPrepAppContent()
+                val themeMode by app.appearance.mode.collectAsState()
+                val dark = themeMode.isDark(isSystemInDarkTheme())
+                // The status and navigation bar icons have to follow the app's look, not the phone's.
+                DisposableEffect(dark) {
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                        navigationBarStyle = SystemBarStyle.auto(LIGHT_NAV_SCRIM, DARK_NAV_SCRIM) { dark },
+                    )
+                    onDispose {}
+                }
+                GrabPrepTheme(darkTheme = dark) {
+                    GrabPrepAppContent(themeMode, onThemeModeChange = app.appearance::set)
                 }
             }
         }
@@ -72,6 +87,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Android's own see-through colours behind three-button navigation. */
+private val LIGHT_NAV_SCRIM = Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
+private val DARK_NAV_SCRIM = Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+
 /** The three tabs of the bottom bar. */
 enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     Cook(R.string.tab_cook, R.drawable.ic_cook),
@@ -83,7 +102,7 @@ enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int
 private const val NO_RECIPE = ""
 
 @Composable
-private fun GrabPrepAppContent() {
+private fun GrabPrepAppContent(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.Cook) }
     var openRecipeId by rememberSaveable { mutableStateOf(NO_RECIPE) }
     var showCredits by rememberSaveable { mutableStateOf(false) }
@@ -115,6 +134,8 @@ private fun GrabPrepAppContent() {
         when {
             showPrivacy -> PrivacyPolicyScreen(onBack = closeTop, modifier = content)
             showCredits -> CreditsScreen(
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
                 onBack = closeTop,
                 onOpenPrivacyPolicy = { showPrivacy = true },
                 modifier = content,

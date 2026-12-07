@@ -223,7 +223,10 @@
     <string name="saved_empty_action">作るものを探す</string>
     <string name="saved_remove">%1$sの保存を解除</string>
 
-    <string name="credits_title">アプリ情報とクレジット</string>
+    <string name="theme_title">外観</string>
+    <string name="theme_system">端末の設定</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
     <string name="credits_privacy">プライバシー</string>
     <string name="credits_privacy_body">Grab&amp;Prep にはアカウント、広告、トラッキングがありません。キッチンリストと保存したレシピはこのスマートフォンの中に残ります。</string>
     <string name="credits_read_policy">プライバシーポリシーを読む</string>

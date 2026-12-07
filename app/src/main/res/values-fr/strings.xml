@@ -277,7 +277,10 @@
     <string name="saved_empty_action">Trouver quoi cuisiner</string>
     <string name="saved_remove">Retirer %1$s des favoris</string>
 
-    <string name="credits_title">À propos et crédits</string>
+    <string name="theme_title">Apparence</string>
+    <string name="theme_system">Téléphone</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
     <string name="credits_privacy">Confidentialité</string>
     <string name="credits_privacy_body">Grab&amp;Prep n’a ni compte, ni publicité, ni pistage. Votre liste de cuisine et vos favoris restent sur ce téléphone.</string>
     <string name="credits_read_policy">Lire la politique de confidentialité</string>
