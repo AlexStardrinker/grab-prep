@@ -6,7 +6,7 @@ One-time price, no account, works offline.
 ## Tech
 
 - Kotlin, Jetpack Compose (Material 3)
-- Room for the on-device database (no server, no sign-in, no INTERNET permission)
+- Room for the on-device database (no server, no sign-in; only the Play Billing library goes online)
 - Android Gradle Plugin 9.5 with built-in Kotlin, Gradle 9.9, version catalog in `gradle/libs.versions.toml`
 - minSdk 26 (Android 8.0), targetSdk 36, compileSdk 37.2
 
@@ -61,6 +61,15 @@ checks it matches the committed one. Its `recipes-db` artifact is the file to co
 
 Room schema history is exported to `app/schemas/` and should be committed, so future
 database versions can ship tested migrations instead of wiping users' pantries.
+
+## Privacy policy
+
+`app/src/main/assets/privacy-policy.md` is the one source. The app shows it under About and credits,
+and `tools/privacy/build_page.py` turns it into the public page Google Play links to:
+https://alexstardrinker.github.io/grab-prep-privacy/ . That page is served by GitHub Pages from the
+public repo `AlexStardrinker/grab-prep-privacy` (this repo is private, and free accounts can only
+publish Pages from public repos). After changing the policy, run the script and push the new
+`index.html` to that repo; the "Privacy policy page" workflow fails until the two match.
 
 ## Try it on a phone
 

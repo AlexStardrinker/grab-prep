@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No INTERNET permission: the app works fully offline and needs no account.
-         The Play Billing library adds its own BILLING permission for the one-time unlock;
-         purchases go through the Play Store app, which handles the network. -->
+    <!-- The app itself never goes online and needs no account. The Play Billing library adds the
+         BILLING permission for the one-time unlock, and (through Google's datatransport logging)
+         INTERNET and ACCESS_NETWORK_STATE. The privacy policy (assets/privacy-policy.md) says so;
+         update it if a library adds anything else. -->
 
     <application
         android:name=".GrabPrepApp"
