@@ -10,6 +10,7 @@ import com.grabprep.app.data.AvoidedFood
 import com.grabprep.app.data.PantryItem
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.RecipeCatalog
+import com.grabprep.app.i18n.FoodNames
 import com.grabprep.matching.IngredientSearch
 import com.grabprep.matching.Shelf
 import com.grabprep.matching.Shelves
@@ -35,6 +36,8 @@ data class KitchenUiState(
 class PantryViewModel(
     private val repository: PantryRepository,
     catalog: Deferred<RecipeCatalog>,
+    /** Food names in the app's language; typed names are stored in English so recipes match. */
+    private val foodNames: () -> FoodNames = { FoodNames.English },
 ) : ViewModel() {
     private val items: StateFlow<List<PantryItem>> = repository.items
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -48,8 +51,13 @@ class PantryViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), KitchenUiState())
 
     /** Null until the recipe collection has loaded (a fraction of a second after launch). */
+    private val loadedCatalog: StateFlow<RecipeCatalog?> = flow { emit(catalog.await()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val search: StateFlow<IngredientSearch?> = flow { emit(catalog.await().search) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Type-ahead in the app's language. */
+    private fun typeAhead(): IngredientSearch? = loadedCatalog.value?.searchIn(foodNames())
 
     /** One-tap foods to add: the ones most recipes use, minus what's already on the door. */
     val quickPicks: StateFlow<List<String>> = combine(repository.items, search.filterNotNull()) { items, search ->
@@ -58,7 +66,7 @@ class PantryViewModel(
 
     /** Foods matching what the user is typing, minus what's already in the kitchen and not run out. */
     fun suggestions(query: String): List<String> =
-        search.value?.suggest(
+        typeAhead()?.suggest(
             query,
             limit = SUGGESTION_COUNT,
             exclude = items.value.filterNot { it.ranOut }.map { it.name },
@@ -66,10 +74,10 @@ class PantryViewModel(
 
     /** Foods matching what the user is typing, for the foods-I-avoid field. */
     fun avoidSuggestions(query: String): List<String> =
-        search.value?.suggest(query, limit = SUGGESTION_COUNT, exclude = state.value.avoided.map { it.name }).orEmpty()
+        typeAhead()?.suggest(query, limit = SUGGESTION_COUNT, exclude = state.value.avoided.map { it.name }).orEmpty()
 
     fun add(name: String) {
-        viewModelScope.launch { repository.add(name) }
+        viewModelScope.launch { repository.add(foodNames().toEnglish(name)) }
     }
 
     fun addAll(names: Collection<String>) {
@@ -85,7 +93,7 @@ class PantryViewModel(
     }
 
     fun avoid(name: String) {
-        viewModelScope.launch { repository.avoid(name) }
+        viewModelScope.launch { repository.avoid(foodNames().toEnglish(name)) }
     }
 
     fun stopAvoiding(food: AvoidedFood) {
@@ -99,7 +107,7 @@ class PantryViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as GrabPrepApp
-                PantryViewModel(app.pantryRepository, app.recipeCatalog)
+                PantryViewModel(app.pantryRepository, app.recipeCatalog, foodNames = { app.foodNames() })
             }
         }
     }

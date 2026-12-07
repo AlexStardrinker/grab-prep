@@ -1,5 +1,6 @@
 package com.grabprep.app.data.recipes
 
+import com.grabprep.app.i18n.FoodNames
 import com.grabprep.matching.IngredientNormalizer
 import com.grabprep.matching.IngredientSearch
 import com.grabprep.matching.Recipe
@@ -19,6 +20,17 @@ class RecipeCatalog(val recipes: List<Recipe>, aliases: Map<String, String>) {
         normalizer,
         aliases = IngredientNormalizer.DEFAULT_ALIASES + aliases,
     )
+
+    private var localSearch: Pair<String, IngredientSearch>? = null
+
+    /** Type-ahead for [names]' language: English uses [search]; other languages match their own food names. */
+    @Synchronized
+    fun searchIn(names: FoodNames): IngredientSearch {
+        val language = names.language ?: return search
+        localSearch?.let { (lang, s) -> if (lang == language) return s }
+        return IngredientSearch(recipes, normalizer, aliases = names.typeable, matchEnglishNames = false)
+            .also { localSearch = language to it }
+    }
 
     /** Finds which foods each recipe step mentions, for the small pictures under each step. */
     val stepFoods: StepFoods = StepFoods(aliases)

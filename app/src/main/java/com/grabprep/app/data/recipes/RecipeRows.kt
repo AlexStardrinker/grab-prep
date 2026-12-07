@@ -1,18 +1,20 @@
 package com.grabprep.app.data.recipes
 
+import com.grabprep.app.R
+import com.grabprep.app.i18n.Texts
 import com.grabprep.matching.MealType
 import com.grabprep.matching.RecipeIngredient
 
 /**
  * How the bundled recipe database stores things (see tools/recipes/build.py). Kept free of
- * Android types so it can be unit-tested on the JVM.
+ * Android classes so it can be unit-tested on the JVM.
  */
 internal object RecipeRows {
     /** "25 min", "1 h 15 min", "about 8 h" style, for cards and the recipe page. */
-    fun durationText(minutes: Int): String = when {
-        minutes < 60 -> "$minutes min"
-        minutes % 60 == 0 -> "${minutes / 60} h"
-        else -> "${minutes / 60} h ${minutes % 60} min"
+    fun durationText(t: Texts, minutes: Int): String = when {
+        minutes < 60 -> t.get(R.string.duration_min, minutes)
+        minutes % 60 == 0 -> t.get(R.string.duration_h, minutes / 60)
+        else -> t.get(R.string.duration_h_min, minutes / 60, minutes % 60)
     }
 
     /** "eggs|salt?|chives?" -> eggs (required), salt and chives (optional). */

@@ -2,6 +2,7 @@ package com.grabprep.app.billing
 
 import android.app.Activity
 import android.content.Context
+import com.grabprep.app.R
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
@@ -35,9 +36,9 @@ class BillingRepository(
     private val _price = MutableStateFlow<String?>(null)
     val price: StateFlow<String?> = _price.asStateFlow()
 
-    /** A short notice to show once, such as "Your unlock is restored". */
-    private val _notice = MutableStateFlow<String?>(null)
-    val notice: StateFlow<String?> = _notice.asStateFlow()
+    /** A short notice to show once, such as "Your unlock is restored" (a string resource). */
+    private val _notice = MutableStateFlow<Int?>(null)
+    val notice: StateFlow<Int?> = _notice.asStateFlow()
 
     private var productDetails: ProductDetails? = null
     private var restoreRequested = false
@@ -69,10 +70,9 @@ class BillingRepository(
             if (testUnlockAllowed) {
                 cache.testUnlocked = true
                 _status.value = UnlockStatus.Unlocked
-                _notice.value = "Test unlock turned on. This only works in test builds: " +
-                    "real purchases need the app from Google Play."
+                _notice.value = R.string.notice_test_unlock
             } else {
-                _notice.value = "Google Play isn't reachable right now. Check your connection and try again."
+                _notice.value = R.string.notice_play_unreachable
                 refresh()
             }
             return
@@ -86,7 +86,7 @@ class BillingRepository(
         when (result.responseCode) {
             BillingResponseCode.OK, BillingResponseCode.USER_CANCELED -> Unit
             BillingResponseCode.ITEM_ALREADY_OWNED -> loadPurchases()
-            else -> _notice.value = "The purchase couldn't start. Please try again."
+            else -> _notice.value = R.string.notice_purchase_not_started
         }
     }
 
@@ -117,7 +117,7 @@ class BillingRepository(
                 loadPurchases()
             } else if (restoreRequested) {
                 restoreRequested = false
-                _notice.value = "Couldn't reach Google Play. Check your connection and try again."
+                _notice.value = R.string.notice_play_error
             }
         }
 
@@ -155,7 +155,7 @@ class BillingRepository(
             restoreRequested = false
             if (result.responseCode != BillingResponseCode.OK) {
                 // Play couldn't answer: keep whatever the phone remembers.
-                if (userAsked) _notice.value = "Couldn't reach Google Play. Check your connection and try again."
+                if (userAsked) _notice.value = R.string.notice_play_error
                 return@queryPurchasesAsync
             }
             val decision = UnlockRules.decide(purchases.map { it.toOwned() })
@@ -164,9 +164,9 @@ class BillingRepository(
             decision.tokensToAcknowledge.forEach(::acknowledge)
             if (userAsked) {
                 _notice.value = when (decision.status) {
-                    UnlockStatus.Unlocked -> "Your unlock is restored. Enjoy every recipe!"
-                    UnlockStatus.Pending -> "Your payment is still being processed. We'll unlock as soon as it clears."
-                    UnlockStatus.Locked -> "No purchase found for the Google account on this phone."
+                    UnlockStatus.Unlocked -> R.string.notice_restored
+                    UnlockStatus.Pending -> R.string.notice_still_pending
+                    UnlockStatus.Locked -> R.string.notice_nothing_to_restore
                 }
             }
         }
@@ -181,11 +181,11 @@ class BillingRepository(
                     UnlockStatus.Unlocked -> {
                         cache.unlocked = true
                         _status.value = UnlockStatus.Unlocked
-                        _notice.value = "Thank you! Every recipe is now unlocked."
+                        _notice.value = R.string.notice_thanks
                     }
                     UnlockStatus.Pending -> if (_status.value != UnlockStatus.Unlocked) {
                         _status.value = UnlockStatus.Pending
-                        _notice.value = "Thanks! We'll unlock everything as soon as your payment clears."
+                        _notice.value = R.string.notice_thanks_pending
                     }
                     UnlockStatus.Locked -> Unit
                 }
@@ -196,7 +196,7 @@ class BillingRepository(
                 restoreRequested = true
                 loadPurchases()
             }
-            else -> _notice.value = "The purchase didn't go through. You haven't been charged. Please try again."
+            else -> _notice.value = R.string.notice_purchase_failed
         }
     }
 

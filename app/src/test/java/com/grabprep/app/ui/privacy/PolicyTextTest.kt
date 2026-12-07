@@ -60,3 +60,27 @@ class PolicyTextTest {
         }
     }
 }
+
+/** Each translated policy has the same sections and bullets as the English one, so none falls behind. */
+class PolicyTranslationsTest {
+    private fun blocks(name: String) = PolicyText.parse(File("src/main/assets/$name").readText())
+
+    @Test
+    fun translationsMatchTheEnglishShape() {
+        val english = blocks(PRIVACY_POLICY_ASSET)
+        for (language in PRIVACY_POLICY_LANGUAGES) {
+            val translated = blocks(privacyPolicyAsset(language))
+            assertEquals(language, english.count { it is PolicyText.Heading }, translated.count { it is PolicyText.Heading })
+            assertEquals(language, english.count { it is PolicyText.Bullet }, translated.count { it is PolicyText.Bullet })
+            val text = File("src/main/assets/${privacyPolicyAsset(language)}").readText()
+            assertTrue(language, "alexstardrinker@gmail.com" in text)
+            assertTrue(language, "https://policies.google.com/privacy" in text)
+        }
+    }
+
+    @Test
+    fun unknownLanguageGetsEnglish() {
+        assertEquals("privacy-policy.md", privacyPolicyAsset("ko"))
+        assertEquals("privacy-policy.pt.md", privacyPolicyAsset("pt"))
+    }
+}

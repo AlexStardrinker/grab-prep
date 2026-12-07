@@ -59,6 +59,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grabprep.app.R
 import com.grabprep.app.data.AvoidedFood
 import com.grabprep.app.data.PantryItem
+import com.grabprep.app.i18n.LocalFoodNames
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
@@ -114,14 +118,15 @@ fun PantryContent(
         }
     }
     val suggestions = actions.suggestionsFor(query)
+    val names = LocalFoodNames.current
 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item(key = "title") { ScreenTitle("My kitchen") }
+        item(key = "title") { ScreenTitle(stringResource(R.string.tab_kitchen)) }
         item(key = "add") {
             AddField(
                 value = query,
                 onValueChange = { query = it },
-                label = "Add food, like \"spinach\"",
+                label = stringResource(R.string.kitchen_add_label),
                 onSubmit = { add(query) },
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -131,13 +136,13 @@ fun PantryContent(
         if (chips.isNotEmpty() && !(query.isBlank() && state.isEmpty)) {
             item(key = "chips") {
                 Column {
-                    if (query.isBlank()) SmallLabel("Also in many kitchens", Modifier.padding(start = 16.dp, top = 12.dp))
+                    if (query.isBlank()) SmallLabel(stringResource(R.string.kitchen_common), Modifier.padding(start = 16.dp, top = 12.dp))
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(chips, key = { it }) { name ->
-                            SuggestionChip(onClick = { add(name) }, label = { Text("+ $name") })
+                            SuggestionChip(onClick = { add(name) }, label = { Text(stringResource(R.string.kitchen_chip_add, names.show(name))) })
                         }
                     }
                 }
@@ -186,7 +191,7 @@ private fun AddField(
             keyboardActions = KeyboardActions(onDone = { onSubmit() }),
             modifier = Modifier.weight(1f),
         )
-        Button(onClick = onSubmit, enabled = value.isNotBlank()) { Text("Add") }
+        Button(onClick = onSubmit, enabled = value.isNotBlank()) { Text(stringResource(R.string.kitchen_add)) }
     }
 }
 
@@ -204,7 +209,7 @@ private fun SmallLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun ShelfRow(shelf: Shelf, foods: List<PantryItem>, actions: KitchenActions, modifier: Modifier = Modifier) {
     Column(modifier) {
-        SmallLabel(shelf.label)
+        SmallLabel(stringResource(shelfLabel(shelf)))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             foods.forEach { item -> Magnet(item, actions) }
         }
@@ -216,6 +221,12 @@ private fun ShelfRow(shelf: Shelf, foods: List<PantryItem>, actions: KitchenActi
 @Composable
 private fun Magnet(item: PantryItem, actions: KitchenActions) {
     var menuOpen by remember { mutableStateOf(false) }
+    val name = LocalFoodNames.current.show(item.name)
+    val addBack = stringResource(R.string.magnet_add_back)
+    val markRanOut = stringResource(R.string.magnet_mark_ran_out)
+    val more = stringResource(R.string.magnet_more)
+    val ranOut = stringResource(R.string.magnet_ran_out)
+    val inKitchen = stringResource(R.string.magnet_in_kitchen)
     val outline = MaterialTheme.colorScheme.outline
     val shape = MaterialTheme.shapes.medium
     Box {
@@ -238,17 +249,17 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
                 )
                 .combinedClickable(
                     role = Role.Button,
-                    onClickLabel = if (item.ranOut) "Add back" else "Mark as ran out",
-                    onLongClickLabel = "More options",
+                    onClickLabel = if (item.ranOut) addBack else markRanOut,
+                    onLongClickLabel = more,
                     onLongClick = { menuOpen = true },
                     onClick = { actions.onToggleRanOut(item) },
                 )
-                .semantics(mergeDescendants = true) { stateDescription = if (item.ranOut) "Ran out" else "In your kitchen" }
+                .semantics(mergeDescendants = true) { stateDescription = if (item.ranOut) ranOut else inKitchen }
                 .padding(horizontal = 6.dp, vertical = 8.dp),
         ) {
             FoodPicture(item.name, size = 52.dp, alpha = if (item.ranOut) 0.4f else 1f)
             Text(
-                item.name,
+                name,
                 style = MaterialTheme.typography.labelLarge,
                 color = if (item.ranOut) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 textDecoration = if (item.ranOut) TextDecoration.LineThrough else null,
@@ -259,21 +270,21 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
-                text = { Text(if (item.ranOut) "Add back" else "Ran out") },
+                text = { Text(if (item.ranOut) addBack else ranOut) },
                 onClick = {
                     menuOpen = false
                     actions.onToggleRanOut(item)
                 },
             )
             DropdownMenuItem(
-                text = { Text("Remove from kitchen") },
+                text = { Text(stringResource(R.string.magnet_remove)) },
                 onClick = {
                     menuOpen = false
                     actions.onRemove(item)
                 },
             )
             DropdownMenuItem(
-                text = { Text("Never show recipes with it") },
+                text = { Text(stringResource(R.string.magnet_avoid)) },
                 onClick = {
                     menuOpen = false
                     actions.onAvoid(item.name)
@@ -288,8 +299,7 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
 @Composable
 private fun RanOutHint(modifier: Modifier = Modifier) {
     Text(
-        "Tap a magnet when you run out. It stays on the door, crossed out, so adding it back is one tap. " +
-            "Hold a magnet to remove it.",
+        stringResource(R.string.kitchen_hint),
         style = MaterialTheme.typography.bodyMedium,
         color = GrabPrepTheme.extra.onPanel,
         modifier = modifier
@@ -304,23 +314,24 @@ private fun RanOutHint(modifier: Modifier = Modifier) {
 @Composable
 private fun QuickSetup(onAddAll: (Collection<String>) -> Unit, modifier: Modifier = Modifier) {
     val picked = remember { mutableStateListOf<String>() }
+    val names = LocalFoodNames.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Quick setup", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Text(
-            "Tick what you usually have at home. You can change it any time.",
+            stringResource(R.string.setup_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Shelves.quickSetup.forEach { (shelf, foods) ->
             Column {
-                SmallLabel(shelf.label)
+                SmallLabel(stringResource(shelfLabel(shelf)))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     foods.forEach { food ->
                         val selected = food in picked
                         FilterChip(
                             selected = selected,
                             onClick = { if (selected) picked.remove(food) else picked.add(food) },
-                            label = { Text(food) },
+                            label = { Text(names.show(food)) },
                         )
                     }
                 }
@@ -332,11 +343,8 @@ private fun QuickSetup(onAddAll: (Collection<String>) -> Unit, modifier: Modifie
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                when (picked.size) {
-                    0 -> "Tick a few foods"
-                    1 -> "Add 1 food"
-                    else -> "Add ${picked.size} foods"
-                },
+                if (picked.isEmpty()) stringResource(R.string.setup_none)
+                else pluralStringResource(R.plurals.setup_add, picked.size, picked.size),
             )
         }
     }
@@ -346,6 +354,7 @@ private fun QuickSetup(onAddAll: (Collection<String>) -> Unit, modifier: Modifie
 @Composable
 private fun AvoidSection(avoided: List<AvoidedFood>, actions: KitchenActions, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
+    val names = LocalFoodNames.current
     val submit = { name: String ->
         if (name.isNotBlank()) {
             actions.onAvoid(name)
@@ -353,9 +362,9 @@ private fun AvoidSection(avoided: List<AvoidedFood>, actions: KitchenActions, mo
         }
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Foods I avoid", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.avoid_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Text(
-            "Recipes with these never show up, not even as a garnish.",
+            stringResource(R.string.avoid_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -365,11 +374,11 @@ private fun AvoidSection(avoided: List<AvoidedFood>, actions: KitchenActions, mo
                     InputChip(
                         selected = false,
                         onClick = { actions.onStopAvoiding(food) },
-                        label = { Text(food.name) },
+                        label = { Text(names.show(food.name)) },
                         trailingIcon = {
                             Icon(
                                 painterResource(R.drawable.ic_close),
-                                contentDescription = "Stop avoiding ${food.name}",
+                                contentDescription = stringResource(R.string.avoid_stop, names.show(food.name)),
                                 modifier = Modifier.size(18.dp),
                             )
                         },
@@ -377,16 +386,24 @@ private fun AvoidSection(avoided: List<AvoidedFood>, actions: KitchenActions, mo
                 }
             }
         }
-        AddField(value = query, onValueChange = { query = it }, label = "Add a food to avoid", onSubmit = { submit(query) })
+        AddField(value = query, onValueChange = { query = it }, label = stringResource(R.string.avoid_add_label), onSubmit = { submit(query) })
         val suggestions = actions.avoidSuggestionsFor(query)
         if (query.isNotBlank() && suggestions.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(suggestions, key = { it }) { name ->
-                    SuggestionChip(onClick = { submit(name) }, label = { Text(name) })
+                    SuggestionChip(onClick = { submit(name) }, label = { Text(names.show(name)) })
                 }
             }
         }
     }
+}
+
+/** The heading for a shelf of My kitchen. */
+@StringRes
+fun shelfLabel(shelf: Shelf): Int = when (shelf) {
+    Shelf.FRIDGE -> R.string.shelf_fridge
+    Shelf.CUPBOARD -> R.string.shelf_cupboard
+    Shelf.SPICES -> R.string.shelf_spices
 }
 
 @Preview(showBackground = true)

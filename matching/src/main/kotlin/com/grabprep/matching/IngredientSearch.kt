@@ -9,6 +9,11 @@ class IngredientSearch(
     private val normalizer: IngredientNormalizer = IngredientNormalizer(),
     staples: Set<String> = RecipeMatcher.DEFAULT_STAPLES,
     aliases: Map<String, String> = IngredientNormalizer.DEFAULT_ALIASES,
+    /**
+     * False when [aliases] hold the names in the user's language: English names are then not
+     * matched, so typing "ca" in Portuguese doesn't offer carrots (shown as "cenouras").
+     */
+    private val matchEnglishNames: Boolean = true,
 ) {
     private class Entry(val key: String, val label: String, val recipeCount: Int)
 
@@ -18,7 +23,7 @@ class IngredientSearch(
 
     /** Other names a user might type, pointing at the key they mean ("scallion" -> "green onion"). */
     private val aliasTerms: List<Pair<String, String>> =
-        aliases.map { (alias, target) -> alias to normalizer.key(target) }
+        aliases.map { (alias, target) -> TextFold.fold(alias) to normalizer.key(target) }
 
     init {
         val counts = HashMap<String, Int>()
@@ -50,7 +55,7 @@ class IngredientSearch(
      * Foods already in [exclude] (raw names) are left out.
      */
     fun suggest(query: String, limit: Int = 8, exclude: Collection<String> = emptyList()): List<String> {
-        val q = query.trim().lowercase().replace(WHITESPACE, " ")
+        val q = TextFold.fold(query)
         if (q.isEmpty()) return emptyList()
         val excluded = exclude.map(normalizer::key).toSet()
 
@@ -65,10 +70,12 @@ class IngredientSearch(
             val previous = scored[key]
             if (previous == null || score < previous) scored[key] = score
         }
-        for (entry in entries) {
-            if (entry.key in excluded) continue
-            consider(entry.key, entry.label)
-            consider(entry.key, entry.key)
+        if (matchEnglishNames) {
+            for (entry in entries) {
+                if (entry.key in excluded) continue
+                consider(entry.key, entry.label)
+                consider(entry.key, entry.key)
+            }
         }
         for ((alias, target) in aliasTerms) {
             if (target in byKey && target !in excluded) consider(target, alias)

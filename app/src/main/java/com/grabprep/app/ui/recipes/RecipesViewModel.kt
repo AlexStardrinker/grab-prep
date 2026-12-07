@@ -1,12 +1,16 @@
 package com.grabprep.app.ui.recipes
 
 import android.app.Activity
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.grabprep.app.GrabPrepApp
+import com.grabprep.app.R
+import com.grabprep.app.i18n.FoodNames
 import com.grabprep.app.billing.BillingRepository
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
@@ -35,19 +39,39 @@ import kotlinx.coroutines.launch
 
 /** The meal chips on Cook tonight. One is always selected; Dinner is the default. */
 enum class MealChip(
-    val label: String,
-    /** For "21 more dinners in the full app". */
-    val noun: String,
-    /** For "24 dishes you can make now" and "1 dish you can make now". */
-    val many: String,
-    val one: String,
+    @param:StringRes val label: Int,
+    /** "24 dishes you can make now" (after the big number). */
+    @param:PluralsRes val cookable: Int,
+    /** "21 more dinners in the full app". */
+    @param:PluralsRes val hidden: Int,
+    /** "Show more dinners (5 left)". */
+    @param:PluralsRes val showMore: Int,
+    /** "No dishes match your kitchen yet", the quick version, and "No dishes use up kale yet". */
+    @param:StringRes val none: Int,
+    @param:StringRes val noneQuick: Int,
+    @param:StringRes val noneUseUp: Int,
     val meals: Set<MealType>,
 ) {
-    Dinner("Dinner", "dinners", "dishes", "dish", RecipeFilter.DINNER),
-    Breakfast("Breakfast", "breakfasts", "breakfasts", "breakfast", setOf(MealType.BREAKFAST)),
-    Sweet("Sweet", "sweets", "sweets", "sweet", setOf(MealType.SWEET)),
-    Drinks("Drinks", "drinks", "drinks", "drink", setOf(MealType.DRINK)),
-    Basics("Sauces and dips", "sauces and dips", "sauces and dips", "sauce or dip", setOf(MealType.BASICS)),
+    Dinner(
+        R.string.meal_dinner, R.plurals.cookable_dinner, R.plurals.hidden_dinner, R.plurals.show_more_dinner,
+        R.string.none_dinner, R.string.none_quick_dinner, R.string.none_use_up_dinner, RecipeFilter.DINNER,
+    ),
+    Breakfast(
+        R.string.meal_breakfast, R.plurals.cookable_breakfast, R.plurals.hidden_breakfast, R.plurals.show_more_breakfast,
+        R.string.none_breakfast, R.string.none_quick_breakfast, R.string.none_use_up_breakfast, setOf(MealType.BREAKFAST),
+    ),
+    Sweet(
+        R.string.meal_sweet, R.plurals.cookable_sweet, R.plurals.hidden_sweet, R.plurals.show_more_sweet,
+        R.string.none_sweet, R.string.none_quick_sweet, R.string.none_use_up_sweet, setOf(MealType.SWEET),
+    ),
+    Drinks(
+        R.string.meal_drinks, R.plurals.cookable_drinks, R.plurals.hidden_drinks, R.plurals.show_more_drinks,
+        R.string.none_drinks, R.string.none_quick_drinks, R.string.none_use_up_drinks, setOf(MealType.DRINK),
+    ),
+    Basics(
+        R.string.meal_basics, R.plurals.cookable_basics, R.plurals.hidden_basics, R.plurals.show_more_basics,
+        R.string.none_basics, R.string.none_quick_basics, R.string.none_use_up_basics, setOf(MealType.BASICS),
+    ),
 }
 
 /** What the user has picked above the list. */
@@ -63,8 +87,13 @@ data class CookControls(
 ) {
     val searching: Boolean get() = query.isNotBlank()
 
-    /** "recipes" while searching, otherwise the meal chip's word ("dinners"). */
-    val noun: String get() = if (searching) "recipes" else meal.noun
+    /** "21 more recipes in the full app" while searching, otherwise the meal chip's word ("dinners"). */
+    @get:PluralsRes
+    val hiddenText: Int get() = if (searching) R.plurals.hidden_recipes else meal.hidden
+
+    /** "Show more recipes (5 left)" while searching, otherwise "Show more dinners (5 left)". */
+    @get:PluralsRes
+    val showMoreText: Int get() = if (searching) R.plurals.show_more_recipes else meal.showMore
 }
 
 /** What Cook tonight shows: the matches this user can see, the summary, and the unlock offer if any. */
@@ -117,7 +146,7 @@ class RecipesViewModel(
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
-            val words = RecipeSearch.words(c.query)
+            val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
             catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = false), useUp = useUp, avoid = avoided.map { it.name })
                 .filter { (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) && RecipeSearch.matches(it.recipe, words) }
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) }
@@ -150,12 +179,15 @@ class RecipesViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipesUiState(loaded = false))
 
-    val notice: StateFlow<String?> = billing.notice
+    val notice: StateFlow<Int?> = billing.notice
 
     /** Called on every keystroke; the list follows once typing pauses. */
     fun search(text: String) {
         typed.value = text
     }
+
+    /** Food names in the app's language, so a search for "frango" finds chicken recipes. */
+    var foodNames: FoodNames = FoodNames.English
 
     init {
         viewModelScope.launch {

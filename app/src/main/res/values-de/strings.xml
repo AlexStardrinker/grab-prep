@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_cook">Heute kochen</string>
+    <string name="tab_kitchen">Meine Küche</string>
+    <string name="tab_saved">Gemerkt</string>
+    <string name="back">Zurück</string>
+    <string name="close">Schließen</string>
+    <string name="ok">OK</string>
+    <string name="list_separator">, </string>
+
+    <string name="kitchen_add_label">Lebensmittel hinzufügen, z. B. \"Spinat\"</string>
+    <string name="kitchen_add">Hinzufügen</string>
+    <string name="kitchen_common">Auch in vielen Küchen</string>
+    <string name="kitchen_chip_add">+ %1$s</string>
+    <string name="shelf_fridge">Kühlschrank</string>
+    <string name="shelf_cupboard">Vorratsschrank</string>
+    <string name="shelf_spices">Gewürze und Kräuter</string>
+    <string name="magnet_add_back">Wieder da</string>
+    <string name="magnet_mark_ran_out">Als aufgebraucht markieren</string>
+    <string name="magnet_more">Weitere Optionen</string>
+    <string name="magnet_ran_out">Aufgebraucht</string>
+    <string name="magnet_in_kitchen">In deiner Küche</string>
+    <string name="magnet_remove">Aus der Küche entfernen</string>
+    <string name="magnet_avoid">Nie Rezepte damit zeigen</string>
+    <string name="kitchen_hint">Tippe auf einen Magneten, wenn etwas aufgebraucht ist. Er bleibt durchgestrichen an der Tür, sodass du ihn mit einem Tippen zurückholst. Halte einen Magneten gedrückt, um ihn zu entfernen.</string>
+    <string name="setup_title">Schnellstart</string>
+    <string name="setup_body">Wähle aus, was du meistens zu Hause hast. Du kannst es jederzeit ändern.</string>
+    <string name="setup_none">Wähle ein paar Lebensmittel</string>
+    <plurals name="setup_add">
+        <item quantity="one">%d Lebensmittel hinzufügen</item>
+        <item quantity="other">%d Lebensmittel hinzufügen</item>
+    </plurals>
+    <string name="avoid_title">Lebensmittel, die ich meide</string>
+    <string name="avoid_body">Rezepte damit werden nie angezeigt, nicht einmal als Garnitur.</string>
+    <string name="avoid_stop">%1$s nicht mehr meiden</string>
+    <string name="avoid_add_label">Lebensmittel zum Meiden hinzufügen</string>
+
+    <string name="settings_and_credits">Einstellungen und Danksagungen</string>
+    <string name="kitchen_empty_title">Was ist in deiner Küche?</string>
+    <string name="kitchen_empty_body">Füge ein paar Lebensmittel hinzu, die du zu Hause hast, dann erscheinen hier die Gerichte, die du heute kochen kannst.</string>
+    <string name="add_food">Lebensmittel hinzufügen</string>
+    <string name="search_hint">Rezepte suchen</string>
+    <string name="search_clear">Suche löschen</string>
+    <plurals name="search_summary">
+        <item quantity="one">%1$d Rezept zu \"%2$s\"</item>
+        <item quantity="other">%1$d Rezepte zu \"%2$s\"</item>
+    </plurals>
+    <string name="search_none_title">Keine Rezepte zu \"%1$s\"</string>
+    <string name="search_none_body">Prüfe die Schreibweise oder suche nach einem Lebensmittel oder Gericht.</string>
+    <string name="filter_none_body">Probiere einen anderen Filter oder füge mehr von dem hinzu, was du in Meine Küche hast.</string>
+    <string name="show_all_dinners">Alle Abendessen zeigen</string>
+    <string name="header_ready">Bereit zum Kochen</string>
+    <string name="header_more">Es fehlen nur ein paar Dinge</string>
+    <string name="test_unlock_off">Test-Freischaltung ausschalten</string>
+    <string name="filter_quick">Unter %d Min.</string>
+    <string name="use_up_off">Etwas aufbrauchen</string>
+    <string name="use_up_on">%1$s aufbrauchen</string>
+    <string name="use_up_stop">%1$s nicht mehr aufbrauchen</string>
+    <string name="use_up_pick">Wähle ein Lebensmittel zum Aufbrauchen</string>
+    <string name="unlock_body">Schalte Grab&amp;Prep einmal frei und sieh jedes Rezept, das zu deiner Küche passt. %1$s, für immer deins. Kein Abo, kein Konto.</string>
+    <string name="unlock_one_payment">Eine Zahlung</string>
+    <string name="unlock_button">Alle Rezepte freischalten</string>
+    <string name="unlock_button_price">Alle Rezepte für %1$s freischalten</string>
+    <string name="restore">Schon gekauft? Kauf wiederherstellen</string>
+    <plurals name="buy_one_thing">
+        <item quantity="one">Kauf %1$s und du kannst %2$d Gericht mehr kochen.</item>
+        <item quantity="other">Kauf %1$s und du kannst %2$d Gerichte mehr kochen.</item>
+    </plurals>
+    <string name="pending_body">Deine Zahlung wird bearbeitet. Alle Rezepte werden freigeschaltet, sobald sie bestätigt ist.</string>
+    <plurals name="summary_detail">
+        <item quantity="one">Aus %d Lebensmittel in deiner Küche</item>
+        <item quantity="other">Aus %d Lebensmitteln in deiner Küche</item>
+    </plurals>
+    <plurals name="summary_detail_use_up">
+        <item quantity="one">%2$s aufbrauchen, aus %1$d Lebensmittel in deiner Küche</item>
+        <item quantity="other">%2$s aufbrauchen, aus %1$d Lebensmitteln in deiner Küche</item>
+    </plurals>
+    <string name="status_all">Du hast alles</string>
+    <string name="status_needs">Braucht %1$s</string>
+    <plurals name="status_needs_more">
+        <item quantity="one">Braucht noch %d Zutat</item>
+        <item quantity="other">Braucht noch %d Zutaten</item>
+    </plurals>
+    <string name="uses">Mit %1$s</string>
+    <plurals name="steps_count">
+        <item quantity="one">%d Schritt</item>
+        <item quantity="other">%d Schritte</item>
+    </plurals>
+    <string name="duration_min">%d Min.</string>
+    <string name="duration_h">%d Std.</string>
+    <string name="duration_h_min">%1$d Std. %2$d Min.</string>
+
+    <string name="meal_dinner">Abendessen</string>
+    <string name="meal_breakfast">Frühstück</string>
+    <string name="meal_sweet">Süßes</string>
+    <string name="meal_drinks">Getränke</string>
+    <string name="meal_basics">Soßen und Dips</string>
+
+    <plurals name="cookable_dinner">
+        <item quantity="one">Gericht, das du jetzt kochen kannst</item>
+        <item quantity="other">Gerichte, die du jetzt kochen kannst</item>
+    </plurals>
+    <plurals name="cookable_breakfast">
+        <item quantity="one">Frühstück, das du jetzt machen kannst</item>
+        <item quantity="other">Frühstücke, die du jetzt machen kannst</item>
+    </plurals>
+    <plurals name="cookable_sweet">
+        <item quantity="one">Süßspeise, die du jetzt machen kannst</item>
+        <item quantity="other">Süßspeisen, die du jetzt machen kannst</item>
+    </plurals>
+    <plurals name="cookable_drinks">
+        <item quantity="one">Getränk, das du jetzt machen kannst</item>
+        <item quantity="other">Getränke, die du jetzt machen kannst</item>
+    </plurals>
+    <plurals name="cookable_basics">
+        <item quantity="one">Soße oder Dip, den du jetzt machen kannst</item>
+        <item quantity="other">Soßen und Dips, die du jetzt machen kannst</item>
+    </plurals>
+
+    <plurals name="hidden_recipes">
+        <item quantity="one">%d weiteres Rezept in der Vollversion</item>
+        <item quantity="other">%d weitere Rezepte in der Vollversion</item>
+    </plurals>
+    <plurals name="hidden_dinner">
+        <item quantity="one">%d weiteres Abendessen in der Vollversion</item>
+        <item quantity="other">%d weitere Abendessen in der Vollversion</item>
+    </plurals>
+    <plurals name="hidden_breakfast">
+        <item quantity="one">%d weiteres Frühstück in der Vollversion</item>
+        <item quantity="other">%d weitere Frühstücke in der Vollversion</item>
+    </plurals>
+    <plurals name="hidden_sweet">
+        <item quantity="one">%d weitere Süßspeise in der Vollversion</item>
+        <item quantity="other">%d weitere Süßspeisen in der Vollversion</item>
+    </plurals>
+    <plurals name="hidden_drinks">
+        <item quantity="one">%d weiteres Getränk in der Vollversion</item>
+        <item quantity="other">%d weitere Getränke in der Vollversion</item>
+    </plurals>
+    <plurals name="hidden_basics">
+        <item quantity="one">%d weitere Soße oder Dip in der Vollversion</item>
+        <item quantity="other">%d weitere Soßen und Dips in der Vollversion</item>
+    </plurals>
+
+    <plurals name="show_more_recipes">
+        <item quantity="one">Mehr Rezepte zeigen (noch %d)</item>
+        <item quantity="other">Mehr Rezepte zeigen (noch %d)</item>
+    </plurals>
+    <plurals name="show_more_dinner">
+        <item quantity="one">Mehr Abendessen zeigen (noch %d)</item>
+        <item quantity="other">Mehr Abendessen zeigen (noch %d)</item>
+    </plurals>
+    <plurals name="show_more_breakfast">
+        <item quantity="one">Mehr Frühstück zeigen (noch %d)</item>
+        <item quantity="other">Mehr Frühstück zeigen (noch %d)</item>
+    </plurals>
+    <plurals name="show_more_sweet">
+        <item quantity="one">Mehr Süßes zeigen (noch %d)</item>
+        <item quantity="other">Mehr Süßes zeigen (noch %d)</item>
+    </plurals>
+    <plurals name="show_more_drinks">
+        <item quantity="one">Mehr Getränke zeigen (noch %d)</item>
+        <item quantity="other">Mehr Getränke zeigen (noch %d)</item>
+    </plurals>
+    <plurals name="show_more_basics">
+        <item quantity="one">Mehr Soßen und Dips zeigen (noch %d)</item>
+        <item quantity="other">Mehr Soßen und Dips zeigen (noch %d)</item>
+    </plurals>
+
+    <string name="none_dinner">Noch keine Gerichte passen zu deiner Küche</string>
+    <string name="none_breakfast">Noch kein Frühstück passt zu deiner Küche</string>
+    <string name="none_sweet">Noch keine Süßspeisen passen zu deiner Küche</string>
+    <string name="none_drinks">Noch keine Getränke passen zu deiner Küche</string>
+    <string name="none_basics">Noch keine Soßen oder Dips passen zu deiner Küche</string>
+    <string name="none_quick_dinner">Noch keine schnellen Gerichte passen zu deiner Küche</string>
+    <string name="none_quick_breakfast">Noch kein schnelles Frühstück passt zu deiner Küche</string>
+    <string name="none_quick_sweet">Noch keine schnellen Süßspeisen passen zu deiner Küche</string>
+    <string name="none_quick_drinks">Noch keine schnellen Getränke passen zu deiner Küche</string>
+    <string name="none_quick_basics">Noch keine schnellen Soßen oder Dips passen zu deiner Küche</string>
+    <string name="none_use_up_dinner">Noch keine Gerichte mit %1$s</string>
+    <string name="none_use_up_breakfast">Noch kein Frühstück mit %1$s</string>
+    <string name="none_use_up_sweet">Noch keine Süßspeisen mit %1$s</string>
+    <string name="none_use_up_drinks">Noch keine Getränke mit %1$s</string>
+    <string name="none_use_up_basics">Noch keine Soßen oder Dips mit %1$s</string>
+
+    <string name="notice_test_unlock">Test-Freischaltung ist an. Sie funktioniert nur in Testversionen: Echte Käufe brauchen die App aus Google Play.</string>
+    <string name="notice_play_unreachable">Google Play ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="notice_purchase_not_started">Der Kauf konnte nicht gestartet werden. Bitte versuche es noch einmal.</string>
+    <string name="notice_play_error">Google Play war nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="notice_restored">Deine Freischaltung ist wiederhergestellt. Viel Spaß mit allen Rezepten!</string>
+    <string name="notice_still_pending">Deine Zahlung wird noch bearbeitet. Wir schalten frei, sobald sie bestätigt ist.</string>
+    <string name="notice_nothing_to_restore">Für das Google-Konto auf diesem Handy wurde kein Kauf gefunden.</string>
+    <string name="notice_thanks">Danke! Alle Rezepte sind jetzt freigeschaltet.</string>
+    <string name="notice_thanks_pending">Danke! Wir schalten alles frei, sobald deine Zahlung bestätigt ist.</string>
+    <string name="notice_purchase_failed">Der Kauf hat nicht geklappt. Dir wurde nichts berechnet. Bitte versuche es noch einmal.</string>
+
+    <string name="recipe_save">Rezept merken</string>
+    <string name="recipe_unsave">Nicht mehr merken</string>
+    <string name="recipe_not_found">Dieses Rezept wurde nicht gefunden.</string>
+    <string name="start_cooking">Kochen starten</string>
+    <string name="ingredients">Zutaten</string>
+    <string name="steps">Zubereitung</string>
+    <string name="kind_breakfast">Frühstück</string>
+    <string name="kind_main">Hauptgericht</string>
+    <string name="kind_side">Beilage</string>
+    <string name="kind_sweet">Süßspeise</string>
+    <string name="kind_drink">Getränk</string>
+    <string name="kind_basics">Soße oder Grundrezept</string>
+    <string name="have_none">Was du brauchst</string>
+    <string name="have_count">Du hast %1$d von %2$d</string>
+    <string name="check_have">%1$s, hast du</string>
+    <string name="check_missing">%1$s, fehlt</string>
+    <string name="check_missing_swap">%1$s, fehlt. Du kannst %2$s nehmen</string>
+    <string name="check_missing_swap_have">%1$s, fehlt. Du kannst %2$s nehmen, das hast du</string>
+    <string name="check_staple">%1$s, in jeder Küche vorausgesetzt</string>
+    <string name="check_optional">%1$s, optional</string>
+    <string name="swap_label">Ersatz: %1$s</string>
+    <string name="staple_label">in jeder Küche</string>
+    <string name="optional_label">optional</string>
+    <string name="recipe_in_english">Dieses Rezept ist auf Englisch.</string>
+
+    <string name="cook_no_steps">Dieses Rezept hat keine Schritte.</string>
+    <string name="cook_step_of">Schritt %1$d von %2$d</string>
+    <string name="cook_hint">Der Bildschirm bleibt beim Kochen an. Wische zum nächsten Schritt.</string>
+    <string name="cook_done">Fertig, guten Appetit!</string>
+    <string name="cook_next">Nächster Schritt</string>
+    <string name="timer_done">Zeit ist um! Zurücksetzen</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Weiter</string>
+    <string name="timer_start">Timer starten</string>
+
+    <string name="saved_empty_title">Merk dir deine Lieblingsrezepte</string>
+    <string name="saved_empty_body">Tippe bei einem Rezept auf das Herz, um es hier zu behalten. Gemerkte Rezepte bleiben auf deinem Handy.</string>
+    <string name="saved_empty_action">Etwas zum Kochen finden</string>
+    <string name="saved_remove">%1$s nicht mehr merken</string>
+
+    <string name="credits_title">Info und Danksagungen</string>
+    <string name="credits_privacy">Datenschutz</string>
+    <string name="credits_privacy_body">Grab&amp;Prep hat kein Konto, keine Werbung und kein Tracking. Deine Küchenliste und deine gemerkten Rezepte bleiben auf diesem Handy.</string>
+    <string name="credits_read_policy">Datenschutzerklärung lesen</string>
+    <string name="credits_pictures">Bilder</string>
+    <string name="credits_pictures_body">Die Bilder der Lebensmittel und Gerichte wurden für Grab&amp;Prep gezeichnet.</string>
+    <string name="credits_font">Schrift</string>
+    <string name="credits_font_body">Grab&amp;Prep nutzt die Schrift Figtree, Copyright 2022 The Figtree Project Authors, unter der %1$s.</string>
+    <string name="credits_icons">Symbole</string>
+    <string name="credits_icons_body">Symbole aus Googles Material Icons, genutzt unter der %1$s.</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+</resources>

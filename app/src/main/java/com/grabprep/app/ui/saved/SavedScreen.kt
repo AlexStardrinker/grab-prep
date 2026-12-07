@@ -1,5 +1,7 @@
 package com.grabprep.app.ui.saved
 
+import androidx.compose.ui.res.stringResource
+import com.grabprep.app.i18n.rememberTexts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,13 +50,13 @@ fun SavedScreen(onOpenRecipe: (String) -> Unit, onGoToCook: () -> Unit, modifier
     val catalog by produceState<RecipeCatalog?>(null) { value = app.recipeCatalog.await() }
     val recipes = catalog?.let { c -> ids.mapNotNull { c.byId[it] } }.orEmpty()
     Column(modifier) {
-        ScreenTitle("Saved")
+        ScreenTitle(stringResource(R.string.tab_saved))
         if (catalog != null && recipes.isEmpty()) {
             EmptyState(
                 icon = R.drawable.ic_heart_outline,
-                title = "Keep the recipes you love",
-                body = "Tap the heart on any recipe to keep it here. Saved recipes stay on your phone.",
-                actionLabel = "Find something to cook",
+                title = stringResource(R.string.saved_empty_title),
+                body = stringResource(R.string.saved_empty_body),
+                actionLabel = stringResource(R.string.saved_empty_action),
                 onAction = onGoToCook,
             )
         } else {
@@ -92,7 +94,7 @@ private fun SavedCard(recipe: Recipe, onOpen: () -> Unit, onUnsave: () -> Unit) 
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val facts = factsText(recipe)
+                val facts = factsText(rememberTexts(), recipe)
                 if (facts.isNotEmpty()) {
                     Text(facts, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -100,7 +102,7 @@ private fun SavedCard(recipe: Recipe, onOpen: () -> Unit, onUnsave: () -> Unit) 
             IconButton(onClick = onUnsave) {
                 Icon(
                     painterResource(R.drawable.ic_heart),
-                    contentDescription = "Remove ${recipe.title} from saved",
+                    contentDescription = stringResource(R.string.saved_remove, recipe.title),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

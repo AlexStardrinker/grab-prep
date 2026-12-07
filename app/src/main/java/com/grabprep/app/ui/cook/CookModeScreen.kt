@@ -52,6 +52,9 @@ import androidx.compose.ui.unit.sp
 import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
+import com.grabprep.app.R
+import com.grabprep.app.i18n.LocalFoodNames
+import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.art.ArtResources
 import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.theme.Palette
@@ -99,7 +102,7 @@ fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = M
         val s = detail?.steps
         when {
             s == null -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.Saffron)
-            s.isEmpty() -> Text("This recipe has no steps.", color = Ink, modifier = Modifier.align(Alignment.Center))
+            s.isEmpty() -> Text(stringResource(R.string.cook_no_steps), color = Ink, modifier = Modifier.align(Alignment.Center))
             else -> CookSteps(s, stepFoods, onClose)
         }
     }
@@ -126,12 +129,12 @@ private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClo
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Step ${pager.currentPage + 1} of ${steps.size}",
+                stringResource(R.string.cook_step_of, pager.currentPage + 1, steps.size),
                 style = MaterialTheme.typography.titleMedium,
                 color = Ink,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onClose) { Text("Close", color = Ink, style = MaterialTheme.typography.titleMedium) }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.close), color = Ink, style = MaterialTheme.typography.titleMedium) }
         }
         LinearProgressIndicator(
             progress = { (pager.currentPage + 1f) / steps.size },
@@ -168,7 +171,7 @@ private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClo
                     }
                 }
                 Text(
-                    "The screen stays on while you cook. Swipe for the next step.",
+                    stringResource(R.string.cook_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkSoft,
                 )
@@ -179,14 +182,14 @@ private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClo
                 OutlinedButton(
                     onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                     modifier = Modifier.heightIn(min = 52.dp),
-                ) { Text("Back", color = Ink) }
+                ) { Text(stringResource(R.string.back), color = Ink) }
             }
             val last = pager.currentPage == steps.size - 1
             Button(
                 onClick = { if (last) onClose() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Palette.Aubergine),
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-            ) { Text(if (last) "Done, enjoy!" else "Next step", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(stringResource(if (last) R.string.cook_done else R.string.cook_next), style = MaterialTheme.typography.titleMedium) }
         }
     }
 }
@@ -195,8 +198,10 @@ private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClo
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CookStepFoods(foods: List<String>) {
+    val names = LocalFoodNames.current
+    val uses = stringResource(R.string.uses, names.showAll(foods).joinToString(stringResource(R.string.list_separator)))
     FlowRow(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = "Uses " + foods.joinToString(", ") },
+        modifier = Modifier.clearAndSetSemantics { contentDescription = uses },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -209,7 +214,7 @@ private fun CookStepFoods(foods: List<String>) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 FoodPicture(food, size = 36.dp)
-                Text(food, style = MaterialTheme.typography.titleMedium, color = Palette.Aubergine)
+                Text(names.show(food), style = MaterialTheme.typography.titleMedium, color = Palette.Aubergine)
             }
         }
     }
@@ -220,12 +225,14 @@ private fun TimerButton(timer: CookTimer, now: Long, onClick: () -> Unit) {
     val left = timer.left(now)
     val running = timer.endsAt != null && left > 0
     val done = timer.endsAt != null && left == 0
-    val action = when {
-        done -> "Time's up! Reset"
-        running -> "Pause"
-        timer.leftSeconds < timer.totalSeconds -> "Resume"
-        else -> "Start timer"
-    }
+    val action = stringResource(
+        when {
+            done -> R.string.timer_done
+            running -> R.string.timer_pause
+            timer.leftSeconds < timer.totalSeconds -> R.string.timer_resume
+            else -> R.string.timer_start
+        },
+    )
     Row(
         Modifier
             .fillMaxWidth()
