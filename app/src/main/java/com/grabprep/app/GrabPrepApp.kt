@@ -28,7 +28,7 @@ class GrabPrepApp : Application() {
     val savedRecipes: SavedRecipes by lazy { SavedRecipes(this) }
     val appearance: Appearance by lazy { Appearance(this) }
 
-    /** The recipe collection, loaded once off the main thread (about 15,000 recipes). */
+    /** The recipe collection, loaded once off the main thread (about 10,000 recipes). */
     val recipeCatalog: Deferred<RecipeCatalog> by lazy {
         appScope.async(Dispatchers.IO) { bundledRecipes.loadCatalog() }
     }

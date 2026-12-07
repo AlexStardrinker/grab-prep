@@ -3,7 +3,7 @@
 Agrega los alimentos de tu cocina y Grab&Prep te muestra los platos que puedes hacer ahora mismo, además de los que solo necesitan una o dos cosas más. Se acabó revisar recetas que no puedes preparar.
 
 LO QUE OBTIENES
-• Unas 15,000 recetas de cenas, desayunos, dulces, bebidas, salsas y dips
+• Unas 10,000 recetas de cenas, desayunos, dulces, bebidas, salsas y dips
 • "Listo para cocinar" primero: recetas para las que tienes todo
 • "Aprovechar algo": encuentra platos para esa espinaca que hay que usar hoy
 • Cambios inteligentes: ¿sin limón? Usa lima o vinagre
