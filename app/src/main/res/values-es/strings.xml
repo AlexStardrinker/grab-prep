@@ -7,7 +7,7 @@
     <string name="back">Atrás</string>
     <string name="close">Cerrar</string>
     <string name="ok">Aceptar</string>
-    <string name="list_separator">, </string>
+    <string name="list_separator">", "</string>
 
     <string name="kitchen_add_label">Agrega un alimento, como \"espinaca\"</string>
     <string name="kitchen_add">Agregar</string>

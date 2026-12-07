@@ -6,7 +6,7 @@
     <string name="back">Indietro</string>
     <string name="close">Chiudi</string>
     <string name="ok">OK</string>
-    <string name="list_separator">, </string>
+    <string name="list_separator">", "</string>
 
     <string name="kitchen_add_label">Aggiungi un alimento, ad es. \"spinaci\"</string>
     <string name="kitchen_add">Aggiungi</string>

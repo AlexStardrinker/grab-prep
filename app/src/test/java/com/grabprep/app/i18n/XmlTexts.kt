@@ -50,11 +50,22 @@ class XmlTexts(val language: String = "en") : Texts {
 
         /** Undoes Android's string escapes: \" \' \n   and so on. */
         fun unescape(raw: String): String {
+            // Like Android: unescaped double quotes are dropped and keep the spaces inside them;
+            // elsewhere runs of spaces become one and leading/trailing spaces are trimmed.
             val out = StringBuilder()
+            var kept = 0 // length of out that must not be trimmed from the end
+            var quoted = false
             var i = 0
             while (i < raw.length) {
                 val c = raw[i]
-                if (c == '\\' && i + 1 < raw.length) {
+                if (c == '"') {
+                    quoted = !quoted
+                    i++
+                    kept = out.length
+                } else if (!quoted && c.isWhitespace()) {
+                    if (out.isNotEmpty() && !(out.last() == ' ' && out.length > kept)) out.append(' ')
+                    i++
+                } else if (c == '\\' && i + 1 < raw.length) {
                     val next = raw[i + 1]
                     when (next) {
                         'n' -> out.append('\n')
@@ -66,11 +77,14 @@ class XmlTexts(val language: String = "en") : Texts {
                         else -> out.append(next)
                     }
                     i += 2
+                    kept = out.length
                 } else {
                     out.append(c)
                     i++
+                    if (quoted) kept = out.length
                 }
             }
+            while (out.length > kept && out.isNotEmpty() && out.last() == ' ') out.setLength(out.length - 1)
             return out.toString()
         }
 

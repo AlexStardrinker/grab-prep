@@ -15,7 +15,7 @@
     <string name="close">Close</string>
     <string name="ok">OK</string>
     <!-- Joins lists of foods: "eggs, milk, butter" -->
-    <string name="list_separator">, </string>
+    <string name="list_separator">", "</string>
 
     <!-- My kitchen -->
     <string name="kitchen_add_label">Add food, like \"spinach\"</string>
