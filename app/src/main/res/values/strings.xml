@@ -115,6 +115,9 @@
     <string name="daily_lunch">Lunch of the day</string>
     <string name="daily_sweet">Sweet treat of the day</string>
     <string name="daily_dinner">Dinner of the day</string>
+    <string name="daily_locked">Unlock to open</string>
+    <string name="daily_unlock_title">Unlock to cook this</string>
+    <string name="not_now">Not now</string>
 
     <plurals name="cookable_dinner">
         <item quantity="one">dish you can make now</item>

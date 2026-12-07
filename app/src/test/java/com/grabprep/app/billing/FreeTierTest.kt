@@ -23,4 +23,19 @@ class FreeTierTest {
         val few = ranked.take(FreeTier.FREE_RECIPE_SUGGESTIONS)
         assertEquals(FreeTier.Limited(few, 0), FreeTier.limit(few, unlocked = false))
     }
+
+    @Test
+    fun freeSearchOnlyFindsTheFreeRecipes() {
+        val browse = listOf("a", "b", "c", "d", "e")
+        val found = FreeTier.search(listOf("d", "b", "z"), browse, unlocked = false) { it }
+        assertEquals(listOf("b"), found.visible)
+        assertEquals(2, found.hiddenCount)
+    }
+
+    @Test
+    fun unlockedSearchFindsEverything() {
+        val found = FreeTier.search(listOf("d", "b", "z"), listOf("a"), unlocked = true) { it }
+        assertEquals(listOf("d", "b", "z"), found.visible)
+        assertEquals(0, found.hiddenCount)
+    }
 }
