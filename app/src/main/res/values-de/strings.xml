@@ -250,7 +250,10 @@
     <string name="saved_empty_action">Etwas zum Kochen finden</string>
     <string name="saved_remove">%1$s nicht mehr merken</string>
 
-    <string name="credits_title">Info und Danksagungen</string>
+    <string name="theme_title">Darstellung</string>
+    <string name="theme_system">Handy</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
     <string name="credits_privacy">Datenschutz</string>
     <string name="credits_privacy_body">Grab&amp;Prep hat kein Konto, keine Werbung und kein Tracking. Deine Küchenliste und deine gemerkten Rezepte bleiben auf diesem Handy.</string>
     <string name="credits_read_policy">Datenschutzerklärung lesen</string>

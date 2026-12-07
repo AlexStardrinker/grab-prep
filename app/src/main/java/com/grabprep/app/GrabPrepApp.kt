@@ -3,6 +3,7 @@ package com.grabprep.app
 import android.app.Application
 import com.grabprep.app.billing.BillingRepository
 import com.grabprep.app.billing.UnlockCache
+import com.grabprep.app.data.Appearance
 import com.grabprep.app.data.GrabPrepDatabase
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.BundledRecipes
@@ -25,6 +26,7 @@ class GrabPrepApp : Application() {
     val pantryRepository: PantryRepository by lazy { PantryRepository(database.pantryItemDao()) }
     val bundledRecipes: BundledRecipes by lazy { BundledRecipes(this) }
     val savedRecipes: SavedRecipes by lazy { SavedRecipes(this) }
+    val appearance: Appearance by lazy { Appearance(this) }
 
     /** The recipe collection, loaded once off the main thread (about 15,000 recipes). */
     val recipeCatalog: Deferred<RecipeCatalog> by lazy {

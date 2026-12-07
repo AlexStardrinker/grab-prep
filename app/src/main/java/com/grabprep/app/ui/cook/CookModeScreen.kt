@@ -29,6 +29,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.LocalActivity
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +96,19 @@ fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = M
     DisposableEffect(view) {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
+    }
+    // Cook mode is dark in both themes, so the status and navigation bar icons must be light here.
+    val window = LocalActivity.current?.window
+    DisposableEffect(window, view) {
+        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
+        val darkStatusIcons = bars?.isAppearanceLightStatusBars ?: false
+        val darkNavIcons = bars?.isAppearanceLightNavigationBars ?: false
+        bars?.isAppearanceLightStatusBars = false
+        bars?.isAppearanceLightNavigationBars = false
+        onDispose {
+            bars?.isAppearanceLightStatusBars = darkStatusIcons
+            bars?.isAppearanceLightNavigationBars = darkNavIcons
+        }
     }
     Box(
         modifier
