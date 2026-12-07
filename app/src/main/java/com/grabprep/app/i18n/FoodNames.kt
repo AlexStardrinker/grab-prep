@@ -43,7 +43,7 @@ class FoodNames(
     fun toEnglishQuery(query: String): String {
         if (isEnglish) return query
         byTyped[TextFold.fold(query)]?.let { return it }
-        val words = query.trim().split(Regex("\s+")).filter { it.isNotEmpty() }
+        val words = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val out = ArrayList<String>()
         var i = 0
         while (i < words.size) {

@@ -7,8 +7,8 @@ import java.text.Normalizer
  * "limão" and "creme" finds "crème". Japanese voicing marks are kept, so が stays different from か.
  */
 object TextFold {
-    private val whitespace = Regex("\s+")
-    private val accents = Regex("[\p{Mn}&&[^\u3099\u309A]]")
+    private val whitespace = Regex("""\s+""")
+    private val accents = Regex("[\\p{Mn}&&[^\u3099\u309A]]")
 
     fun fold(text: String): String {
         val plain = accents.replace(Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD), "")
