@@ -102,6 +102,9 @@
     <string name="daily_lunch">Mittagessen des Tages</string>
     <string name="daily_sweet">Süßes des Tages</string>
     <string name="daily_dinner">Abendessen des Tages</string>
+    <string name="daily_locked">Zum Öffnen freischalten</string>
+    <string name="daily_unlock_title">Freischalten und nachkochen</string>
+    <string name="not_now">Nicht jetzt</string>
 
     <plurals name="cookable_dinner">
         <item quantity="one">Gericht, das du jetzt kochen kannst</item>
