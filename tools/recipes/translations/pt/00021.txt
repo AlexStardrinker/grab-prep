@@ -20,7 +20,7 @@ Brownies em 10 minutos
 - 1 xícara de farinha de trigo não branqueada
 - 1 colher de chá de fermento químico em pó
 - 3/4 xícara de nozes bem picadas
-> Preaqueça o forno a 180 °C (350 °F). Unte levemente uma forma de 15 x 23 cm e reserve.
+> Preaqueça o forno a 180 °C. Unte levemente uma forma de 15 x 23 cm e reserve.
 > Em uma panela pequena em fogo baixo, junte o óleo e as gotas de chocolate, mexendo de vez em quando até derreter. Retire do fogo e reserve.
 > Em uma tigela grande, coloque o purê de maçã, o açúcar e a baunilha. Misture bem. Adicione a mistura de chocolate. Bata e misture bem. Adicione a farinha, o fermento e as nozes e misture só até incorporar. Coloque a massa na forma. Asse por 25 a 30 minutos ou até o topo voltar ao ser tocado levemente. Cuidado para não assar demais, senão os brownies ficam secos. Deixe esfriar completamente antes de cortar em quadrados. Guarde em recipiente hermético na geladeira.
 
@@ -156,7 +156,7 @@ Biscoitos amanteigados 1840 Farm
 - 1/4 colher de chá de sal
 > Coloque a manteiga, o açúcar e a baunilha na tigela do processador. Processe até a mistura ficar lisa e cremosa. Adicione a farinha, o fermento e o sal e pulse até a mistura formar migalhas grandes. Não misture demais, pois isso desenvolve o glúten e impede que o biscoito fique delicado.
 > Despeje a massa sobre uma bancada forrada com filme plástico, papel encerado ou papel-manteiga. Junte a massa com as mãos e abra com espessura uniforme de 0,5 cm. Cubra e leve à geladeira por 2 horas ou ao congelador por 30 minutos.
-> Preaqueça o forno a 180 °C (350 °F). Se congelou a massa, retire do congelador e deixe amolecer por pelo menos dez minutos antes de continuar. Corte a massa no formato desejado e coloque os biscoitos em assadeiras forradas. Asse por 10 a 14 minutos, ou até as bordas ficarem douradas. Retire do forno e deixe esfriar nas assadeiras por cinco minutos antes de passar para uma grade para esfriar completamente.
+> Preaqueça o forno a 180 °C. Se congelou a massa, retire do congelador e deixe amolecer por pelo menos dez minutos antes de continuar. Corte a massa no formato desejado e coloque os biscoitos em assadeiras forradas. Asse por 10 a 14 minutos, ou até as bordas ficarem douradas. Retire do forno e deixe esfriar nas assadeiras por cinco minutos antes de passar para uma grade para esfriar completamente.
 
 # 31
 Barrinhas de granola macias 1840 Farm
@@ -173,7 +173,7 @@ Barrinhas de granola macias 1840 Farm
 - 60 g de xarope de arroz integral
 - 15 g de cereal de trigo tufado
 - 30 g de aveia em flocos grossos
-> Preaqueça o forno a 160 °C (325 °F). Forre uma forma de 23 x 23 cm com papel-manteiga e reserve.
+> Preaqueça o forno a 160 °C. Forre uma forma de 23 x 23 cm com papel-manteiga e reserve.
 > Coloque 90 g de aveia e 15 g de trigo tufado na tigela do processador, junto com as gotas de chocolate e as cranberries. Pulse algumas vezes para quebrar os ingredientes. Não processe demais, pois isso muda a textura da barrinha. Adicione o bicarbonato, o sal marinho, a baunilha, a farinha, o óleo, o mel e o xarope de arroz. Pulse só até misturar. A mistura vai formar uma massa macia, parecida com massa de cookie.
 > Coloque a massa em uma tigela e incorpore os 15 g restantes de trigo tufado e os 30 g de aveia até ficarem bem distribuídos. Pressione levemente a mistura na forma preparada. Asse por 15 a 18 minutos ou até as barrinhas dourarem levemente por cima. Retire do forno e deixe esfriar. Corte em barrinhas e sirva.
 
@@ -214,7 +214,7 @@ Blondies de butterscotch em duas mordidas
 - 1 ovo levemente batido
 - 1/2 xícara de nozes ou castanhas picadas (opcional)
 - 1 colher de chá de baunilha
-> Preaqueça o forno a 150 °C (300 °F).
+> Preaqueça o forno a 150 °C.
 > Peneire juntos a farinha, o fermento e o sal. Reserve.
 > Derreta a manteiga e o açúcar mascavo em fogo baixo. Retire do fogo.
 > Adicione o ovo levemente batido, com cuidado para não cozinhá-lo; certifique-se de que a mistura não esteja quente demais.
@@ -342,6 +342,6 @@ Frango assado com 40 dentes de alho
 > Aqueça o alho no micro-ondas em potência baixa por 6 minutos.
 > Nesta etapa, trabalhe rápido. Se usar um saquinho, coloque o alho nele e coloque dentro da cavidade do frango. Se não, coloque o alho direto na cavidade.
 > Cubra o frango com azeite. Coloque as ervas no fundo de uma assadeira e disponha as fatias de limão por cima.
-> Coloque o frango com o peito para cima e asse no forno por 45 minutos a 190 °C (375 °F).
-> Aumente a temperatura para 220 °C (425 °F) e asse por mais 45 minutos ou até a temperatura interna da coxa e do peito chegar a 75 °C (165 °F) e os sucos saírem claros.
+> Coloque o frango com o peito para cima e asse no forno por 45 minutos a 190 °C.
+> Aumente a temperatura para 220 °C e asse por mais 45 minutos ou até a temperatura interna da coxa e do peito chegar a 75 °C e os sucos saírem claros.
 > Deixe descansar por 10 minutos e sirva.
