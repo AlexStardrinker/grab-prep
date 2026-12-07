@@ -32,8 +32,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -140,21 +142,38 @@ class RecipesViewModel(
         val buy: BuyOneThing?,
     )
 
+    private data class RankKey(
+        val kitchen: List<String>,
+        val avoid: List<String>,
+        val useUp: String?,
+        val hideUnused: Boolean,
+    )
+
+    /** Ranking all the recipes is the slow part; changing a chip or the search text reuses it. */
+    private val lastRank = LastResult<RankKey, List<RecipeMatch>>()
+
     private val ranked = combine(
         pantryRepository.items,
         pantryRepository.avoided,
         flow { emit(catalog.await()) },
-        controls,
+        // "Show more" only shows more of the same list, so it doesn't rank again.
+        controls.map { it.copy(shownLimit = PAGE) }.distinctUntilChanged(),
     ) { items, avoided, catalog, c ->
         // Foods marked "ran out" stay on the fridge door but don't count.
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
+        fun rank(hideUnused: Boolean): List<RecipeMatch> {
+            val key = RankKey(kitchen, avoided.map { it.name }, useUp, hideUnused)
+            return lastRank.get(key) {
+                catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = hideUnused), useUp = useUp, avoid = key.avoid)
+            }
+        }
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
-            catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = false), useUp = useUp, avoid = avoided.map { it.name })
+            rank(hideUnused = false)
                 .filter {
                     (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
                         (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
@@ -162,7 +181,7 @@ class RecipesViewModel(
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
             val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
-            catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
+            rank(hideUnused = true).filter { filter.accepts(it.recipe) }
         }
         Ranked(
             kitchen = kitchen,

@@ -39,6 +39,7 @@ import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.components.ScreenTitle
+import com.grabprep.app.ui.components.SkeletonRecipeList
 import com.grabprep.app.ui.recipes.factsText
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.Recipe
@@ -52,7 +53,9 @@ fun SavedScreen(onOpenRecipe: (String) -> Unit, onGoToCook: () -> Unit, modifier
     val recipes = catalog?.let { c -> ids.mapNotNull { c.byId[it] } }.orEmpty()
     Column(modifier) {
         ScreenTitle(stringResource(R.string.tab_saved))
-        if (catalog != null && recipes.isEmpty()) {
+        if (catalog == null && ids.isNotEmpty()) {
+            SkeletonRecipeList(Modifier.padding(top = 4.dp), rows = minOf(ids.size, 6))
+        } else if (recipes.isEmpty()) {
             EmptyState(
                 icon = R.drawable.ic_heart_outline,
                 title = stringResource(R.string.saved_empty_title),
