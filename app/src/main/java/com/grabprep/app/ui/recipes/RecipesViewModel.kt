@@ -160,6 +160,11 @@ class RecipesViewModel(
     /** Ranking all the recipes is the slow part; changing a chip or the search text reuses it. */
     private val lastRank = LastResult<RankKey, List<RecipeMatch>>()
 
+    private fun rank(catalog: RecipeCatalog, key: RankKey): List<RecipeMatch> = lastRank.get(key) {
+        val options = MatchOptions(hideRecipesUsingNothing = key.hideUnused)
+        catalog.matcher.rank(key.kitchen, options, useUp = key.useUp, avoid = key.avoid)
+    }
+
     private val ranked = combine(
         pantryRepository.items,
         pantryRepository.avoided,
@@ -171,17 +176,12 @@ class RecipesViewModel(
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
-        fun rank(hideUnused: Boolean): List<RecipeMatch> {
-            val key = RankKey(kitchen, avoided.map { it.name }, useUp, hideUnused)
-            return lastRank.get(key) {
-                catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = hideUnused), useUp = useUp, avoid = key.avoid)
-            }
-        }
+        val avoid = avoided.map { it.name }
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
-            rank(hideUnused = false)
+            rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = false))
                 .filter {
                     (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
                         (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
@@ -189,7 +189,7 @@ class RecipesViewModel(
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
             val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
-            rank(hideUnused = true).filter { filter.accepts(it.recipe) }
+            rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = true)).filter { filter.accepts(it.recipe) }
         }
         Ranked(
             kitchen = kitchen,
@@ -209,7 +209,8 @@ class RecipesViewModel(
         mealTime,
     ) { items, avoided, catalog, time ->
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
-        val ranked = catalog.matcher.rank(kitchen, avoid = avoided.map { it.name })
+        // Usually the same ranking the list below needs, so the two share it.
+        val ranked = rank(catalog, RankKey(kitchen, avoided.map { it.name }, useUp = null, hideUnused = true))
         DailyPick.pick(ranked, time)?.let { DailyDish(time.slot, it) }
     }.flowOn(Dispatchers.Default)
 
