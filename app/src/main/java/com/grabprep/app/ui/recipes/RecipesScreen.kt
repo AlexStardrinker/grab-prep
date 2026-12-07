@@ -67,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
+import com.grabprep.app.BuildConfig
 import com.grabprep.app.R
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
@@ -368,6 +369,8 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
 @Composable
 private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
     val pending = state.unlockStatus == UnlockStatus.Pending
+    // Google Play gives the price in the user's currency. Test builds aren't from Play, so they show the planned one.
+    val price = state.price ?: "\$3.99".takeIf { BuildConfig.DEBUG }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
@@ -381,6 +384,7 @@ private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss:
                 Text(
                     stringResource(R.string.locked_title),
                     style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -392,8 +396,7 @@ private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss:
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 if (!pending) {
-                    // Google Play gives the price in the user's currency; it is missing until it loads.
-                    state.price?.let {
+                    price?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.displaySmall,
@@ -407,7 +410,7 @@ private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss:
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = if (state.price == null) 16.dp else 4.dp),
+                        modifier = Modifier.padding(top = if (price == null) 16.dp else 4.dp),
                     )
                 }
                 Button(
