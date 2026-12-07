@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clean_line import clean, is_section_header  # noqa: E402
 from vocab import Vocab, norm, DROP  # noqa: E402
 from enrich import enrich_db  # noqa: E402
+from dedupe import dedupe  # noqa: E402
 
 # Bump when the database layout changes; the app re-copies the file when this differs.
 SCHEMA_VERSION = 2
@@ -221,6 +222,9 @@ def build(raw_dir: str, out_path: str):
             rows.append((sid, title, author, url, foods_text, "\n".join(shown), steps_text))
             bump(f"{sid}_kept")
 
+    # Near-duplicates (same dish posted twice, "Crêpes II") go before the cap, so other recipes fill the gap.
+    rows, removed = dedupe(rows)
+    stats["near_duplicates_removed"] = len(removed)
     rows = pick_best(rows, MAX_RECIPES)
     rows.sort(key=lambda r: (r[1].lower(), r[3]))
     db.executemany(

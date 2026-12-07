@@ -45,6 +45,11 @@ random results (sauces, spice blends, cocktails), cluttered lists, and subscript
   pizza, burger/sandwich, taco/wrap, skewers) and six dishware colours picked per recipe, so far fewer recipes share
   one picture (largest group was 278 recipes). `DishVarietyTest` prints the counts on CI and fails if one picture is
   shared by more than 40 recipes. Dish layers can be rebuilt without Playwright: `python tools/illustrations/build.py --dishes`.
+- Duplicate recipes removed (2026-12-07): `tools/recipes/dedupe.py` drops 545 near-duplicates from the ~33k pool
+  before the 15,000 cap (242 of them were in the app), keeping the most complete version. Same dish = same title
+  after ignoring numbering ("Crêpes II"), brackets and filler words, plus at least 60% shared foods (salt, pepper,
+  water ignored); word-for-word identical steps with the same food test also count. Rebuilding changes recipe ids,
+  so hearts saved on a test phone may point at other recipes once.
 - Next: step 6 (polish). Open product items: more realistic dish pictures (Lucas to choose), Google Play account.
 
 ## Notes
