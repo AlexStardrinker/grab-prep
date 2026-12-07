@@ -9,6 +9,8 @@ data class Recipe(
     /** About how long it takes, or null when the recipe doesn't say. */
     val minutes: Int? = null,
     val stepCount: Int = 0,
+    /** Also a good lunch (sandwiches, wraps, salads, soups...), whatever its meal type. */
+    val lunch: Boolean = false,
 )
 
 /** What kind of dish a recipe is (worked out by tools/recipes/enrich.py). */
@@ -33,9 +35,12 @@ data class RecipeFilter(
     val meals: Set<MealType> = DINNER,
     /** Only recipes known to take at most this long. */
     val maxMinutes: Int? = null,
+    /** Only recipes marked as a good lunch. */
+    val lunchOnly: Boolean = false,
 ) {
     fun accepts(recipe: Recipe): Boolean =
-        recipe.meal in meals && (maxMinutes == null || (recipe.minutes != null && recipe.minutes <= maxMinutes))
+        recipe.meal in meals && (!lunchOnly || recipe.lunch) &&
+            (maxMinutes == null || (recipe.minutes != null && recipe.minutes <= maxMinutes))
 
     companion object {
         val DINNER: Set<MealType> = setOf(MealType.MAIN, MealType.SIDE)

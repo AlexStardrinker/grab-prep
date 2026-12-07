@@ -58,6 +58,7 @@ class CookTonightTextTest {
         assertEquals("dishes you can make now", cookableText(en, 24, MealChip.Dinner))
         assertEquals("dish you can make now", cookableText(en, 1, MealChip.Dinner))
         assertEquals("breakfasts you can make now", cookableText(en, 0, MealChip.Breakfast))
+        assertEquals("lunches you can make now", cookableText(en, 5, MealChip.Lunch))
         assertEquals("From 17 foods in your kitchen", summaryDetail(en, 17, null))
         assertEquals("Using up spinach, from 1 food in your kitchen", summaryDetail(en, 1, "spinach"))
     }
@@ -111,6 +112,7 @@ class PortugueseTextTest {
     fun countsInPortuguese() {
         assertEquals("pratos para fazer agora", cookableText(pt, 24, MealChip.Dinner))
         assertEquals("Mais 21 jantares no app completo", hiddenRecipesText(pt, 21, MealChip.Dinner.hidden))
+        assertEquals("Mais 21 almoços no app completo", hiddenRecipesText(pt, 21, MealChip.Lunch.hidden))
         assertEquals("Desbloquear todas as receitas por R$ 19,90", unlockButtonText(pt, "R$ 19,90"))
         assertEquals("1 h 15 min", RecipeRows.durationText(pt, 75))
     }

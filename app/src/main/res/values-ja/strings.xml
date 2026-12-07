@@ -84,6 +84,7 @@
     <string name="duration_h_min">%1$d 時間 %2$d 分</string>
 
     <string name="meal_dinner">夕食</string>
+    <string name="meal_lunch">昼食</string>
     <string name="meal_breakfast">朝食</string>
     <string name="meal_sweet">スイーツ</string>
     <string name="meal_drinks">ドリンク</string>
@@ -91,6 +92,9 @@
 
     <plurals name="cookable_dinner">
         <item quantity="other">品の料理が今すぐ作れます</item>
+    </plurals>
+    <plurals name="cookable_lunch">
+        <item quantity="other">品の昼食が今すぐ作れます</item>
     </plurals>
     <plurals name="cookable_breakfast">
         <item quantity="other">品の朝食が今すぐ作れます</item>
@@ -111,6 +115,9 @@
     <plurals name="hidden_dinner">
         <item quantity="other">フル版ならさらに %d 品の夕食</item>
     </plurals>
+    <plurals name="hidden_lunch">
+        <item quantity="other">フル版ならさらに %d 品の昼食</item>
+    </plurals>
     <plurals name="hidden_breakfast">
         <item quantity="other">フル版ならさらに %d 品の朝食</item>
     </plurals>
@@ -130,6 +137,9 @@
     <plurals name="show_more_dinner">
         <item quantity="other">夕食をもっと見る（残り %d 品）</item>
     </plurals>
+    <plurals name="show_more_lunch">
+        <item quantity="other">昼食をもっと見る（残り %d 品）</item>
+    </plurals>
     <plurals name="show_more_breakfast">
         <item quantity="other">朝食をもっと見る（残り %d 品）</item>
     </plurals>
@@ -144,16 +154,19 @@
     </plurals>
 
     <string name="none_dinner">キッチンに合う料理はまだありません</string>
+    <string name="none_lunch">キッチンに合う昼食はまだありません</string>
     <string name="none_breakfast">キッチンに合う朝食はまだありません</string>
     <string name="none_sweet">キッチンに合うスイーツはまだありません</string>
     <string name="none_drinks">キッチンに合うドリンクはまだありません</string>
     <string name="none_basics">キッチンに合うソースやディップはまだありません</string>
     <string name="none_quick_dinner">キッチンに合う時短料理はまだありません</string>
+    <string name="none_quick_lunch">キッチンに合う時短昼食はまだありません</string>
     <string name="none_quick_breakfast">キッチンに合う時短朝食はまだありません</string>
     <string name="none_quick_sweet">キッチンに合う時短スイーツはまだありません</string>
     <string name="none_quick_drinks">キッチンに合う時短ドリンクはまだありません</string>
     <string name="none_quick_basics">キッチンに合う時短ソースやディップはまだありません</string>
     <string name="none_use_up_dinner">%1$sを使い切る料理はまだありません</string>
+    <string name="none_use_up_lunch">%1$sを使い切る昼食はまだありません</string>
     <string name="none_use_up_breakfast">%1$sを使い切る朝食はまだありません</string>
     <string name="none_use_up_sweet">%1$sを使い切るスイーツはまだありません</string>
     <string name="none_use_up_drinks">%1$sを使い切るドリンクはまだありません</string>

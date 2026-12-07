@@ -20,7 +20,7 @@ class BundledRecipes(private val context: Context) {
     /** All recipes as the matcher needs them (id, title, food names), plus the alias table. */
     fun loadCatalog(): RecipeCatalog {
         val recipes = ArrayList<Recipe>(16_000)
-        db.rawQuery("SELECT id, title, foods, meal, minutes, step_count FROM recipe", null).use { c ->
+        db.rawQuery("SELECT id, title, foods, meal, minutes, step_count, lunch FROM recipe", null).use { c ->
             while (c.moveToNext()) {
                 recipes += Recipe(
                     id = c.getLong(0).toString(),
@@ -29,6 +29,7 @@ class BundledRecipes(private val context: Context) {
                     meal = MealType.fromCode(c.getString(3)),
                     minutes = if (c.isNull(4)) null else c.getInt(4),
                     stepCount = c.getInt(5),
+                    lunch = c.getInt(6) != 0,
                 )
             }
         }

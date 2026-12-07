@@ -98,6 +98,7 @@
     <string name="duration_h_min">%1$d h %2$d min</string>
 
     <string name="meal_dinner">Dîner</string>
+    <string name="meal_lunch">Déjeuner</string>
     <string name="meal_breakfast">Petit-déjeuner</string>
     <string name="meal_sweet">Sucré</string>
     <string name="meal_drinks">Boissons</string>
@@ -107,6 +108,11 @@
         <item quantity="one">plat faisable maintenant</item>
         <item quantity="many">plats faisables maintenant</item>
         <item quantity="other">plats faisables maintenant</item>
+    </plurals>
+    <plurals name="cookable_lunch">
+        <item quantity="one">déjeuner faisable maintenant</item>
+        <item quantity="many">déjeuners faisables maintenant</item>
+        <item quantity="other">déjeuners faisables maintenant</item>
     </plurals>
     <plurals name="cookable_breakfast">
         <item quantity="one">petit-déjeuner faisable maintenant</item>
@@ -139,6 +145,11 @@
         <item quantity="many">%d dîners de plus dans la version complète</item>
         <item quantity="other">%d dîners de plus dans la version complète</item>
     </plurals>
+    <plurals name="hidden_lunch">
+        <item quantity="one">%d déjeuner de plus dans la version complète</item>
+        <item quantity="many">%d déjeuners de plus dans la version complète</item>
+        <item quantity="other">%d déjeuners de plus dans la version complète</item>
+    </plurals>
     <plurals name="hidden_breakfast">
         <item quantity="one">%d petit-déjeuner de plus dans la version complète</item>
         <item quantity="many">%d petits-déjeuners de plus dans la version complète</item>
@@ -170,6 +181,11 @@
         <item quantity="many">Plus de dîners (encore %d)</item>
         <item quantity="other">Plus de dîners (encore %d)</item>
     </plurals>
+    <plurals name="show_more_lunch">
+        <item quantity="one">Plus de déjeuners (encore %d)</item>
+        <item quantity="many">Plus de déjeuners (encore %d)</item>
+        <item quantity="other">Plus de déjeuners (encore %d)</item>
+    </plurals>
     <plurals name="show_more_breakfast">
         <item quantity="one">Plus de petits-déjeuners (encore %d)</item>
         <item quantity="many">Plus de petits-déjeuners (encore %d)</item>
@@ -192,16 +208,19 @@
     </plurals>
 
     <string name="none_dinner">Aucun plat ne correspond encore à votre cuisine</string>
+    <string name="none_lunch">Aucun déjeuner ne correspond encore à votre cuisine</string>
     <string name="none_breakfast">Aucun petit-déjeuner ne correspond encore à votre cuisine</string>
     <string name="none_sweet">Aucune douceur ne correspond encore à votre cuisine</string>
     <string name="none_drinks">Aucune boisson ne correspond encore à votre cuisine</string>
     <string name="none_basics">Aucune sauce ni dip ne correspond encore à votre cuisine</string>
     <string name="none_quick_dinner">Aucun plat rapide ne correspond encore à votre cuisine</string>
+    <string name="none_quick_lunch">Aucun déjeuner rapide ne correspond encore à votre cuisine</string>
     <string name="none_quick_breakfast">Aucun petit-déjeuner rapide ne correspond encore à votre cuisine</string>
     <string name="none_quick_sweet">Aucune douceur rapide ne correspond encore à votre cuisine</string>
     <string name="none_quick_drinks">Aucune boisson rapide ne correspond encore à votre cuisine</string>
     <string name="none_quick_basics">Aucune sauce ni dip rapide ne correspond encore à votre cuisine</string>
     <string name="none_use_up_dinner">Aucun plat ne permet encore de finir : %1$s</string>
+    <string name="none_use_up_lunch">Aucun déjeuner ne permet encore de finir : %1$s</string>
     <string name="none_use_up_breakfast">Aucun petit-déjeuner ne permet encore de finir : %1$s</string>
     <string name="none_use_up_sweet">Aucune douceur ne permet encore de finir : %1$s</string>
     <string name="none_use_up_drinks">Aucune boisson ne permet encore de finir : %1$s</string>

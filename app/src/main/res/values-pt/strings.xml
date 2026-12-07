@@ -99,6 +99,7 @@
     <string name="duration_h_min">%1$d h %2$d min</string>
 
     <string name="meal_dinner">Jantar</string>
+    <string name="meal_lunch">Almoço</string>
     <string name="meal_breakfast">Café da manhã</string>
     <string name="meal_sweet">Doces</string>
     <string name="meal_drinks">Bebidas</string>
@@ -108,6 +109,11 @@
         <item quantity="one">prato para fazer agora</item>
         <item quantity="many">pratos para fazer agora</item>
         <item quantity="other">pratos para fazer agora</item>
+    </plurals>
+    <plurals name="cookable_lunch">
+        <item quantity="one">almoço para fazer agora</item>
+        <item quantity="many">almoços para fazer agora</item>
+        <item quantity="other">almoços para fazer agora</item>
     </plurals>
     <plurals name="cookable_breakfast">
         <item quantity="one">café da manhã para fazer agora</item>
@@ -140,6 +146,11 @@
         <item quantity="many">Mais %d jantares no app completo</item>
         <item quantity="other">Mais %d jantares no app completo</item>
     </plurals>
+    <plurals name="hidden_lunch">
+        <item quantity="one">Mais %d almoço no app completo</item>
+        <item quantity="many">Mais %d almoços no app completo</item>
+        <item quantity="other">Mais %d almoços no app completo</item>
+    </plurals>
     <plurals name="hidden_breakfast">
         <item quantity="one">Mais %d café da manhã no app completo</item>
         <item quantity="many">Mais %d cafés da manhã no app completo</item>
@@ -171,6 +182,11 @@
         <item quantity="many">Mostrar mais jantares (faltam %d)</item>
         <item quantity="other">Mostrar mais jantares (faltam %d)</item>
     </plurals>
+    <plurals name="show_more_lunch">
+        <item quantity="one">Mostrar mais almoços (falta %d)</item>
+        <item quantity="many">Mostrar mais almoços (faltam %d)</item>
+        <item quantity="other">Mostrar mais almoços (faltam %d)</item>
+    </plurals>
     <plurals name="show_more_breakfast">
         <item quantity="one">Mostrar mais cafés da manhã (falta %d)</item>
         <item quantity="many">Mostrar mais cafés da manhã (faltam %d)</item>
@@ -193,16 +209,19 @@
     </plurals>
 
     <string name="none_dinner">Nenhum prato combina com a sua cozinha ainda</string>
+    <string name="none_lunch">Nenhum almoço combina com a sua cozinha ainda</string>
     <string name="none_breakfast">Nenhum café da manhã combina com a sua cozinha ainda</string>
     <string name="none_sweet">Nenhum doce combina com a sua cozinha ainda</string>
     <string name="none_drinks">Nenhuma bebida combina com a sua cozinha ainda</string>
     <string name="none_basics">Nenhum molho ou pasta combina com a sua cozinha ainda</string>
     <string name="none_quick_dinner">Nenhum prato rápido combina com a sua cozinha ainda</string>
+    <string name="none_quick_lunch">Nenhum almoço rápido combina com a sua cozinha ainda</string>
     <string name="none_quick_breakfast">Nenhum café da manhã rápido combina com a sua cozinha ainda</string>
     <string name="none_quick_sweet">Nenhum doce rápido combina com a sua cozinha ainda</string>
     <string name="none_quick_drinks">Nenhuma bebida rápida combina com a sua cozinha ainda</string>
     <string name="none_quick_basics">Nenhum molho ou pasta rápido combina com a sua cozinha ainda</string>
     <string name="none_use_up_dinner">Nenhum prato aproveita %1$s ainda</string>
+    <string name="none_use_up_lunch">Nenhum almoço aproveita %1$s ainda</string>
     <string name="none_use_up_breakfast">Nenhum café da manhã aproveita %1$s ainda</string>
     <string name="none_use_up_sweet">Nenhum doce aproveita %1$s ainda</string>
     <string name="none_use_up_drinks">Nenhuma bebida aproveita %1$s ainda</string>
