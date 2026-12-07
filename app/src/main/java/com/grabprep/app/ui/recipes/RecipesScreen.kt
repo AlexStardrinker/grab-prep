@@ -1,6 +1,13 @@
 package com.grabprep.app.ui.recipes
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
@@ -15,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -362,25 +368,66 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
 @Composable
 private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
     val pending = state.unlockStatus == UnlockStatus.Pending
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.locked_title)) },
-        text = {
-            Text(
-                if (pending) stringResource(R.string.pending_body)
-                else stringResource(R.string.unlock_body, state.price ?: stringResource(R.string.unlock_one_payment)),
-            )
-        },
-        confirmButton = {
-            Column(horizontalAlignment = Alignment.End) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = AlertDialogDefaults.containerColor,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(R.string.locked_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    stringResource(if (pending) R.string.pending_body else R.string.locked_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
                 if (!pending) {
-                    Button(onClick = { onDismiss(); actions.onBuy() }) { Text(unlockButtonText(rememberTexts(), state.price)) }
-                    TextButton(onClick = { onDismiss(); actions.onRestore() }) { Text(stringResource(R.string.restore)) }
+                    // Google Play gives the price in the user's currency; it is missing until it loads.
+                    state.price?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.locked_terms),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = if (state.price == null) 16.dp else 4.dp),
+                    )
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(if (pending) R.string.ok else R.string.not_now)) }
+                Button(
+                    onClick = {
+                        onDismiss()
+                        if (!pending) actions.onBuy()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp),
+                ) { Text(stringResource(if (pending) R.string.ok else R.string.unlock_button)) }
+                if (!pending) {
+                    TextButton(onClick = { onDismiss(); actions.onRestore() }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Text(stringResource(R.string.restore_short), textAlign = TextAlign.Center)
+                    }
+                    TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.not_now), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-        },
-    )
+        }
+    }
 }
 
 /** "24 dishes you can make now, from 17 foods in your kitchen." */
