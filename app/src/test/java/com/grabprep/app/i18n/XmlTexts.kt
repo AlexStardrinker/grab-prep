@@ -40,7 +40,7 @@ class XmlTexts(val language: String = "en") : Texts {
     }
 
     companion object {
-        val LANGUAGES = listOf("en", "pt", "es", "de", "fr", "it", "ja")
+        val LANGUAGES = listOf("en", "de")
 
         fun file(language: String): File =
             File(if (language == "en") "src/main/res/values/strings.xml" else "src/main/res/values-$language/strings.xml")

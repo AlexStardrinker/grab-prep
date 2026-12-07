@@ -68,11 +68,12 @@ class PolicyTranslationsTest {
     @Test
     fun translationsMatchTheEnglishShape() {
         val english = blocks(PRIVACY_POLICY_ASSET)
-        for (language in PRIVACY_POLICY_LANGUAGES) {
-            val translated = blocks(privacyPolicyAsset(language))
+        // Every translation, including the ones only the public web page uses.
+        for (language in listOf("pt", "es", "de", "fr", "it", "ja")) {
+            val translated = blocks("privacy-policy.$language.md")
             assertEquals(language, english.count { it is PolicyText.Heading }, translated.count { it is PolicyText.Heading })
             assertEquals(language, english.count { it is PolicyText.Bullet }, translated.count { it is PolicyText.Bullet })
-            val text = File("src/main/assets/${privacyPolicyAsset(language)}").readText()
+            val text = File("src/main/assets/privacy-policy.$language.md").readText()
             assertTrue(language, "alexstardrinker@gmail.com" in text)
             assertTrue(language, "https://policies.google.com/privacy" in text)
         }
@@ -81,6 +82,7 @@ class PolicyTranslationsTest {
     @Test
     fun unknownLanguageGetsEnglish() {
         assertEquals("privacy-policy.md", privacyPolicyAsset("ko"))
-        assertEquals("privacy-policy.pt.md", privacyPolicyAsset("pt"))
+        assertEquals("privacy-policy.md", privacyPolicyAsset("pt"))
+        assertEquals("privacy-policy.de.md", privacyPolicyAsset("de"))
     }
 }
