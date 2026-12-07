@@ -85,6 +85,15 @@ enum class MealChip(
     ),
 }
 
+/** The meal this chip has a free recipe for; sweets, drinks and sauces have none. */
+private val MealChip.freeSlot: MealSlot?
+    get() = when (this) {
+        MealChip.Dinner -> MealSlot.DINNER
+        MealChip.Lunch -> MealSlot.LUNCH
+        MealChip.Breakfast -> MealSlot.BREAKFAST
+        MealChip.Sweet, MealChip.Drinks, MealChip.Basics -> null
+    }
+
 /** What the user has picked above the list. */
 data class CookControls(
     val meal: MealChip = MealChip.Dinner,
@@ -146,8 +155,8 @@ class RecipesViewModel(
         val matches: List<RecipeMatch>,
         val cookableNow: Int,
         val buy: BuyOneThing?,
-        /** While searching, the list the chips showed before: its first few are the free recipes. */
-        val browse: List<RecipeMatch>?,
+        /** The recipes this list may show without the unlock. */
+        val free: Collection<String>,
     )
 
     private val ranked = combine(
@@ -161,27 +170,34 @@ class RecipesViewModel(
         // A food to use up that has since left the kitchen no longer applies.
         val useUp = c.useUp?.takeIf { food -> kitchen.any { it.equals(food, ignoreCase = true) } }
         val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
-        var browse: List<RecipeMatch>? = null
+        // The kitchen's matches without "quick" or "use this up": the free recipes come from these.
+        val base: List<RecipeMatch>
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
             val all = catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = false), useUp = useUp, avoid = avoided.map { it.name })
-            browse = all.filter { it.usedCount > 0 && filter.accepts(it.recipe) }
+            base = (if (useUp == null) all else catalog.matcher.rank(kitchen, avoid = avoided.map { it.name }))
+                .filter { it.usedCount > 0 }
             all.filter {
                     (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
                         (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
                 }
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
-            catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
+            val ranked = catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name })
+            base = if (useUp == null) ranked else catalog.matcher.rank(kitchen, avoid = avoided.map { it.name })
+            ranked.filter { filter.accepts(it.recipe) }
         }
+        val picks = FreeTier.picks(base)
+        // A search covers all the free recipes; a meal's list only that meal's one.
+        val free = if (c.searching) picks.values else listOfNotNull(c.meal.freeSlot?.let(picks::get))
         Ranked(
             kitchen = kitchen,
             matches = matches,
             cookableNow = KitchenInsights.cookableNow(matches),
             buy = if (useUp == null) KitchenInsights.buyOneThing(matches, catalog.matcher.foodNormalizer) else null,
-            browse = browse,
+            free = free,
         )
     }.flowOn(Dispatchers.Default)
 
@@ -201,11 +217,7 @@ class RecipesViewModel(
 
     val state: StateFlow<RecipesUiState> = combine(ranked, daily, controls, billing.status, billing.price) { r, daily, c, status, price ->
         val unlocked = status == UnlockStatus.Unlocked
-        val limited = if (r.browse != null) {
-            FreeTier.search(r.matches, r.browse, unlocked) { it.recipe.id }
-        } else {
-            FreeTier.limit(r.matches, unlocked)
-        }
+        val limited = FreeTier.limit(r.matches, r.free, unlocked) { it.recipe.id }
         val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
             controls = c,
