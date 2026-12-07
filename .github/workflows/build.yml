@@ -24,6 +24,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Pack translated recipe texts into the app
         run: python3 tools/recipes/translations/texts.py pack
+      - name: Check and pack dish descriptions into the app
+        run: python3 tools/recipes/descriptions/describe.py pack
       - name: Build debug APK and run unit tests
         run: ./gradlew assembleDebug testDebugUnitTest :matching:test lintDebug
       - uses: actions/upload-artifact@v5
