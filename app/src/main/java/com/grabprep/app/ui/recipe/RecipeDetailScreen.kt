@@ -46,6 +46,7 @@ import com.grabprep.app.data.recipes.IngredientLine
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
 import com.grabprep.app.i18n.LocalFoodNames
+import com.grabprep.app.i18n.LocalRecipeTexts
 import com.grabprep.app.i18n.Texts
 import com.grabprep.app.i18n.rememberTexts
 import androidx.compose.ui.res.stringResource
@@ -78,9 +79,10 @@ fun RecipeDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val app = LocalContext.current.applicationContext as GrabPrepApp
-    val state by produceState<DetailState>(DetailState.Loading, recipeId) {
+    val recipeTexts = LocalRecipeTexts.current
+    val state by produceState<DetailState>(DetailState.Loading, recipeId, recipeTexts) {
         value = withContext(Dispatchers.IO) {
-            app.bundledRecipes.detail(recipeId)?.let { DetailState.Loaded(it) } ?: DetailState.NotFound
+            app.bundledRecipes.detail(recipeId)?.let { DetailState.Loaded(recipeTexts.detail(it)) } ?: DetailState.NotFound
         }
     }
     val catalog by produceState<RecipeCatalog?>(null) {
@@ -164,7 +166,7 @@ fun RecipeDetailContent(
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                DishPicture(detail.title, detail.meal, detail.foods, size = 200.dp)
+                DishPicture(detail.englishTitle, detail.meal, detail.foods, size = 200.dp)
             }
         }
         item {
@@ -198,8 +200,8 @@ fun RecipeDetailContent(
                 }
             }
         }
-        if (!names.isEnglish) {
-            // Recipes themselves are only in English for now; say so rather than surprise.
+        if (!names.isEnglish && !detail.translated) {
+            // This recipe isn't translated yet; say so rather than surprise.
             item {
                 Text(
                     stringResource(R.string.recipe_in_english),

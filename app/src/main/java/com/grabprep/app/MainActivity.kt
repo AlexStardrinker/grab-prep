@@ -11,6 +11,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.grabprep.app.i18n.LocalFoodNames
+import com.grabprep.app.i18n.LocalRecipeTexts
+import com.grabprep.app.i18n.RecipeTexts
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -45,8 +51,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Food names follow the app's language (the phone's, or English when we don't have it).
             val locale = LocalConfiguration.current.locales[0]
-            val foodNames = (application as GrabPrepApp).foodNames(locale)
-            CompositionLocalProvider(LocalFoodNames provides foodNames) {
+            val app = application as GrabPrepApp
+            val foodNames = app.foodNames(locale)
+            // Recipe titles and texts in that language where translated; English until loaded.
+            val recipeTexts by produceState(RecipeTexts.English, foodNames.language) {
+                value = withContext(Dispatchers.IO) { app.bundledRecipes.texts(foodNames.language) }
+            }
+            CompositionLocalProvider(LocalFoodNames provides foodNames, LocalRecipeTexts provides recipeTexts) {
                 GrabPrepTheme {
                     GrabPrepAppContent()
                 }

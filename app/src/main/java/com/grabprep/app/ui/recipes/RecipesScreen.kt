@@ -62,6 +62,7 @@ import com.grabprep.app.data.recipes.RecipeRows
 import com.grabprep.app.data.recipes.SampleRecipes
 import com.grabprep.app.i18n.FoodNames
 import com.grabprep.app.i18n.LocalFoodNames
+import com.grabprep.app.i18n.LocalRecipeTexts
 import com.grabprep.app.i18n.Texts
 import com.grabprep.app.i18n.rememberTexts
 import androidx.compose.ui.res.pluralStringResource
@@ -104,6 +105,7 @@ fun RecipesScreen(
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
     viewModel.foodNames = LocalFoodNames.current
+    viewModel.recipeTexts = LocalRecipeTexts.current
     val actions = remember(viewModel, activity, onOpenRecipe, onOpenCredits, onGoToKitchen) {
         CookActions(
             onOpenRecipe = onOpenRecipe,
@@ -477,7 +479,7 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
                 DishPicture(match.recipe.title, match.recipe.meal, foods, size = 64.dp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(match.recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(LocalRecipeTexts.current.title(match.recipe), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     buildAnnotatedString {
                         withStyle(

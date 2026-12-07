@@ -1,12 +1,10 @@
 package com.grabprep.app.data.recipes
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
-import android.os.Build
+import com.grabprep.app.i18n.RecipeTexts
 import com.grabprep.matching.MealType
 import com.grabprep.matching.Recipe
-import java.io.File
 
 /**
  * The offline recipe collection shipped in assets/recipes.db (built by tools/recipes/build.py).
@@ -56,36 +54,40 @@ class BundledRecipes(private val context: Context) {
         }
     }
 
-    private fun open(): SQLiteDatabase {
-        val file = File(context.noBackupFilesDir, DB_NAME)
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val installedAt = appUpdateTime()
-        if (!file.exists() || prefs.getLong(KEY_COPIED_FOR, -1L) != installedAt) {
-            val tmp = File(context.noBackupFilesDir, "$DB_NAME.tmp")
-            context.assets.open(DB_NAME).use { input -> tmp.outputStream().use { input.copyTo(it) } }
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                check(tmp.renameTo(file)) { "Could not install the recipe database" }
-            }
-            prefs.edit().putLong(KEY_COPIED_FOR, installedAt).apply()
+    private var textsCache: RecipeTexts? = null
+
+    /**
+     * Translated recipe titles and texts for [language] ("pt", "ja"), or English when there are
+     * none. Opens a database, so call it off the main thread.
+     */
+    @Synchronized
+    fun texts(language: String?): RecipeTexts {
+        textsCache?.let { if (it.language == language) return it }
+        val asset = "${RecipeTexts.FOLDER}/$language.db"
+        val shipped = language != null && context.assets.list(RecipeTexts.FOLDER).orEmpty().contains("$language.db")
+        if (!shipped) return RecipeTexts.English.also { textsCache = null }
+        val textDb = openAssetDatabase(context, asset, "recipe_text_$language")
+        val titles = HashMap<String, String>(16_000)
+        textDb.rawQuery("SELECT id, title FROM text", null).use { c ->
+            while (c.moveToNext()) titles[c.getLong(0).toString()] = c.getString(1)
         }
-        return SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
+        val sql = "SELECT title, ingredients, steps FROM text WHERE id = ?"
+        return RecipeTexts(language, titles) { id ->
+            textDb.rawQuery(sql, arrayOf(id)).use { c ->
+                if (!c.moveToFirst()) null
+                else RecipeTexts.Translated(
+                    title = c.getString(0),
+                    ingredients = if (c.isNull(1)) null else c.getString(1),
+                    steps = if (c.isNull(2)) null else c.getString(2),
+                )
+            }
+        }.also { textsCache = it }
     }
 
-    private fun appUpdateTime(): Long {
-        val pm = context.packageManager
-        val info = if (Build.VERSION.SDK_INT >= 33) {
-            pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
-        } else {
-            @Suppress("DEPRECATION")
-            pm.getPackageInfo(context.packageName, 0)
-        }
-        return info.lastUpdateTime
-    }
+    private fun open(): SQLiteDatabase = openAssetDatabase(context, DB_NAME, PREFS)
 
     private companion object {
         const val DB_NAME = "recipes.db"
         const val PREFS = "bundled_recipes"
-        const val KEY_COPIED_FOR = "copied_for_update_time"
     }
 }
