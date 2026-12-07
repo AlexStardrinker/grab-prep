@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from enrich import meal_type, step_minutes, total_minutes  # noqa: E402
+from enrich import is_lunch, meal_type, step_minutes, total_minutes  # noqa: E402
 
 
 class MealTypes(unittest.TestCase):
@@ -35,6 +35,23 @@ class MealTypes(unittest.TestCase):
         self.assertEqual(meal_type("Banana Smoothie", "bananas|milk|honey"), "drink")
         self.assertEqual(meal_type("Classic Waffles", "flour|salt|baking powder|sugar|eggs|milk"), "breakfast")
         self.assertEqual(meal_type("Apple Dutch Baby Pancake", "butter|apples|sugar|eggs|flour|milk"), "breakfast")
+
+
+class Lunch(unittest.TestCase):
+    def test_lunches(self):
+        self.assertTrue(is_lunch("Barbecue Chicken Sandwiches", "main"))
+        self.assertTrue(is_lunch("Corn and Shrimp Chowder", "main"))
+        self.assertTrue(is_lunch("Spicy Basil Chicken Lettuce Wraps", "main"))
+        self.assertTrue(is_lunch("Strawberry and Pecan Salad", "side"))
+        self.assertTrue(is_lunch("Onion Chicken Soup With Sauteed Mushrooms", "main"))
+        self.assertTrue(is_lunch("Cabbage Fried Rice", "side"))
+
+    def test_not_lunches(self):
+        self.assertFalse(is_lunch("Black-Peppered Chicken Spaghetti", "main"))
+        self.assertFalse(is_lunch("Roasted Radish and Carrot Medley", "side"))
+        self.assertFalse(is_lunch("Fruit Salad", "sweet"))
+        self.assertFalse(is_lunch("Teriyaki Sauce", "basics"))
+        self.assertFalse(is_lunch("Breakfast Burrito", "breakfast"))
 
 
 class Times(unittest.TestCase):

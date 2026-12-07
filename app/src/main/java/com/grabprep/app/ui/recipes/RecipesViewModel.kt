@@ -52,10 +52,16 @@ enum class MealChip(
     @param:StringRes val noneQuick: Int,
     @param:StringRes val noneUseUp: Int,
     val meals: Set<MealType>,
+    /** Only recipes marked as a good lunch (they also stay under Dinner). */
+    val lunchOnly: Boolean = false,
 ) {
     Dinner(
         R.string.meal_dinner, R.plurals.cookable_dinner, R.plurals.hidden_dinner, R.plurals.show_more_dinner,
         R.string.none_dinner, R.string.none_quick_dinner, R.string.none_use_up_dinner, RecipeFilter.DINNER,
+    ),
+    Lunch(
+        R.string.meal_lunch, R.plurals.cookable_lunch, R.plurals.hidden_lunch, R.plurals.show_more_lunch,
+        R.string.none_lunch, R.string.none_quick_lunch, R.string.none_use_up_lunch, RecipeFilter.DINNER, lunchOnly = true,
     ),
     Breakfast(
         R.string.meal_breakfast, R.plurals.cookable_breakfast, R.plurals.hidden_breakfast, R.plurals.show_more_breakfast,
@@ -155,7 +161,7 @@ class RecipesViewModel(
                 }
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
-            val filter = RecipeFilter(meals = c.meal.meals, maxMinutes = if (c.quick) QUICK_MINUTES else null)
+            val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
             catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
         }
         Ranked(

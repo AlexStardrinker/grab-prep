@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecipeFilterTest {
-    private fun recipe(meal: MealType, minutes: Int? = null) =
-        Recipe(id = meal.code, title = meal.code, ingredients = emptyList(), meal = meal, minutes = minutes)
+    private fun recipe(meal: MealType, minutes: Int? = null, lunch: Boolean = false) =
+        Recipe(id = meal.code, title = meal.code, ingredients = emptyList(), meal = meal, minutes = minutes, lunch = lunch)
 
     @Test
     fun defaultListIsDinnerOnly() {
@@ -17,6 +17,16 @@ class RecipeFilterTest {
         assertFalse(filter.accepts(recipe(MealType.SWEET)))
         assertFalse(filter.accepts(recipe(MealType.DRINK)))
         assertFalse(filter.accepts(recipe(MealType.BASICS)))
+    }
+
+    @Test
+    fun lunchIsAlsoDinner() {
+        val lunch = RecipeFilter(lunchOnly = true)
+        assertTrue(lunch.accepts(recipe(MealType.MAIN, lunch = true)))
+        assertTrue(lunch.accepts(recipe(MealType.SIDE, lunch = true)))
+        assertFalse(lunch.accepts(recipe(MealType.MAIN)))
+        // A lunch keeps its place in the default dinner list.
+        assertTrue(RecipeFilter().accepts(recipe(MealType.MAIN, lunch = true)))
     }
 
     @Test

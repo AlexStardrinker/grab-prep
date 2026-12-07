@@ -91,6 +91,7 @@
     <string name="duration_h_min">%1$d Std. %2$d Min.</string>
 
     <string name="meal_dinner">Abendessen</string>
+    <string name="meal_lunch">Mittagessen</string>
     <string name="meal_breakfast">Frühstück</string>
     <string name="meal_sweet">Süßes</string>
     <string name="meal_drinks">Getränke</string>
@@ -99,6 +100,10 @@
     <plurals name="cookable_dinner">
         <item quantity="one">Gericht, das du jetzt kochen kannst</item>
         <item quantity="other">Gerichte, die du jetzt kochen kannst</item>
+    </plurals>
+    <plurals name="cookable_lunch">
+        <item quantity="one">Mittagessen, das du jetzt machen kannst</item>
+        <item quantity="other">Mittagessen, die du jetzt machen kannst</item>
     </plurals>
     <plurals name="cookable_breakfast">
         <item quantity="one">Frühstück, das du jetzt machen kannst</item>
@@ -125,6 +130,10 @@
         <item quantity="one">%d weiteres Abendessen in der Vollversion</item>
         <item quantity="other">%d weitere Abendessen in der Vollversion</item>
     </plurals>
+    <plurals name="hidden_lunch">
+        <item quantity="one">%d weiteres Mittagessen in der Vollversion</item>
+        <item quantity="other">%d weitere Mittagessen in der Vollversion</item>
+    </plurals>
     <plurals name="hidden_breakfast">
         <item quantity="one">%d weiteres Frühstück in der Vollversion</item>
         <item quantity="other">%d weitere Frühstücke in der Vollversion</item>
@@ -150,6 +159,10 @@
         <item quantity="one">Mehr Abendessen zeigen (noch %d)</item>
         <item quantity="other">Mehr Abendessen zeigen (noch %d)</item>
     </plurals>
+    <plurals name="show_more_lunch">
+        <item quantity="one">Mehr Mittagessen zeigen (noch %d)</item>
+        <item quantity="other">Mehr Mittagessen zeigen (noch %d)</item>
+    </plurals>
     <plurals name="show_more_breakfast">
         <item quantity="one">Mehr Frühstück zeigen (noch %d)</item>
         <item quantity="other">Mehr Frühstück zeigen (noch %d)</item>
@@ -168,16 +181,19 @@
     </plurals>
 
     <string name="none_dinner">Noch keine Gerichte passen zu deiner Küche</string>
+    <string name="none_lunch">Noch kein Mittagessen passt zu deiner Küche</string>
     <string name="none_breakfast">Noch kein Frühstück passt zu deiner Küche</string>
     <string name="none_sweet">Noch keine Süßspeisen passen zu deiner Küche</string>
     <string name="none_drinks">Noch keine Getränke passen zu deiner Küche</string>
     <string name="none_basics">Noch keine Soßen oder Dips passen zu deiner Küche</string>
     <string name="none_quick_dinner">Noch keine schnellen Gerichte passen zu deiner Küche</string>
+    <string name="none_quick_lunch">Noch kein schnelles Mittagessen passt zu deiner Küche</string>
     <string name="none_quick_breakfast">Noch kein schnelles Frühstück passt zu deiner Küche</string>
     <string name="none_quick_sweet">Noch keine schnellen Süßspeisen passen zu deiner Küche</string>
     <string name="none_quick_drinks">Noch keine schnellen Getränke passen zu deiner Küche</string>
     <string name="none_quick_basics">Noch keine schnellen Soßen oder Dips passen zu deiner Küche</string>
     <string name="none_use_up_dinner">Noch keine Gerichte mit %1$s</string>
+    <string name="none_use_up_lunch">Noch kein Mittagessen mit %1$s</string>
     <string name="none_use_up_breakfast">Noch kein Frühstück mit %1$s</string>
     <string name="none_use_up_sweet">Noch keine Süßspeisen mit %1$s</string>
     <string name="none_use_up_drinks">Noch keine Getränke mit %1$s</string>
@@ -234,7 +250,10 @@
     <string name="saved_empty_action">Etwas zum Kochen finden</string>
     <string name="saved_remove">%1$s nicht mehr merken</string>
 
-    <string name="credits_title">Info und Danksagungen</string>
+    <string name="theme_title">Darstellung</string>
+    <string name="theme_system">Handy</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
     <string name="credits_privacy">Datenschutz</string>
     <string name="credits_privacy_body">Grab&amp;Prep hat kein Konto, keine Werbung und kein Tracking. Deine Küchenliste und deine gemerkten Rezepte bleiben auf diesem Handy.</string>
     <string name="credits_read_policy">Datenschutzerklärung lesen</string>

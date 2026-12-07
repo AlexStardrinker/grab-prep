@@ -4,6 +4,7 @@
     python tools/recipes/translations/texts.py titles FIRST LAST        # English titles, id<TAB>title
     python tools/recipes/translations/texts.py pack [OUT_DIR]           # writes OUT_DIR/<lang>.db
     python tools/recipes/translations/texts.py check                    # check every translation
+    python tools/recipes/translations/texts.py metric FIRST LAST        # English in metric, block format
 
 Sources, all UTF-8 text in this folder:
 
@@ -26,6 +27,10 @@ app gets app/src/main/assets/recipe-text/<lang>.db (not kept in git):
 table text(id INTEGER PRIMARY KEY, title TEXT NOT NULL, ingredients TEXT, steps TEXT), stored like
 recipes.db (lines joined by newlines, "## " marks a heading); ingredients and steps are NULL when
 only the title is translated.
+
+"pack" also writes OUT_DIR/metric.db, the same table with the English recipes in metric amounts and
+Celsius (see metric.py), only for recipes that change. Phones in another language read it for any
+recipe without a whole translation, so the steps they read are in their units.
 """
 from __future__ import annotations
 
@@ -33,6 +38,9 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import metric  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -156,11 +164,32 @@ def pack(out_dir: Path) -> list[Path]:
         full = sum(1 for r in rows.values() if r[1] is not None)
         print(f"{lang}: {len(rows)} titles, {full} whole recipes -> {target}")
         written.append(target)
+    written.append(pack_metric(en, out_dir))
     return written
+
+
+def pack_metric(en: dict, out_dir: Path) -> Path:
+    target = out_dir / "metric.db"
+    if target.exists():
+        target.unlink()
+    rows = []
+    for rid, (title, ingredients, steps) in en.items():
+        m_ing, m_steps = metric.recipe(ingredients, steps)
+        if m_ing != ingredients or m_steps != steps:
+            rows.append((rid, title, "\n".join(m_ing), "\n".join(m_steps)))
+    con = sqlite3.connect(target)
+    con.execute("CREATE TABLE text (id INTEGER PRIMARY KEY, title TEXT NOT NULL, ingredients TEXT, steps TEXT)")
+    con.executemany("INSERT INTO text VALUES (?, ?, ?, ?)", rows)
+    con.commit()
+    con.execute("VACUUM")
+    con.close()
+    print(f"metric: {len(rows)} recipes -> {target}")
+    return target
 
 
 def check() -> int:
     """Packs into a temporary folder, which fails loudly on any translation that doesn't line up."""
+    metric.selftest()
     with tempfile.TemporaryDirectory() as tmp:
         pack(Path(tmp))
     return 0
@@ -176,6 +205,14 @@ def main(argv: list[str]) -> int:
                 continue
             title, ing, steps = en[rid]
             print(f"{rid}\t{title}" if argv[1] == "titles" else block(rid, title, ing, steps) + "\n")
+        return 0
+    if len(argv) >= 2 and argv[1] == "metric":
+        en = english()
+        sys.stdout.reconfigure(encoding="utf-8")
+        for rid in range(int(argv[2]), int(argv[3]) + 1):
+            if rid in en:
+                title, ing, steps = en[rid]
+                print(block(rid, title, *metric.recipe(ing, steps)) + "\n")
         return 0
     if len(argv) >= 2 and argv[1] == "pack":
         pack(Path(argv[2]) if len(argv) > 2 else APP_DIR)

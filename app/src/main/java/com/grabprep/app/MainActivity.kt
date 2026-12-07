@@ -1,6 +1,11 @@
 package com.grabprep.app
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -10,6 +15,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import com.grabprep.app.i18n.AppLanguages
 import com.grabprep.app.i18n.LocalFoodNames
 import com.grabprep.app.i18n.LocalRecipeTexts
 import com.grabprep.app.i18n.RecipeTexts
@@ -43,23 +49,35 @@ import com.grabprep.app.ui.recipe.RecipeDetailScreen
 import com.grabprep.app.ui.recipes.RecipesScreen
 import com.grabprep.app.ui.saved.SavedScreen
 import com.grabprep.app.ui.theme.GrabPrepTheme
+import com.grabprep.app.ui.theme.ThemeMode
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            // Food names follow the app's language (the phone's, or English when we don't have it).
+            // Food names in the phone's language when we have them, English otherwise (see AppLanguages).
             val locale = LocalConfiguration.current.locales[0]
             val app = application as GrabPrepApp
-            val foodNames = app.foodNames(locale)
-            // Recipe titles and texts in that language where translated; English until loaded.
-            val recipeTexts by produceState(RecipeTexts.English, foodNames.language) {
-                value = withContext(Dispatchers.IO) { app.bundledRecipes.texts(foodNames.language) }
+            val foodNames = app.foodNames(AppLanguages.foodLocale(locale))
+            // Recipe titles (and, for German, whole recipes) in the phone's language, with metric
+            // amounts and Celsius in the rest; English until loaded.
+            val recipeLanguage = AppLanguages.recipeLanguage(locale)
+            val recipeTexts by produceState(RecipeTexts.English, recipeLanguage) {
+                value = withContext(Dispatchers.IO) { app.bundledRecipes.texts(recipeLanguage) }
             }
             CompositionLocalProvider(LocalFoodNames provides foodNames, LocalRecipeTexts provides recipeTexts) {
-                GrabPrepTheme {
-                    GrabPrepAppContent()
+                val themeMode by app.appearance.mode.collectAsState()
+                val dark = themeMode.isDark(isSystemInDarkTheme())
+                // The status and navigation bar icons have to follow the app's look, not the phone's.
+                DisposableEffect(dark) {
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                        navigationBarStyle = SystemBarStyle.auto(LIGHT_NAV_SCRIM, DARK_NAV_SCRIM) { dark },
+                    )
+                    onDispose {}
+                }
+                GrabPrepTheme(darkTheme = dark) {
+                    GrabPrepAppContent(themeMode, onThemeModeChange = app.appearance::set)
                 }
             }
         }
@@ -72,6 +90,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Android's own see-through colours behind three-button navigation. */
+private val LIGHT_NAV_SCRIM = Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
+private val DARK_NAV_SCRIM = Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+
 /** The three tabs of the bottom bar. */
 enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     Cook(R.string.tab_cook, R.drawable.ic_cook),
@@ -83,7 +105,7 @@ enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int
 private const val NO_RECIPE = ""
 
 @Composable
-private fun GrabPrepAppContent() {
+private fun GrabPrepAppContent(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.Cook) }
     var openRecipeId by rememberSaveable { mutableStateOf(NO_RECIPE) }
     var showCredits by rememberSaveable { mutableStateOf(false) }
@@ -115,6 +137,8 @@ private fun GrabPrepAppContent() {
         when {
             showPrivacy -> PrivacyPolicyScreen(onBack = closeTop, modifier = content)
             showCredits -> CreditsScreen(
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
                 onBack = closeTop,
                 onOpenPrivacyPolicy = { showPrivacy = true },
                 modifier = content,

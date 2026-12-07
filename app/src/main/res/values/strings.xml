@@ -104,6 +104,7 @@
 
     <!-- Meal chips, and the sentences that name the chosen meal. The big number comes before "cookable". -->
     <string name="meal_dinner">Dinner</string>
+    <string name="meal_lunch">Lunch</string>
     <string name="meal_breakfast">Breakfast</string>
     <string name="meal_sweet">Sweet</string>
     <string name="meal_drinks">Drinks</string>
@@ -112,6 +113,10 @@
     <plurals name="cookable_dinner">
         <item quantity="one">dish you can make now</item>
         <item quantity="other">dishes you can make now</item>
+    </plurals>
+    <plurals name="cookable_lunch">
+        <item quantity="one">lunch you can make now</item>
+        <item quantity="other">lunches you can make now</item>
     </plurals>
     <plurals name="cookable_breakfast">
         <item quantity="one">breakfast you can make now</item>
@@ -138,6 +143,10 @@
         <item quantity="one">%d more dinner in the full app</item>
         <item quantity="other">%d more dinners in the full app</item>
     </plurals>
+    <plurals name="hidden_lunch">
+        <item quantity="one">%d more lunch in the full app</item>
+        <item quantity="other">%d more lunches in the full app</item>
+    </plurals>
     <plurals name="hidden_breakfast">
         <item quantity="one">%d more breakfast in the full app</item>
         <item quantity="other">%d more breakfasts in the full app</item>
@@ -163,6 +172,10 @@
         <item quantity="one">Show more dinners (%d left)</item>
         <item quantity="other">Show more dinners (%d left)</item>
     </plurals>
+    <plurals name="show_more_lunch">
+        <item quantity="one">Show more lunches (%d left)</item>
+        <item quantity="other">Show more lunches (%d left)</item>
+    </plurals>
     <plurals name="show_more_breakfast">
         <item quantity="one">Show more breakfasts (%d left)</item>
         <item quantity="other">Show more breakfasts (%d left)</item>
@@ -181,16 +194,19 @@
     </plurals>
 
     <string name="none_dinner">No dishes match your kitchen yet</string>
+    <string name="none_lunch">No lunches match your kitchen yet</string>
     <string name="none_breakfast">No breakfasts match your kitchen yet</string>
     <string name="none_sweet">No sweets match your kitchen yet</string>
     <string name="none_drinks">No drinks match your kitchen yet</string>
     <string name="none_basics">No sauces or dips match your kitchen yet</string>
     <string name="none_quick_dinner">No quick dishes match your kitchen yet</string>
+    <string name="none_quick_lunch">No quick lunches match your kitchen yet</string>
     <string name="none_quick_breakfast">No quick breakfasts match your kitchen yet</string>
     <string name="none_quick_sweet">No quick sweets match your kitchen yet</string>
     <string name="none_quick_drinks">No quick drinks match your kitchen yet</string>
     <string name="none_quick_basics">No quick sauces or dips match your kitchen yet</string>
     <string name="none_use_up_dinner">No dishes use up %1$s yet</string>
+    <string name="none_use_up_lunch">No lunches use up %1$s yet</string>
     <string name="none_use_up_breakfast">No breakfasts use up %1$s yet</string>
     <string name="none_use_up_sweet">No sweets use up %1$s yet</string>
     <string name="none_use_up_drinks">No drinks use up %1$s yet</string>
@@ -252,7 +268,10 @@
     <string name="saved_remove">Remove %1$s from saved</string>
 
     <!-- About and credits -->
-    <string name="credits_title">About and credits</string>
+    <string name="theme_title">Appearance</string>
+    <string name="theme_system">Phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="credits_privacy">Privacy</string>
     <string name="credits_privacy_body">Grab&amp;Prep has no account, no ads and no tracking. Your kitchen list and saved recipes stay on this phone.</string>
     <string name="credits_read_policy">Read the privacy policy</string>
