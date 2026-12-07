@@ -47,12 +47,16 @@ object DailyPick {
 
     /** [ranked] is the whole collection as [RecipeMatcher.rank] orders it for this kitchen. */
     fun pick(ranked: List<RecipeMatch>, time: MealTime): RecipeMatch? {
-        // A side dish isn't a meal. Among dishes ready to cook, the ones using more of the kitchen go first.
+        // A side dish isn't a meal. Dishes needing nothing go first, then ready ones; within each, those using more of the kitchen.
         val fitting = ranked
             .filter { time.slot.filter.accepts(it.recipe) && it.recipe.meal != MealType.SIDE && !HOLIDAY.containsMatchIn(it.recipe.title) }
-            .sortedWith(compareByDescending<RecipeMatch> { it.readyToCook }.thenByDescending { it.usedCount })
+            .sortedWith(
+                compareByDescending<RecipeMatch> { it.missing.isEmpty() }
+                    .thenByDescending { it.readyToCook }
+                    .thenByDescending { it.usedCount },
+            )
         if (fitting.isEmpty()) return null
-        val choices = fitting.count { it.readyToCook }.coerceIn(MIN_CHOICES, MAX_CHOICES).coerceAtMost(fitting.size)
+        val choices = fitting.count { it.missing.isEmpty() }.coerceIn(MIN_CHOICES, MAX_CHOICES).coerceAtMost(fitting.size)
         return fitting[Math.floorMod(time.day, choices.toLong()).toInt()]
     }
 }

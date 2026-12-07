@@ -86,6 +86,14 @@ class DailyPickTest {
     }
 
     @Test
+    fun needingNothingBeatsUsingMore() {
+        val complete = (1..7).map { recipe("complete$it") }
+        val oneShort = (1..7).map { recipe("short$it", extra = listOf("rice", "onion", "saffron")) }
+        val all = RecipeMatcher(oneShort + complete).rank(listOf("eggs", "rice", "onion"))
+        (1..14).forEach { assertEquals(0, DailyPick.pick(all, at(it, 18))!!.missingCount) }
+    }
+
+    @Test
     fun nothingFittingMeansNoSuggestion() {
         assertNull(DailyPick.pick(ranked(listOf(recipe("roast"))), at(7, 8)))
         assertNull(DailyPick.pick(emptyList(), at(7, 18)))
