@@ -1,4 +1,4 @@
-"""Per-recipe facts the app filters on: meal type, cooking time and step count.
+"""Per-recipe facts the app filters on: meal type, lunch, cooking time and step count.
 
     python tools/recipes/enrich.py RECIPES.db     # add or refresh the columns in an existing database
 
@@ -12,6 +12,9 @@ Meal types:
   sweet      cakes, cookies, desserts, sweet breads
   drink      smoothies, cocktails, hot drinks
   basics     sauces, dressings, dips, spice mixes, stocks, doughs: things you make to use in another dish
+
+Lunch is a flag on top of the meal type, not a meal type of its own: a chicken salad stays a main (so it
+still shows under Dinner) and is also a lunch. See is_lunch.
 """
 import re
 import sqlite3
@@ -94,6 +97,20 @@ DISH_WORDS = SWEET | SIDE | BREAKFAST | PROTEIN | {
     "enchiladas", "quesadillas", "burritos", "wraps", "toast", "lasagna", "lasagne",
 }
 
+# Lunch: sandwiches, wraps, salads, soups and other light, hand-held or one-bowl dishes.
+# Matched against the last head word, like the meal types ("Chicken Soup with Noodles" -> soup).
+LUNCH = {
+    "sandwich", "sandwiches", "wrap", "wraps", "salad", "salads", "soup", "soups", "chowder", "bisque", "gazpacho",
+    "minestrone", "ramen", "pho", "burger", "burgers", "sliders", "quesadilla", "quesadillas", "panini", "panino",
+    "sub", "subs", "hoagie", "hoagies", "pita", "pitas", "pitta", "melt", "melts", "toastie", "toasties", "burrito",
+    "burritos", "taco", "tacos", "tostadas", "bowl", "bowls", "quiche", "frittata", "croque", "blt", "bagel",
+    "bagels", "pasty", "pasties", "empanada", "empanadas", "calzone", "calzones", "pizza", "flatbread", "falafel",
+    "gyro", "gyros", "shawarma", "onigiri", "bento", "poke", "tartine", "tartines",
+}
+LUNCH_PHRASES = (
+    "grilled cheese", "lettuce wrap", "fried rice", "spring roll", "summer roll", "sloppy joe", "club sandwich",
+)
+
 CONNECTORS = re.compile(r"\s+(?:with|over|on|in|atop|served|stuffed|topped|filled|wrapped|for|alla|a la|au)\s+", re.I)
 
 
@@ -161,6 +178,17 @@ def meal_type(title: str, foods: str) -> str:
     return "main"
 
 
+def is_lunch(title: str, meal: str) -> bool:
+    """A main or side that makes a good lunch. Sweets, drinks, breakfasts and sauces never are."""
+    if meal not in ("main", "side"):
+        return False
+    t = title.lower()
+    if any(p in t for p in LUNCH_PHRASES):
+        return True
+    head = head_words(title)
+    return bool(head) and head[-1] in LUNCH
+
+
 _DURATION = re.compile(
     r"(\d+\s+\d/\d|\d+/\d+|\d+(?:[.,]\d+)?|½|one|two|three|four|five|six|ten|fifteen|twenty|thirty|forty|forty-five|sixty|"
     r"a few|several|a couple of|an?)"
@@ -223,11 +251,13 @@ def total_minutes(steps: list[str], foods: str) -> int | None:
 def enrich_db(path: str) -> dict:
     db = sqlite3.connect(path)
     cols = {r[1] for r in db.execute("PRAGMA table_info(recipe)")}
-    for name, kind in (("meal", "TEXT NOT NULL DEFAULT 'main'"), ("minutes", "INTEGER"), ("step_count", "INTEGER NOT NULL DEFAULT 0")):
+    for name, kind in (("meal", "TEXT NOT NULL DEFAULT 'main'"), ("minutes", "INTEGER"), ("step_count", "INTEGER NOT NULL DEFAULT 0"),
+                       ("lunch", "INTEGER NOT NULL DEFAULT 0")):
         if name not in cols:
             db.execute(f"ALTER TABLE recipe ADD COLUMN {name} {kind}")
     counts = {f"meal_{m}": 0 for m in MEALS}
     timed = 0
+    lunches = 0
     updates = []
     for rid, title, foods, steps_text in db.execute("SELECT id, title, foods, steps FROM recipe"):
         steps = [s for s in steps_text.split("\n") if s.strip()]
@@ -235,11 +265,14 @@ def enrich_db(path: str) -> dict:
         minutes = total_minutes(steps, foods)
         counts[f"meal_{meal}"] += 1
         timed += minutes is not None
-        updates.append((meal, minutes, len(steps), rid))
-    db.executemany("UPDATE recipe SET meal = ?, minutes = ?, step_count = ? WHERE id = ?", updates)
+        lunch = is_lunch(title, meal)
+        lunches += lunch
+        updates.append((meal, minutes, len(steps), int(lunch), rid))
+    db.executemany("UPDATE recipe SET meal = ?, minutes = ?, step_count = ?, lunch = ? WHERE id = ?", updates)
     db.commit()
     db.close()
     counts["recipes_with_time"] = timed
+    counts["lunch"] = lunches
     return counts
 
 

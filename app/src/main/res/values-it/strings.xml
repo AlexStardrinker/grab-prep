@@ -98,6 +98,7 @@
     <string name="duration_h_min">%1$d h %2$d min</string>
 
     <string name="meal_dinner">Cena</string>
+    <string name="meal_lunch">Pranzo</string>
     <string name="meal_breakfast">Colazione</string>
     <string name="meal_sweet">Dolci</string>
     <string name="meal_drinks">Bevande</string>
@@ -107,6 +108,11 @@
         <item quantity="one">piatto da fare subito</item>
         <item quantity="many">piatti da fare subito</item>
         <item quantity="other">piatti da fare subito</item>
+    </plurals>
+    <plurals name="cookable_lunch">
+        <item quantity="one">pranzo da fare subito</item>
+        <item quantity="many">pranzi da fare subito</item>
+        <item quantity="other">pranzi da fare subito</item>
     </plurals>
     <plurals name="cookable_breakfast">
         <item quantity="one">colazione da fare subito</item>
@@ -139,6 +145,11 @@
         <item quantity="many">Altre %d cene nella versione completa</item>
         <item quantity="other">Altre %d cene nella versione completa</item>
     </plurals>
+    <plurals name="hidden_lunch">
+        <item quantity="one">Altro %d pranzo nella versione completa</item>
+        <item quantity="many">Altri %d pranzi nella versione completa</item>
+        <item quantity="other">Altri %d pranzi nella versione completa</item>
+    </plurals>
     <plurals name="hidden_breakfast">
         <item quantity="one">Altra %d colazione nella versione completa</item>
         <item quantity="many">Altre %d colazioni nella versione completa</item>
@@ -170,6 +181,11 @@
         <item quantity="many">Mostra altre cene (ne restano %d)</item>
         <item quantity="other">Mostra altre cene (ne restano %d)</item>
     </plurals>
+    <plurals name="show_more_lunch">
+        <item quantity="one">Mostra altri pranzi (ne resta %d)</item>
+        <item quantity="many">Mostra altri pranzi (ne restano %d)</item>
+        <item quantity="other">Mostra altri pranzi (ne restano %d)</item>
+    </plurals>
     <plurals name="show_more_breakfast">
         <item quantity="one">Mostra altre colazioni (ne resta %d)</item>
         <item quantity="many">Mostra altre colazioni (ne restano %d)</item>
@@ -192,16 +208,19 @@
     </plurals>
 
     <string name="none_dinner">Ancora nessun piatto adatto alla tua cucina</string>
+    <string name="none_lunch">Ancora nessun pranzo adatto alla tua cucina</string>
     <string name="none_breakfast">Ancora nessuna colazione adatta alla tua cucina</string>
     <string name="none_sweet">Ancora nessun dolce adatto alla tua cucina</string>
     <string name="none_drinks">Ancora nessuna bevanda adatta alla tua cucina</string>
     <string name="none_basics">Ancora nessuna salsa o dip adatti alla tua cucina</string>
     <string name="none_quick_dinner">Ancora nessun piatto veloce adatto alla tua cucina</string>
+    <string name="none_quick_lunch">Ancora nessun pranzo veloce adatto alla tua cucina</string>
     <string name="none_quick_breakfast">Ancora nessuna colazione veloce adatta alla tua cucina</string>
     <string name="none_quick_sweet">Ancora nessun dolce veloce adatto alla tua cucina</string>
     <string name="none_quick_drinks">Ancora nessuna bevanda veloce adatta alla tua cucina</string>
     <string name="none_quick_basics">Ancora nessuna salsa o dip veloci adatti alla tua cucina</string>
     <string name="none_use_up_dinner">Ancora nessun piatto per finire %1$s</string>
+    <string name="none_use_up_lunch">Ancora nessun pranzo per finire %1$s</string>
     <string name="none_use_up_breakfast">Ancora nessuna colazione per finire %1$s</string>
     <string name="none_use_up_sweet">Ancora nessun dolce per finire %1$s</string>
     <string name="none_use_up_drinks">Ancora nessuna bevanda per finire %1$s</string>
