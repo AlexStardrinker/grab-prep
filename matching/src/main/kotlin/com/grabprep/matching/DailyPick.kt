@@ -41,7 +41,7 @@ object DailyPick {
 
     /** A Christmas or July 4th dish is an odd suggestion on an ordinary day. */
     private val HOLIDAY = Regex(
-        """(christmas|xmas|thanksgiving|halloween|easter|valentine|hanukkah|passover|new year|st\.? patrick|july 4|4th of july|fourth of july)""",
+        """\b(christmas|xmas|thanksgiving|halloween|easter|valentine|hanukkah|passover|new year|st\.? patrick|july 4|4th of july|fourth of july)""",
         RegexOption.IGNORE_CASE,
     )
 
