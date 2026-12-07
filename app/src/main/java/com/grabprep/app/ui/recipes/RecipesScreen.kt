@@ -53,6 +53,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grabprep.app.R
@@ -73,6 +74,7 @@ import com.grabprep.app.ui.components.ScreenTitle
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.BuyOneThing
 import com.grabprep.matching.KitchenInsights
+import com.grabprep.matching.MealSlot
 import com.grabprep.matching.Recipe
 import com.grabprep.matching.RecipeMatch
 import com.grabprep.matching.RecipeMatcher
@@ -106,6 +108,10 @@ fun RecipesScreen(
     val activity = LocalActivity.current
     viewModel.foodNames = LocalFoodNames.current
     viewModel.recipeTexts = LocalRecipeTexts.current
+    LifecycleResumeEffect(viewModel) {
+        viewModel.checkTime()
+        onPauseOrDispose {}
+    }
     val actions = remember(viewModel, activity, onOpenRecipe, onOpenCredits, onGoToKitchen) {
         CookActions(
             onOpenRecipe = onOpenRecipe,
@@ -178,6 +184,9 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
                 )
             }
         } else {
+            state.daily?.let { daily ->
+                item(key = "daily") { DailyCard(daily, actions.onOpenRecipe, Modifier.padding(horizontal = 16.dp)) }
+            }
             item(key = "summary") { Summary(state, Modifier.padding(horizontal = 16.dp)) }
             item(key = "chips") { FilterRow(state, actions) }
         }
@@ -277,6 +286,44 @@ private fun SearchField(onSearch: (String) -> Unit, modifier: Modifier = Modifie
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
     )
+}
+
+/** "Meal of the day": a bigger card above the list, with the dish picked for this time of day. */
+@Composable
+private fun DailyCard(daily: DailyDish, onOpenRecipe: (String) -> Unit, modifier: Modifier = Modifier) {
+    val match = daily.match
+    val foods = remember(match.recipe.id) { match.recipe.ingredients.map { it.name } }
+    val t = rememberTexts()
+    val names = LocalFoodNames.current
+    Card(
+        onClick = { onOpenRecipe(match.recipe.id) },
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Row(
+            Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(dailyLabel(t, daily.slot), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text(LocalRecipeTexts.current.title(match.recipe), style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOf(statusText(t, names, match), factsText(t, match.recipe)).filter { it.isNotEmpty() }.joinToString("  ·  "),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Box(
+                Modifier.size(96.dp).background(GrabPrepTheme.extra.panel, MaterialTheme.shapes.large),
+                contentAlignment = Alignment.Center,
+            ) {
+                DishPicture(match.recipe.title, match.recipe.meal, foods, size = 88.dp)
+            }
+        }
+    }
 }
 
 /** "24 dishes you can make now, from 17 foods in your kitchen." */
@@ -515,6 +562,15 @@ internal fun unlockButtonText(t: Texts, price: String?): String =
     if (price == null) t.get(R.string.unlock_button) else t.get(R.string.unlock_button_price, price)
 
 internal fun searchSummary(t: Texts, count: Int, query: String): String = t.plural(R.plurals.search_summary, count, count, query)
+
+internal fun dailyLabel(t: Texts, slot: MealSlot): String = t.get(
+    when (slot) {
+        MealSlot.BREAKFAST -> R.string.daily_breakfast
+        MealSlot.LUNCH -> R.string.daily_lunch
+        MealSlot.SWEET -> R.string.daily_sweet
+        MealSlot.DINNER -> R.string.daily_dinner
+    },
+)
 
 /** "dishes you can make now", "breakfasts you can make now"... (after the big number). */
 internal fun cookableText(t: Texts, count: Int, meal: MealChip): String = t.plural(meal.cookable, count)

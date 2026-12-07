@@ -110,6 +110,12 @@
     <string name="meal_drinks">Drinks</string>
     <string name="meal_basics">Sauces and dips</string>
 
+    <!-- The title of the "meal of the day" card; which one depends on the time of day. -->
+    <string name="daily_breakfast">Breakfast of the day</string>
+    <string name="daily_lunch">Lunch of the day</string>
+    <string name="daily_sweet">Sweet treat of the day</string>
+    <string name="daily_dinner">Dinner of the day</string>
+
     <plurals name="cookable_dinner">
         <item quantity="one">dish you can make now</item>
         <item quantity="other">dishes you can make now</item>

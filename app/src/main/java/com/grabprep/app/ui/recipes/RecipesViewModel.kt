@@ -18,12 +18,16 @@ import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.PantryRepository
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.matching.BuyOneThing
+import com.grabprep.matching.DailyPick
 import com.grabprep.matching.KitchenInsights
 import com.grabprep.matching.MatchOptions
+import com.grabprep.matching.MealSlot
+import com.grabprep.matching.MealTime
 import com.grabprep.matching.MealType
 import com.grabprep.matching.RecipeFilter
 import com.grabprep.matching.RecipeMatch
 import com.grabprep.matching.RecipeSearch
+import java.time.LocalDateTime
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -103,12 +107,16 @@ data class CookControls(
     val showMoreText: Int get() = if (searching) R.plurals.show_more_recipes else meal.showMore
 }
 
+/** The one dish suggested for this time of day, from the whole collection, free to open. */
+data class DailyDish(val slot: MealSlot, val match: RecipeMatch)
+
 /** What Cook tonight shows: the matches this user can see, the summary, and the unlock offer if any. */
 data class RecipesUiState(
     /** False until the recipe collection has loaded (a fraction of a second after launch). */
     val loaded: Boolean = true,
     val controls: CookControls = CookControls(),
     val kitchenFoods: List<String> = emptyList(),
+    val daily: DailyDish? = null,
     /** Dishes in the current filter needing nothing you don't have. */
     val cookableNow: Int = 0,
     val matches: List<RecipeMatch> = emptyList(),
@@ -172,12 +180,27 @@ class RecipesViewModel(
         )
     }.flowOn(Dispatchers.Default)
 
-    val state: StateFlow<RecipesUiState> = combine(ranked, controls, billing.status, billing.price) { r, c, status, price ->
+    private val mealTime = MutableStateFlow(MealTime.at(LocalDateTime.now()))
+
+    /** The chips, "use this up" and the free limit don't apply: it has its own pick of everything. */
+    private val daily = combine(
+        pantryRepository.items,
+        pantryRepository.avoided,
+        flow { emit(catalog.await()) },
+        mealTime,
+    ) { items, avoided, catalog, time ->
+        val kitchen = items.filterNot { it.ranOut }.map { it.name }
+        val ranked = catalog.matcher.rank(kitchen, avoid = avoided.map { it.name })
+        DailyPick.pick(ranked, time)?.let { DailyDish(time.slot, it) }
+    }.flowOn(Dispatchers.Default)
+
+    val state: StateFlow<RecipesUiState> = combine(ranked, daily, controls, billing.status, billing.price) { r, daily, c, status, price ->
         val limited = FreeTier.limit(r.matches, unlocked = status == UnlockStatus.Unlocked)
         val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
             controls = c,
             kitchenFoods = r.kitchen,
+            daily = daily,
             cookableNow = r.cookableNow,
             matches = shown,
             notShownCount = limited.visible.size - shown.size,
@@ -190,6 +213,11 @@ class RecipesViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipesUiState(loaded = false))
 
     val notice: StateFlow<Int?> = billing.notice
+
+    /** Called when the screen comes to the front, so the suggestion follows the clock. */
+    fun checkTime() {
+        mealTime.value = MealTime.at(LocalDateTime.now())
+    }
 
     /** Called on every keystroke; the list follows once typing pauses. */
     fun search(text: String) {
