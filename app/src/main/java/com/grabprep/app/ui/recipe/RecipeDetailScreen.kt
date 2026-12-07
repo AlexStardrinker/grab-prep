@@ -45,6 +45,10 @@ import com.grabprep.app.R
 import com.grabprep.app.data.recipes.IngredientLine
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
+import com.grabprep.app.i18n.LocalFoodNames
+import com.grabprep.app.i18n.Texts
+import com.grabprep.app.i18n.rememberTexts
+import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.art.ArtResources
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.art.FoodPicture
@@ -113,7 +117,7 @@ fun RecipeDetailScreen(
             IconButton(onClick = { app.savedRecipes.toggle(recipeId) }) {
                 Icon(
                     painterResource(if (isSaved) R.drawable.ic_heart else R.drawable.ic_heart_outline),
-                    contentDescription = if (isSaved) "Remove from saved" else "Save recipe",
+                    contentDescription = stringResource(if (isSaved) R.string.recipe_unsave else R.string.recipe_save),
                     tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -122,14 +126,14 @@ fun RecipeDetailScreen(
             DetailState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            DetailState.NotFound -> Text("This recipe could not be found.", Modifier.padding(16.dp))
+            DetailState.NotFound -> Text(stringResource(R.string.recipe_not_found), Modifier.padding(16.dp))
             is DetailState.Loaded -> {
                 RecipeDetailContent(s.detail, checks, Modifier.weight(1f), stepFoods)
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
                     Button(
                         onClick = onStartCooking,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                    ) { Text("Start cooking", style = MaterialTheme.typography.titleMedium) }
+                    ) { Text(stringResource(R.string.start_cooking), style = MaterialTheme.typography.titleMedium) }
                 }
             }
         }
@@ -144,6 +148,8 @@ fun RecipeDetailContent(
     modifier: Modifier = Modifier,
     stepFoods: List<List<String>>? = null,
 ) {
+    val t = rememberTexts()
+    val names = LocalFoodNames.current
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -170,7 +176,7 @@ fun RecipeDetailContent(
         }
         item {
             Text(
-                facts(detail),
+                facts(t, detail),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -179,7 +185,7 @@ fun RecipeDetailContent(
             // What you have, what's missing (with a swap when there is one), and what's assumed.
             val counted = checks.filter { it.status == FoodCheck.Status.Have || it.status == FoodCheck.Status.Missing }
             val have = counted.count { it.status == FoodCheck.Status.Have }
-            item { SectionTitle(haveText(have, counted.size)) }
+            item { SectionTitle(haveText(t, have, counted.size)) }
             itemsIndexed(checks, key = { i, c -> "check-$i-${c.food}" }) { _, check -> FoodCheckRow(check) }
         } else if (detail.foods.isNotEmpty()) {
             item {
@@ -192,9 +198,20 @@ fun RecipeDetailContent(
                 }
             }
         }
-        item { SectionTitle("Ingredients") }
+        if (!names.isEnglish) {
+            // Recipes themselves are only in English for now; say so rather than surprise.
+            item {
+                Text(
+                    stringResource(R.string.recipe_in_english),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+        }
+        item { SectionTitle(stringResource(R.string.ingredients)) }
         itemsIndexed(detail.ingredients) { _, line -> IngredientRow(line) }
-        item { SectionTitle("Steps") }
+        item { SectionTitle(stringResource(R.string.steps)) }
         itemsIndexed(detail.steps) { index, step ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                 Text(
@@ -212,24 +229,32 @@ fun RecipeDetailContent(
     }
 }
 
-private fun facts(detail: RecipeDetail): String {
-    val meal = when (detail.meal) {
-        MealType.BREAKFAST -> "Breakfast"
-        MealType.MAIN -> "Main meal"
-        MealType.SIDE -> "Side"
-        MealType.SWEET -> "Sweet"
-        MealType.DRINK -> "Drink"
-        MealType.BASICS -> "Sauce or basic"
-    }
-    return listOfNotNull(detail.minutes?.let { "$it min" }, meal, "${detail.steps.size} steps").joinToString(" · ")
+private fun facts(t: Texts, detail: RecipeDetail): String {
+    val meal = t.get(
+        when (detail.meal) {
+            MealType.BREAKFAST -> R.string.kind_breakfast
+            MealType.MAIN -> R.string.kind_main
+            MealType.SIDE -> R.string.kind_side
+            MealType.SWEET -> R.string.kind_sweet
+            MealType.DRINK -> R.string.kind_drink
+            MealType.BASICS -> R.string.kind_basics
+        },
+    )
+    return listOfNotNull(
+        detail.minutes?.let { t.get(R.string.duration_min, it) },
+        meal,
+        t.plural(R.plurals.steps_count, detail.steps.size),
+    ).joinToString(" · ")
 }
 
 /** Small pictures of the foods a step uses. Screen readers hear "Uses onion, garlic". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepFoodRow(foods: List<String>) {
+    val names = LocalFoodNames.current
+    val uses = stringResource(R.string.uses, names.showAll(foods).joinToString(stringResource(R.string.list_separator)))
     FlowRow(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = "Uses " + foods.joinToString(", ") },
+        modifier = Modifier.clearAndSetSemantics { contentDescription = uses },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -252,21 +277,28 @@ private fun FoodChip(food: String) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         FoodPicture(food, size = 28.dp)
-        Text(food, style = MaterialTheme.typography.bodyMedium)
+        Text(LocalFoodNames.current.show(food), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
-internal fun haveText(have: Int, total: Int): String = if (total == 0) "What you need" else "You have $have of $total"
+internal fun haveText(t: Texts, have: Int, total: Int): String =
+    if (total == 0) t.get(R.string.have_none) else t.get(R.string.have_count, have, total)
 
 @Composable
 private fun FoodCheckRow(check: FoodCheck) {
     val extra = GrabPrepTheme.extra
+    val names = LocalFoodNames.current
+    val food = names.show(check.food)
+    val swap = check.swap?.let(names::show)
     val description = when (check.status) {
-        FoodCheck.Status.Have -> "${check.food}, you have it"
-        FoodCheck.Status.Missing -> "${check.food}, missing" +
-            (check.swap?.let { if (check.swapInKitchen) ". You could use $it, which you have" else ". You could use $it" } ?: "")
-        FoodCheck.Status.Staple -> "${check.food}, assumed in your kitchen"
-        FoodCheck.Status.Optional -> "${check.food}, optional"
+        FoodCheck.Status.Have -> stringResource(R.string.check_have, food)
+        FoodCheck.Status.Missing -> when {
+            swap == null -> stringResource(R.string.check_missing, food)
+            check.swapInKitchen -> stringResource(R.string.check_missing_swap_have, food, swap)
+            else -> stringResource(R.string.check_missing_swap, food, swap)
+        }
+        FoodCheck.Status.Staple -> stringResource(R.string.check_staple, food)
+        FoodCheck.Status.Optional -> stringResource(R.string.check_optional, food)
     }
     Row(
         Modifier
@@ -284,7 +316,7 @@ private fun FoodCheckRow(check: FoodCheck) {
         }
         FoodPicture(check.food, size = 32.dp)
         Text(
-            check.food,
+            food,
             style = MaterialTheme.typography.bodyLarge,
             color = when (check.status) {
                 FoodCheck.Status.Have, FoodCheck.Status.Missing -> MaterialTheme.colorScheme.onSurface
@@ -293,9 +325,9 @@ private fun FoodCheckRow(check: FoodCheck) {
             modifier = Modifier.weight(1f),
         )
         val trailing = when (check.status) {
-            FoodCheck.Status.Missing -> check.swap?.let { "Swap: $it" }
-            FoodCheck.Status.Staple -> "in every kitchen"
-            FoodCheck.Status.Optional -> "optional"
+            FoodCheck.Status.Missing -> swap?.let { stringResource(R.string.swap_label, it) }
+            FoodCheck.Status.Staple -> stringResource(R.string.staple_label)
+            FoodCheck.Status.Optional -> stringResource(R.string.optional_label)
             FoodCheck.Status.Have -> null
         }
         if (trailing != null) {

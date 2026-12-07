@@ -49,6 +49,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        // Lists the app's languages for Android 13+ "App languages" settings (from res/values-xx
+        // and res/resources.properties). Phones in other languages get English.
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG turns on the test unlock in debug builds only.

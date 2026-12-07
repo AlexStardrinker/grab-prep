@@ -1,5 +1,6 @@
 package com.grabprep.app.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -56,7 +57,7 @@ fun BackBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(painterResource(icon), contentDescription = if (icon == R.drawable.ic_close) "Close" else "Back")
+            Icon(painterResource(icon), contentDescription = stringResource(if (icon == R.drawable.ic_close) R.string.close else R.string.back))
         }
         Text(
             title.orEmpty(),

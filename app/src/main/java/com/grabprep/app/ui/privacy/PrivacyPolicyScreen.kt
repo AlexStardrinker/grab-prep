@@ -1,5 +1,8 @@
 package com.grabprep.app.ui.privacy
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.grabprep.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,16 +34,24 @@ import com.grabprep.app.ui.theme.GrabPrepTheme
 /** The privacy policy file shipped in the app; the public web page is built from the same file. */
 const val PRIVACY_POLICY_ASSET = "privacy-policy.md"
 
+/** Languages the privacy policy is translated into: privacy-policy.pt.md and so on. */
+val PRIVACY_POLICY_LANGUAGES = listOf("pt", "es", "de", "fr", "it", "ja")
+
+/** The policy file for [language], or the English one when there is no translation. */
+fun privacyPolicyAsset(language: String): String =
+    if (language in PRIVACY_POLICY_LANGUAGES) "privacy-policy.$language.md" else PRIVACY_POLICY_ASSET
+
 /** The privacy policy, read from the app itself so it works offline. */
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val blocks = remember {
-        val text = context.assets.open(PRIVACY_POLICY_ASSET).bufferedReader().use { it.readText() }
+    val language = LocalConfiguration.current.locales[0].language
+    val blocks = remember(language) {
+        val text = context.assets.open(privacyPolicyAsset(language)).bufferedReader().use { it.readText() }
         PolicyText.parse(text)
     }
     Column(modifier) {
-        BackBar(onBack = onBack, title = "Privacy policy")
+        BackBar(onBack = onBack, title = stringResource(R.string.privacy_policy))
         PolicyContent(blocks)
     }
 }

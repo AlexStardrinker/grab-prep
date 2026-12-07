@@ -13,6 +13,8 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import com.grabprep.app.i18n.FoodNames
+import java.util.Locale
 
 /** Holds app-wide singletons. Kept as manual wiring until the app needs a DI library. */
 class GrabPrepApp : Application() {
@@ -26,6 +28,20 @@ class GrabPrepApp : Application() {
     /** The recipe collection, loaded once off the main thread (about 15,000 recipes). */
     val recipeCatalog: Deferred<RecipeCatalog> by lazy {
         appScope.async(Dispatchers.IO) { bundledRecipes.loadCatalog() }
+    }
+
+    private var foodNamesCache: FoodNames? = null
+    private var foodNamesLocale: Locale? = null
+
+    /** Food names in [locale]'s language, or English names when the app has none for it. */
+    @Synchronized
+    fun foodNames(locale: Locale = resources.configuration.locales[0]): FoodNames {
+        foodNamesCache?.let { if (foodNamesLocale == locale) return it }
+        val tsv = assets.open(FoodNames.ASSET).bufferedReader().use { it.readText() }
+        return FoodNames.parse(tsv, locale).also {
+            foodNamesCache = it
+            foodNamesLocale = locale
+        }
     }
 
     // The one-time unlock. Checked with Google Play each time the app comes to the front.

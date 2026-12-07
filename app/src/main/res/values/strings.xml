@@ -1,3 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app's words. Translations live in values-pt (Brazilian Portuguese), values-es, values-de,
+  values-fr, values-it and values-ja; StringsTranslatedTest checks that every language has every
+  string with the same placeholders. Food names are in assets/food-names.tsv.
+-->
 <resources>
-    <string name="app_name">Grab&amp;Prep</string>
+    <string name="app_name" translatable="false">Grab&amp;Prep</string>
+
+    <!-- Bottom bar and shared buttons -->
+    <string name="tab_cook">Cook tonight</string>
+    <string name="tab_kitchen">My kitchen</string>
+    <string name="tab_saved">Saved</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="ok">OK</string>
+    <!-- Joins lists of foods: "eggs, milk, butter" -->
+    <string name="list_separator">", "</string>
+
+    <!-- My kitchen -->
+    <string name="kitchen_add_label">Add food, like \"spinach\"</string>
+    <string name="kitchen_add">Add</string>
+    <string name="kitchen_common">Also in many kitchens</string>
+    <string name="kitchen_chip_add">+ %1$s</string>
+    <string name="shelf_fridge">Fridge</string>
+    <string name="shelf_cupboard">Cupboard</string>
+    <string name="shelf_spices">Spices and herbs</string>
+    <string name="magnet_add_back">Add back</string>
+    <string name="magnet_mark_ran_out">Mark as ran out</string>
+    <string name="magnet_more">More options</string>
+    <string name="magnet_ran_out">Ran out</string>
+    <string name="magnet_in_kitchen">In your kitchen</string>
+    <string name="magnet_remove">Remove from kitchen</string>
+    <string name="magnet_avoid">Never show recipes with it</string>
+    <string name="kitchen_hint">Tap a magnet when you run out. It stays on the door, crossed out, so adding it back is one tap. Hold a magnet to remove it.</string>
+    <string name="setup_title">Quick setup</string>
+    <string name="setup_body">Tick what you usually have at home. You can change it any time.</string>
+    <string name="setup_none">Tick a few foods</string>
+    <plurals name="setup_add">
+        <item quantity="one">Add %d food</item>
+        <item quantity="other">Add %d foods</item>
+    </plurals>
+    <string name="avoid_title">Foods I avoid</string>
+    <string name="avoid_body">Recipes with these never show up, not even as a garnish.</string>
+    <string name="avoid_stop">Stop avoiding %1$s</string>
+    <string name="avoid_add_label">Add a food to avoid</string>
+
+    <!-- Cook tonight -->
+    <string name="settings_and_credits">Settings and credits</string>
+    <string name="kitchen_empty_title">What\'s in your kitchen?</string>
+    <string name="kitchen_empty_body">Add a few foods you have at home, and the dishes you can cook tonight show up here.</string>
+    <string name="add_food">Add food</string>
+    <string name="search_hint">Search recipes</string>
+    <string name="search_clear">Clear search</string>
+    <plurals name="search_summary">
+        <item quantity="one">%1$d recipe matches \"%2$s\"</item>
+        <item quantity="other">%1$d recipes match \"%2$s\"</item>
+    </plurals>
+    <string name="search_none_title">No recipes match \"%1$s\"</string>
+    <string name="search_none_body">Check the spelling, or search for one food or dish name.</string>
+    <string name="filter_none_body">Try another filter, or add more of what you have in My kitchen.</string>
+    <string name="show_all_dinners">Show all dinners</string>
+    <string name="header_ready">Ready to cook</string>
+    <string name="header_more">Need a few more things</string>
+    <string name="test_unlock_off">Turn off test unlock</string>
+    <string name="filter_quick">Under %d min</string>
+    <string name="use_up_off">Use this up</string>
+    <string name="use_up_on">Using up %1$s</string>
+    <string name="use_up_stop">Stop using up %1$s</string>
+    <string name="use_up_pick">Pick a food to use up</string>
+    <string name="unlock_body">Unlock Grab&amp;Prep once and see every recipe that fits your kitchen. %1$s, yours forever. No subscription, no account.</string>
+    <string name="unlock_one_payment">One payment</string>
+    <string name="unlock_button">Unlock all recipes</string>
+    <string name="unlock_button_price">Unlock all recipes for %1$s</string>
+    <string name="restore">Already bought it? Restore purchase</string>
+    <!-- The food name (%1$s) is shown in bold. -->
+    <plurals name="buy_one_thing">
+        <item quantity="one">Buy %1$s and you can make %2$d more dish.</item>
+        <item quantity="other">Buy %1$s and you can make %2$d more dishes.</item>
+    </plurals>
+    <string name="pending_body">Your payment is being processed. Every recipe unlocks as soon as it clears.</string>
+    <plurals name="summary_detail">
+        <item quantity="one">From %d food in your kitchen</item>
+        <item quantity="other">From %d foods in your kitchen</item>
+    </plurals>
+    <plurals name="summary_detail_use_up">
+        <item quantity="one">Using up %2$s, from %1$d food in your kitchen</item>
+        <item quantity="other">Using up %2$s, from %1$d foods in your kitchen</item>
+    </plurals>
+    <string name="status_all">You have everything</string>
+    <string name="status_needs">Needs %1$s</string>
+    <plurals name="status_needs_more">
+        <item quantity="one">Needs %d more</item>
+        <item quantity="other">Needs %d more</item>
+    </plurals>
+    <string name="uses">Uses %1$s</string>
+    <plurals name="steps_count">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+    <string name="duration_min">%d min</string>
+    <string name="duration_h">%d h</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+
+    <!-- Meal chips, and the sentences that name the chosen meal. The big number comes before "cookable". -->
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_sweet">Sweet</string>
+    <string name="meal_drinks">Drinks</string>
+    <string name="meal_basics">Sauces and dips</string>
+
+    <plurals name="cookable_dinner">
+        <item quantity="one">dish you can make now</item>
+        <item quantity="other">dishes you can make now</item>
+    </plurals>
+    <plurals name="cookable_breakfast">
+        <item quantity="one">breakfast you can make now</item>
+        <item quantity="other">breakfasts you can make now</item>
+    </plurals>
+    <plurals name="cookable_sweet">
+        <item quantity="one">sweet you can make now</item>
+        <item quantity="other">sweets you can make now</item>
+    </plurals>
+    <plurals name="cookable_drinks">
+        <item quantity="one">drink you can make now</item>
+        <item quantity="other">drinks you can make now</item>
+    </plurals>
+    <plurals name="cookable_basics">
+        <item quantity="one">sauce or dip you can make now</item>
+        <item quantity="other">sauces and dips you can make now</item>
+    </plurals>
+
+    <plurals name="hidden_recipes">
+        <item quantity="one">%d more recipe in the full app</item>
+        <item quantity="other">%d more recipes in the full app</item>
+    </plurals>
+    <plurals name="hidden_dinner">
+        <item quantity="one">%d more dinner in the full app</item>
+        <item quantity="other">%d more dinners in the full app</item>
+    </plurals>
+    <plurals name="hidden_breakfast">
+        <item quantity="one">%d more breakfast in the full app</item>
+        <item quantity="other">%d more breakfasts in the full app</item>
+    </plurals>
+    <plurals name="hidden_sweet">
+        <item quantity="one">%d more sweet in the full app</item>
+        <item quantity="other">%d more sweets in the full app</item>
+    </plurals>
+    <plurals name="hidden_drinks">
+        <item quantity="one">%d more drink in the full app</item>
+        <item quantity="other">%d more drinks in the full app</item>
+    </plurals>
+    <plurals name="hidden_basics">
+        <item quantity="one">%d more sauce or dip in the full app</item>
+        <item quantity="other">%d more sauces and dips in the full app</item>
+    </plurals>
+
+    <plurals name="show_more_recipes">
+        <item quantity="one">Show more recipes (%d left)</item>
+        <item quantity="other">Show more recipes (%d left)</item>
+    </plurals>
+    <plurals name="show_more_dinner">
+        <item quantity="one">Show more dinners (%d left)</item>
+        <item quantity="other">Show more dinners (%d left)</item>
+    </plurals>
+    <plurals name="show_more_breakfast">
+        <item quantity="one">Show more breakfasts (%d left)</item>
+        <item quantity="other">Show more breakfasts (%d left)</item>
+    </plurals>
+    <plurals name="show_more_sweet">
+        <item quantity="one">Show more sweets (%d left)</item>
+        <item quantity="other">Show more sweets (%d left)</item>
+    </plurals>
+    <plurals name="show_more_drinks">
+        <item quantity="one">Show more drinks (%d left)</item>
+        <item quantity="other">Show more drinks (%d left)</item>
+    </plurals>
+    <plurals name="show_more_basics">
+        <item quantity="one">Show more sauces and dips (%d left)</item>
+        <item quantity="other">Show more sauces and dips (%d left)</item>
+    </plurals>
+
+    <string name="none_dinner">No dishes match your kitchen yet</string>
+    <string name="none_breakfast">No breakfasts match your kitchen yet</string>
+    <string name="none_sweet">No sweets match your kitchen yet</string>
+    <string name="none_drinks">No drinks match your kitchen yet</string>
+    <string name="none_basics">No sauces or dips match your kitchen yet</string>
+    <string name="none_quick_dinner">No quick dishes match your kitchen yet</string>
+    <string name="none_quick_breakfast">No quick breakfasts match your kitchen yet</string>
+    <string name="none_quick_sweet">No quick sweets match your kitchen yet</string>
+    <string name="none_quick_drinks">No quick drinks match your kitchen yet</string>
+    <string name="none_quick_basics">No quick sauces or dips match your kitchen yet</string>
+    <string name="none_use_up_dinner">No dishes use up %1$s yet</string>
+    <string name="none_use_up_breakfast">No breakfasts use up %1$s yet</string>
+    <string name="none_use_up_sweet">No sweets use up %1$s yet</string>
+    <string name="none_use_up_drinks">No drinks use up %1$s yet</string>
+    <string name="none_use_up_basics">No sauces or dips use up %1$s yet</string>
+
+    <!-- Google Play purchase messages -->
+    <string name="notice_test_unlock">Test unlock turned on. This only works in test builds: real purchases need the app from Google Play.</string>
+    <string name="notice_play_unreachable">Google Play isn\'t reachable right now. Check your connection and try again.</string>
+    <string name="notice_purchase_not_started">The purchase couldn\'t start. Please try again.</string>
+    <string name="notice_play_error">Couldn\'t reach Google Play. Check your connection and try again.</string>
+    <string name="notice_restored">Your unlock is restored. Enjoy every recipe!</string>
+    <string name="notice_still_pending">Your payment is still being processed. We\'ll unlock as soon as it clears.</string>
+    <string name="notice_nothing_to_restore">No purchase found for the Google account on this phone.</string>
+    <string name="notice_thanks">Thank you! Every recipe is now unlocked.</string>
+    <string name="notice_thanks_pending">Thanks! We\'ll unlock everything as soon as your payment clears.</string>
+    <string name="notice_purchase_failed">The purchase didn\'t go through. You haven\'t been charged. Please try again.</string>
+
+    <!-- Recipe page -->
+    <string name="recipe_save">Save recipe</string>
+    <string name="recipe_unsave">Remove from saved</string>
+    <string name="recipe_not_found">This recipe could not be found.</string>
+    <string name="start_cooking">Start cooking</string>
+    <string name="ingredients">Ingredients</string>
+    <string name="steps">Steps</string>
+    <string name="kind_breakfast">Breakfast</string>
+    <string name="kind_main">Main meal</string>
+    <string name="kind_side">Side</string>
+    <string name="kind_sweet">Sweet</string>
+    <string name="kind_drink">Drink</string>
+    <string name="kind_basics">Sauce or basic</string>
+    <string name="have_none">What you need</string>
+    <string name="have_count">You have %1$d of %2$d</string>
+    <string name="check_have">%1$s, you have it</string>
+    <string name="check_missing">%1$s, missing</string>
+    <string name="check_missing_swap">%1$s, missing. You could use %2$s</string>
+    <string name="check_missing_swap_have">%1$s, missing. You could use %2$s, which you have</string>
+    <string name="check_staple">%1$s, assumed in your kitchen</string>
+    <string name="check_optional">%1$s, optional</string>
+    <string name="swap_label">Swap: %1$s</string>
+    <string name="staple_label">in every kitchen</string>
+    <string name="optional_label">optional</string>
+    <string name="recipe_in_english">This recipe is in English.</string>
+
+    <!-- Cook mode -->
+    <string name="cook_no_steps">This recipe has no steps.</string>
+    <string name="cook_step_of">Step %1$d of %2$d</string>
+    <string name="cook_hint">The screen stays on while you cook. Swipe for the next step.</string>
+    <string name="cook_done">Done, enjoy!</string>
+    <string name="cook_next">Next step</string>
+    <string name="timer_done">Time\'s up! Reset</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_start">Start timer</string>
+
+    <!-- Saved -->
+    <string name="saved_empty_title">Keep the recipes you love</string>
+    <string name="saved_empty_body">Tap the heart on any recipe to keep it here. Saved recipes stay on your phone.</string>
+    <string name="saved_empty_action">Find something to cook</string>
+    <string name="saved_remove">Remove %1$s from saved</string>
+
+    <!-- About and credits -->
+    <string name="credits_title">About and credits</string>
+    <string name="credits_privacy">Privacy</string>
+    <string name="credits_privacy_body">Grab&amp;Prep has no account, no ads and no tracking. Your kitchen list and saved recipes stay on this phone.</string>
+    <string name="credits_read_policy">Read the privacy policy</string>
+    <string name="credits_pictures">Pictures</string>
+    <string name="credits_pictures_body">The food and dish pictures were drawn for Grab&amp;Prep.</string>
+    <string name="credits_font">Font</string>
+    <!-- %1$s is the licence name, shown as a link. -->
+    <string name="credits_font_body">Grab&amp;Prep uses the Figtree typeface, copyright 2022 The Figtree Project Authors, used under the %1$s.</string>
+    <string name="credits_icons">Icons</string>
+    <string name="credits_icons_body">Icons from Google\'s Material Icons, used under the %1$s.</string>
+    <string name="privacy_policy">Privacy policy</string>
 </resources>

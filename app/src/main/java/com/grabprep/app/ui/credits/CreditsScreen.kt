@@ -1,5 +1,8 @@
 package com.grabprep.app.ui.credits
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.grabprep.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,7 +29,7 @@ import com.grabprep.app.ui.theme.GrabPrepTheme
 @Composable
 fun CreditsScreen(onBack: () -> Unit, onOpenPrivacyPolicy: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
-        BackBar(onBack = onBack, title = "About and credits")
+        BackBar(onBack = onBack, title = stringResource(R.string.credits_title))
         CreditsContent(onOpenPrivacyPolicy)
     }
 }
@@ -37,44 +40,37 @@ fun CreditsContent(onOpenPrivacyPolicy: () -> Unit, modifier: Modifier = Modifie
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Privacy", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.credits_privacy), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Grab&Prep has no account, no ads and no tracking. Your kitchen list and saved recipes stay on this phone.",
+            stringResource(R.string.credits_privacy_body),
             style = MaterialTheme.typography.bodyMedium,
         )
-        OutlinedButton(onClick = onOpenPrivacyPolicy) { Text("Read the privacy policy") }
+        OutlinedButton(onClick = onOpenPrivacyPolicy) { Text(stringResource(R.string.credits_read_policy)) }
 
-        Text("Pictures", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.credits_pictures), style = MaterialTheme.typography.titleMedium)
         Text(
-            "The food and dish pictures were drawn for Grab&Prep.",
+            stringResource(R.string.credits_pictures_body),
             style = MaterialTheme.typography.bodyMedium,
         )
 
-        Text("Font", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.credits_font), style = MaterialTheme.typography.titleMedium)
         Text(
-            link(
-                "Grab&Prep uses the Figtree typeface, copyright 2022 The Figtree Project Authors, used under the ",
-                "SIL Open Font License 1.1",
-                "https://openfontlicense.org/",
-                ".",
-            ),
+            link(R.string.credits_font_body, "SIL Open Font License 1.1", "https://openfontlicense.org/"),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Icons", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.credits_icons), style = MaterialTheme.typography.titleMedium)
         Text(
-            link(
-                "Icons from Google's Material Icons, used under the ",
-                "Apache License 2.0",
-                "https://www.apache.org/licenses/LICENSE-2.0",
-                ".",
-            ),
+            link(R.string.credits_icons_body, "Apache License 2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
 
 @Composable
-private fun link(before: String, text: String, url: String, after: String) = buildAnnotatedString {
+private fun link(@StringRes sentence: Int, text: String, url: String) = buildAnnotatedString {
+    // The sentence holds the licence name as %1$s; it becomes the link.
+    val marker = "\u0000"
+    val (before, after) = stringResource(sentence, marker).split(marker).let { it.first() to it.getOrElse(1) { "" } }
     append(before)
     withLink(
         LinkAnnotation.Url(

@@ -6,6 +6,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.grabprep.app.i18n.LocalFoodNames
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,8 +43,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GrabPrepTheme {
-                GrabPrepAppContent()
+            // Food names follow the app's language (the phone's, or English when we don't have it).
+            val locale = LocalConfiguration.current.locales[0]
+            val foodNames = (application as GrabPrepApp).foodNames(locale)
+            CompositionLocalProvider(LocalFoodNames provides foodNames) {
+                GrabPrepTheme {
+                    GrabPrepAppContent()
+                }
             }
         }
     }
@@ -52,10 +62,10 @@ class MainActivity : ComponentActivity() {
 }
 
 /** The three tabs of the bottom bar. */
-enum class Tab(val label: String, @param:DrawableRes val icon: Int) {
-    Cook("Cook tonight", R.drawable.ic_cook),
-    Kitchen("My kitchen", R.drawable.ic_kitchen),
-    Saved("Saved", R.drawable.ic_heart_outline),
+enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    Cook(R.string.tab_cook, R.drawable.ic_cook),
+    Kitchen(R.string.tab_kitchen, R.drawable.ic_kitchen),
+    Saved(R.string.tab_saved, R.drawable.ic_heart_outline),
 }
 
 /** Recipe page, credits and privacy policy open over the tabs; kept as plain state since there are only a few such screens. */
@@ -130,7 +140,7 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
                         val icon = if (tab == Tab.Saved && isSelected) R.drawable.ic_heart else tab.icon
                         Icon(painterResource(icon), contentDescription = null)
                     },
-                    label = { Text(tab.label) },
+                    label = { Text(stringResource(tab.label)) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
                         selectedTextColor = MaterialTheme.colorScheme.primary,

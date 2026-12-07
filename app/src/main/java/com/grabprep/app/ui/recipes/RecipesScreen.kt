@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.annotation.PluralsRes
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +60,12 @@ import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.RecipeRows
 import com.grabprep.app.data.recipes.SampleRecipes
+import com.grabprep.app.i18n.FoodNames
+import com.grabprep.app.i18n.LocalFoodNames
+import com.grabprep.app.i18n.Texts
+import com.grabprep.app.i18n.rememberTexts
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.ScreenTitle
@@ -96,6 +103,7 @@ fun RecipesScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
+    viewModel.foodNames = LocalFoodNames.current
     val actions = remember(viewModel, activity, onOpenRecipe, onOpenCredits, onGoToKitchen) {
         CookActions(
             onOpenRecipe = onOpenRecipe,
@@ -119,13 +127,13 @@ fun RecipesScreen(
 fun RecipesContent(
     state: RecipesUiState,
     modifier: Modifier = Modifier,
-    notice: String? = null,
+    notice: Int? = null,
     actions: CookActions = CookActions(),
 ) {
     Column(modifier.fillMaxSize()) {
-        ScreenTitle("Cook tonight") {
+        ScreenTitle(stringResource(R.string.tab_cook)) {
             IconButton(onClick = actions.onOpenCredits) {
-                Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings and credits")
+                Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_and_credits))
             }
         }
         if (!state.loaded) {
@@ -136,9 +144,9 @@ fun RecipesContent(
         if (state.kitchenFoods.isEmpty() && !state.controls.searching) {
             EmptyState(
                 icon = R.drawable.ic_kitchen,
-                title = "What's in your kitchen?",
-                body = "Add a few foods you have at home, and the dishes you can cook tonight show up here.",
-                actionLabel = "Add food",
+                title = stringResource(R.string.kitchen_empty_title),
+                body = stringResource(R.string.kitchen_empty_body),
+                actionLabel = stringResource(R.string.add_food),
                 onAction = actions.onGoToKitchen,
             )
             return@Column
@@ -148,11 +156,12 @@ fun RecipesContent(
 }
 
 @Composable
-private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActions) {
+private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions) {
     val matches = state.matches
     val (ready, more) = matches.partition { it.readyToCook }
-    val noun = state.controls.noun
     val searching = state.controls.searching
+    val t = rememberTexts()
+    val names = LocalFoodNames.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -161,7 +170,7 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
         if (searching) {
             item(key = "search-summary") {
                 Text(
-                    searchSummary(matches.size + state.notShownCount + state.hiddenCount, state.controls.query),
+                    searchSummary(t, matches.size + state.notShownCount + state.hiddenCount, state.controls.query),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -171,23 +180,23 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
             item(key = "chips") { FilterRow(state, actions) }
         }
         if (notice != null) {
-            item(key = "notice") { NoticeCard(notice, actions.onDismissNotice, Modifier.padding(horizontal = 16.dp)) }
+            item(key = "notice") { NoticeCard(stringResource(notice), actions.onDismissNotice, Modifier.padding(horizontal = 16.dp)) }
         }
         if (searching && matches.isEmpty() && state.hiddenCount == 0) {
             item(key = "empty-search") {
                 EmptyState(
                     icon = R.drawable.ic_search,
-                    title = "No recipes match \"${state.controls.query}\"",
-                    body = "Check the spelling, or search for one food or dish name.",
+                    title = stringResource(R.string.search_none_title, state.controls.query),
+                    body = stringResource(R.string.search_none_body),
                 )
             }
         } else if (matches.isEmpty() && state.hiddenCount == 0) {
             item(key = "empty") {
                 EmptyState(
                     icon = R.drawable.ic_cook,
-                    title = noMatchesTitle(state.controls),
-                    body = "Try another filter, or add more of what you have in My kitchen.",
-                    actionLabel = if (state.controls != CookControls()) "Show all dinners" else "Add food",
+                    title = noMatchesTitle(t, names, state.controls),
+                    body = stringResource(R.string.filter_none_body),
+                    actionLabel = stringResource(if (state.controls != CookControls()) R.string.show_all_dinners else R.string.add_food),
                     onAction = {
                         if (state.controls != CookControls()) {
                             actions.onSelectMeal(MealChip.Dinner)
@@ -201,11 +210,11 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
             }
         }
         if (ready.isNotEmpty()) {
-            item(key = "header-ready") { SectionHeader("Ready to cook") }
+            item(key = "header-ready") { SectionHeader(stringResource(R.string.header_ready)) }
             items(ready, key = { it.recipe.id }) { RecipeCard(it, actions.onOpenRecipe, Modifier.padding(horizontal = 16.dp)) }
         }
         if (more.isNotEmpty()) {
-            item(key = "header-more") { SectionHeader("Need a few more things") }
+            item(key = "header-more") { SectionHeader(stringResource(R.string.header_more)) }
             items(more, key = { it.recipe.id }) { RecipeCard(it, actions.onOpenRecipe, Modifier.padding(horizontal = 16.dp)) }
         }
         if (state.notShownCount > 0) {
@@ -213,14 +222,14 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
                 OutlinedButton(
                     onClick = actions.onShowMore,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                ) { Text("Show more $noun (${state.notShownCount} left)") }
+                ) { Text(pluralStringResource(state.controls.showMoreText, state.notShownCount, state.notShownCount)) }
             }
         }
         if (state.unlockStatus == UnlockStatus.Pending) {
             item(key = "pending") { PendingCard(Modifier.padding(horizontal = 16.dp)) }
         } else if (state.hiddenCount > 0) {
             item(key = "unlock") {
-                UnlockCard(state.hiddenCount, noun, state.price, actions.onBuy, actions.onRestore, Modifier.padding(horizontal = 16.dp))
+                UnlockCard(hiddenRecipesText(t, state.hiddenCount, state.controls.hiddenText), state.price, actions.onBuy, actions.onRestore, Modifier.padding(horizontal = 16.dp))
             }
         }
         state.buyOneThing?.let { buy ->
@@ -229,7 +238,7 @@ private fun RecipeList(state: RecipesUiState, notice: String?, actions: CookActi
         if (state.testUnlocked) {
             item(key = "reset-test") {
                 TextButton(onClick = actions.onResetTestUnlock, modifier = Modifier.padding(horizontal = 8.dp)) {
-                    Text("Turn off test unlock")
+                    Text(stringResource(R.string.test_unlock_off))
                 }
             }
         }
@@ -248,7 +257,7 @@ private fun SearchField(onSearch: (String) -> Unit, modifier: Modifier = Modifie
             onSearch(it)
         },
         modifier = modifier.fillMaxWidth(),
-        placeholder = { Text("Search recipes") },
+        placeholder = { Text(stringResource(R.string.search_hint)) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = if (text.isNotEmpty()) {
             {
@@ -256,7 +265,7 @@ private fun SearchField(onSearch: (String) -> Unit, modifier: Modifier = Modifie
                     text = ""
                     onSearch("")
                     focus.clearFocus()
-                }) { Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search") }
+                }) { Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear)) }
             }
         } else {
             null
@@ -272,6 +281,8 @@ private fun SearchField(onSearch: (String) -> Unit, modifier: Modifier = Modifie
 @Composable
 private fun Summary(state: RecipesUiState, modifier: Modifier = Modifier) {
     val extra = GrabPrepTheme.extra
+    val t = rememberTexts()
+    val names = LocalFoodNames.current
     Column(
         modifier
             .fillMaxWidth()
@@ -284,13 +295,13 @@ private fun Summary(state: RecipesUiState, modifier: Modifier = Modifier) {
                     append(state.cookableNow.toString())
                 }
                 append("  ")
-                append(cookableText(state.cookableNow, state.controls.meal))
+                append(cookableText(t, state.cookableNow, state.controls.meal))
             },
             style = MaterialTheme.typography.titleMedium,
             color = extra.onPanel,
         )
         Text(
-            summaryDetail(state.kitchenFoods.size, state.controls.useUp),
+            summaryDetail(t, state.kitchenFoods.size, state.controls.useUp?.let(names::show)),
             style = MaterialTheme.typography.bodyMedium,
             color = extra.onPanel.copy(alpha = 0.75f),
         )
@@ -300,6 +311,8 @@ private fun Summary(state: RecipesUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun FilterRow(state: RecipesUiState, actions: CookActions) {
     val c = state.controls
+    val names = LocalFoodNames.current
+    val useUp = c.useUp?.let(names::show)
     var useUpOpen by remember { mutableStateOf(false) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -309,14 +322,14 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
             FilterChip(
                 selected = c.meal == chip,
                 onClick = { actions.onSelectMeal(chip) },
-                label = { Text(chip.label) },
+                label = { Text(stringResource(chip.label)) },
             )
         }
         item(key = "quick") {
             FilterChip(
                 selected = c.quick,
                 onClick = actions.onToggleQuick,
-                label = { Text("Under ${RecipesViewModel.QUICK_MINUTES} min") },
+                label = { Text(stringResource(R.string.filter_quick, RecipesViewModel.QUICK_MINUTES)) },
             )
         }
         item(key = "use-up") {
@@ -324,23 +337,23 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
                 FilterChip(
                     selected = c.useUp != null,
                     onClick = { if (c.useUp != null) actions.onUseUp(null) else useUpOpen = true },
-                    label = { Text(if (c.useUp != null) "Using up ${c.useUp}" else "Use this up") },
-                    trailingIcon = if (c.useUp != null) {
-                        { Icon(painterResource(R.drawable.ic_close), contentDescription = "Stop using up ${c.useUp}") }
+                    label = { Text(if (useUp != null) stringResource(R.string.use_up_on, useUp) else stringResource(R.string.use_up_off)) },
+                    trailingIcon = if (useUp != null) {
+                        { Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.use_up_stop, useUp)) }
                     } else {
                         null
                     },
                 )
                 DropdownMenu(expanded = useUpOpen, onDismissRequest = { useUpOpen = false }) {
                     Text(
-                        "Pick a food to use up",
+                        stringResource(R.string.use_up_pick),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                     state.kitchenFoods.forEach { food ->
                         DropdownMenuItem(
-                            text = { Text(food) },
+                            text = { Text(names.show(food)) },
                             onClick = {
                                 useUpOpen = false
                                 actions.onUseUp(food)
@@ -355,8 +368,7 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
 
 @Composable
 private fun UnlockCard(
-    hiddenCount: Int,
-    noun: String,
+    title: String,
     price: String?,
     onBuy: () -> Unit,
     onRestore: () -> Unit,
@@ -368,16 +380,15 @@ private fun UnlockCard(
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(hiddenRecipesText(hiddenCount, noun), style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium)
             Text(
-                "Unlock Grab&Prep once and see every recipe that fits your kitchen. " +
-                    "${price ?: "One payment"}, yours forever. No subscription, no account.",
+                stringResource(R.string.unlock_body, price ?: stringResource(R.string.unlock_one_payment)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(price)) }
+            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(rememberTexts(), price)) }
             TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
-                Text("Already bought it? Restore purchase")
+                Text(stringResource(R.string.restore))
             }
         }
     }
@@ -385,10 +396,14 @@ private fun UnlockCard(
 
 @Composable
 private fun BuyOneThingCard(buy: BuyOneThing, modifier: Modifier = Modifier) {
+    val food = LocalFoodNames.current.show(buy.food)
+    val sentence = pluralStringResource(R.plurals.buy_one_thing, buy.newDishes, food, buy.newDishes)
     Text(
         buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Buy ${buy.food}") }
-            append(" and you can make ${buy.newDishes} more ${if (buy.newDishes == 1) "dish" else "dishes"}.")
+            // The food name is bold, wherever the language puts it in the sentence.
+            val at = sentence.indexOf(food)
+            append(sentence)
+            if (at >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold), at, at + food.length)
         },
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -406,7 +421,7 @@ private fun PendingCard(modifier: Modifier = Modifier) {
         colors = CardDefaults.cardColors(containerColor = GrabPrepTheme.extra.panel, contentColor = GrabPrepTheme.extra.onPanel),
     ) {
         Text(
-            "Your payment is being processed. Every recipe unlocks as soon as it clears.",
+            stringResource(R.string.pending_body),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(16.dp),
         )
@@ -424,7 +439,7 @@ private fun NoticeCard(text: String, onDismiss: () -> Unit, modifier: Modifier =
     ) {
         Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onDismiss) { Text("OK") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
         }
     }
 }
@@ -442,6 +457,8 @@ private fun SectionHeader(text: String) {
 @Composable
 private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modifier: Modifier = Modifier) {
     val foods = remember(match.recipe.id) { match.recipe.ingredients.map { it.name } }
+    val t = rememberTexts()
+    val names = LocalFoodNames.current
     Card(
         onClick = { onOpenRecipe(match.recipe.id) },
         modifier = modifier.fillMaxWidth(),
@@ -468,8 +485,8 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
                                 color = if (match.missing.isEmpty()) GrabPrepTheme.extra.have else MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                             ),
-                        ) { append(statusText(match)) }
-                        val facts = factsText(match.recipe)
+                        ) { append(statusText(t, names, match)) }
+                        val facts = factsText(t, match.recipe)
                         if (facts.isNotEmpty()) append("  ·  $facts")
                     },
                     style = MaterialTheme.typography.labelLarge,
@@ -478,7 +495,7 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    usesText(match),
+                    usesText(t, names, match),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -489,47 +506,43 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
     }
 }
 
-internal fun hiddenRecipesText(hiddenCount: Int, noun: String = "recipes"): String =
-    if (hiddenCount == 1) "1 more recipe in the full app" else "$hiddenCount more $noun in the full app"
+internal fun hiddenRecipesText(t: Texts, hiddenCount: Int, @PluralsRes text: Int = R.plurals.hidden_recipes): String =
+    t.plural(text, hiddenCount, hiddenCount)
 
-internal fun unlockButtonText(price: String?): String =
-    if (price == null) "Unlock all recipes" else "Unlock all recipes for $price"
+internal fun unlockButtonText(t: Texts, price: String?): String =
+    if (price == null) t.get(R.string.unlock_button) else t.get(R.string.unlock_button_price, price)
 
-/** "dishes you can make now", "breakfasts you can make now"... */
-internal fun searchSummary(count: Int, query: String): String =
-    if (count == 1) "1 recipe matches \"$query\"" else "$count recipes match \"$query\""
+internal fun searchSummary(t: Texts, count: Int, query: String): String = t.plural(R.plurals.search_summary, count, count, query)
 
-internal fun cookableText(count: Int, meal: MealChip): String =
-    if (count == 1) "${meal.one} you can make now" else "${meal.many} you can make now"
+/** "dishes you can make now", "breakfasts you can make now"... (after the big number). */
+internal fun cookableText(t: Texts, count: Int, meal: MealChip): String = t.plural(meal.cookable, count)
 
-internal fun summaryDetail(kitchenCount: Int, useUp: String?): String {
-    val foods = if (kitchenCount == 1) "1 food" else "$kitchenCount foods"
-    return if (useUp != null) "Using up $useUp, from $foods in your kitchen" else "From $foods in your kitchen"
-}
+/** [useUp] is the food's name as shown. */
+internal fun summaryDetail(t: Texts, kitchenCount: Int, useUp: String?): String =
+    if (useUp != null) t.plural(R.plurals.summary_detail_use_up, kitchenCount, kitchenCount, useUp)
+    else t.plural(R.plurals.summary_detail, kitchenCount, kitchenCount)
 
-internal fun noMatchesTitle(c: CookControls): String {
-    val what = c.meal.many
-    return when {
-        c.useUp != null -> "No $what use up ${c.useUp} yet"
-        c.quick -> "No quick $what match your kitchen yet"
-        else -> "No $what match your kitchen yet"
-    }
+internal fun noMatchesTitle(t: Texts, names: FoodNames, c: CookControls): String = when {
+    c.useUp != null -> t.get(c.meal.noneUseUp, names.show(c.useUp))
+    c.quick -> t.get(c.meal.noneQuick)
+    else -> t.get(c.meal.none)
 }
 
 /** "You have everything", "Needs butter", or "Needs 3 more". */
-internal fun statusText(match: RecipeMatch): String = when (match.missing.size) {
-    0 -> "You have everything"
-    1 -> "Needs ${match.missing.first()}"
-    else -> "Needs ${match.missing.size} more"
+internal fun statusText(t: Texts, names: FoodNames, match: RecipeMatch): String = when (match.missing.size) {
+    0 -> t.get(R.string.status_all)
+    1 -> t.get(R.string.status_needs, names.show(match.missing.first()))
+    else -> t.plural(R.plurals.status_needs_more, match.missing.size)
 }
 
 /** "25 min · 6 steps"; parts the recipe doesn't state are left out. */
-internal fun factsText(recipe: Recipe): String = listOfNotNull(
-    recipe.minutes?.let { RecipeRows.durationText(it) },
-    recipe.stepCount.takeIf { it > 0 }?.let { if (it == 1) "1 step" else "$it steps" },
+internal fun factsText(t: Texts, recipe: Recipe): String = listOfNotNull(
+    recipe.minutes?.let { RecipeRows.durationText(t, it) },
+    recipe.stepCount.takeIf { it > 0 }?.let { t.plural(R.plurals.steps_count, it) },
 ).joinToString(" · ")
 
-internal fun usesText(match: RecipeMatch): String = "Uses ${match.used.joinToString(", ")}"
+internal fun usesText(t: Texts, names: FoodNames, match: RecipeMatch): String =
+    t.get(R.string.uses, names.showAll(match.used).joinToString(t.get(R.string.list_separator)))
 
 @Preview(showBackground = true)
 @Composable
