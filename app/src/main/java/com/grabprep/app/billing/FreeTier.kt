@@ -8,8 +8,8 @@ import com.grabprep.matching.RecipeMatch
  * What the free version shows before the one-time unlock.
  *
  * Decided by Lucas (2026-12-07): free users get 3 recipes, the best breakfast, lunch and dinner
- * for their kitchen. Free search only finds those 3, and the meal of the day card is shown to
- * everyone but opens only with the unlock. The unlock price ($3.99) is set in Play Console. The
+ * for their kitchen. Search finds every recipe, but only those 3 open. The meal of the day card
+ * is shown to everyone but opens only with the unlock. The unlock price ($3.99) is set in Play Console. The
  * kitchen list, ingredient suggestions and quick picks stay fully free, so people can see the app
  * working before they pay.
  */

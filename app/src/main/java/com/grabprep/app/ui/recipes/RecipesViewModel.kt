@@ -129,6 +129,8 @@ data class RecipesUiState(
     /** Dishes in the current filter needing nothing you don't have. */
     val cookableNow: Int = 0,
     val matches: List<RecipeMatch> = emptyList(),
+    /** Ids among [matches] that open only with the unlock (search results for a free user). */
+    val locked: Set<String> = emptySet(),
     /** Matches beyond the ones shown; "Show more" reveals them. */
     val notShownCount: Int = 0,
     /** Matches the free version hides; the unlock would show them. */
@@ -155,7 +157,9 @@ class RecipesViewModel(
         val matches: List<RecipeMatch>,
         val cookableNow: Int,
         val buy: BuyOneThing?,
-        /** The recipes this list may show without the unlock. */
+        /** True for search results, which are all listed whether or not they open. */
+        val searched: Boolean,
+        /** The recipes a free user can see in a meal's list and open from a search. */
         val free: Collection<String>,
     )
 
@@ -190,13 +194,14 @@ class RecipesViewModel(
             ranked.filter { filter.accepts(it.recipe) }
         }
         val picks = FreeTier.picks(base)
-        // A search covers all the free recipes; a meal's list only that meal's one.
+        // Any of the free recipes opens from a search; a meal's list shows only that meal's one.
         val free = if (c.searching) picks.values else listOfNotNull(c.meal.freeSlot?.let(picks::get))
         Ranked(
             kitchen = kitchen,
             matches = matches,
             cookableNow = KitchenInsights.cookableNow(matches),
             buy = if (useUp == null) KitchenInsights.buyOneThing(matches, catalog.matcher.foodNormalizer) else null,
+            searched = c.searching,
             free = free,
         )
     }.flowOn(Dispatchers.Default)
@@ -217,7 +222,7 @@ class RecipesViewModel(
 
     val state: StateFlow<RecipesUiState> = combine(ranked, daily, controls, billing.status, billing.price) { r, daily, c, status, price ->
         val unlocked = status == UnlockStatus.Unlocked
-        val limited = FreeTier.limit(r.matches, r.free, unlocked) { it.recipe.id }
+        val limited = FreeTier.limit(r.matches, r.free, unlocked || r.searched) { it.recipe.id }
         val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
             controls = c,
@@ -225,6 +230,7 @@ class RecipesViewModel(
             daily = daily,
             cookableNow = r.cookableNow,
             matches = shown,
+            locked = if (unlocked) emptySet() else shown.map { it.recipe.id }.filterNot { it in r.free }.toSet(),
             notShownCount = limited.visible.size - shown.size,
             hiddenCount = limited.hiddenCount,
             buyOneThing = r.buy,

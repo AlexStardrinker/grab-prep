@@ -1,6 +1,13 @@
 package com.grabprep.app.ui.recipes
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
@@ -15,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
+import com.grabprep.app.BuildConfig
 import com.grabprep.app.R
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
@@ -181,11 +188,13 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
     val searching = state.controls.searching
     val t = rememberTexts()
     val names = LocalFoodNames.current
-    var offerDaily by rememberSaveable { mutableStateOf(false) }
+    // Set when a free user taps a recipe that needs the unlock.
+    var offerUnlock by rememberSaveable { mutableStateOf(false) }
     val unlocked = state.unlockStatus == UnlockStatus.Unlocked
-    if (offerDaily && !unlocked) {
-        DailyUnlockDialog(state, actions, onDismiss = { offerDaily = false })
+    if (offerUnlock && !unlocked) {
+        UnlockDialog(state, actions, onDismiss = { offerUnlock = false })
     }
+    val open: (String) -> Unit = { id -> if (id in state.locked) offerUnlock = true else actions.onOpenRecipe(id) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -205,7 +214,7 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
                     DailyCard(
                         daily,
                         locked = !unlocked,
-                        onClick = { if (unlocked) actions.onOpenRecipe(daily.match.recipe.id) else offerDaily = true },
+                        onClick = { if (unlocked) actions.onOpenRecipe(daily.match.recipe.id) else offerUnlock = true },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
@@ -245,11 +254,11 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
         }
         if (ready.isNotEmpty()) {
             item(key = "header-ready") { SectionHeader(stringResource(R.string.header_ready)) }
-            items(ready, key = { it.recipe.id }) { RecipeCard(it, actions.onOpenRecipe, Modifier.padding(horizontal = 16.dp)) }
+            items(ready, key = { it.recipe.id }) { RecipeCard(it, it.recipe.id in state.locked, open, Modifier.padding(horizontal = 16.dp)) }
         }
         if (more.isNotEmpty()) {
             item(key = "header-more") { SectionHeader(stringResource(R.string.header_more)) }
-            items(more, key = { it.recipe.id }) { RecipeCard(it, actions.onOpenRecipe, Modifier.padding(horizontal = 16.dp)) }
+            items(more, key = { it.recipe.id }) { RecipeCard(it, it.recipe.id in state.locked, open, Modifier.padding(horizontal = 16.dp)) }
         }
         if (state.notShownCount > 0) {
             item(key = "show-more") {
@@ -339,7 +348,7 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
                 if (facts.isNotEmpty()) Text(facts, style = MaterialTheme.typography.bodyMedium)
                 if (locked) {
                     Text(
-                        stringResource(R.string.daily_locked),
+                        stringResource(R.string.locked_recipe),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
@@ -356,29 +365,72 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
     }
 }
 
-/** The unlock offer shown when a free user taps the meal of the day. */
+/** The unlock offer shown when a free user taps a locked recipe. */
 @Composable
-private fun DailyUnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
+private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
     val pending = state.unlockStatus == UnlockStatus.Pending
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.daily_unlock_title)) },
-        text = {
-            Text(
-                if (pending) stringResource(R.string.pending_body)
-                else stringResource(R.string.unlock_body, state.price ?: stringResource(R.string.unlock_one_payment)),
-            )
-        },
-        confirmButton = {
-            Column(horizontalAlignment = Alignment.End) {
+    // Google Play gives the price in the user's currency. Test builds aren't from Play, so they show the planned one.
+    val price = state.price ?: "\$3.99".takeIf { BuildConfig.DEBUG }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = AlertDialogDefaults.containerColor,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(R.string.locked_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    stringResource(if (pending) R.string.pending_body else R.string.locked_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
                 if (!pending) {
-                    Button(onClick = { onDismiss(); actions.onBuy() }) { Text(unlockButtonText(rememberTexts(), state.price)) }
-                    TextButton(onClick = { onDismiss(); actions.onRestore() }) { Text(stringResource(R.string.restore)) }
+                    price?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.locked_terms),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = if (price == null) 16.dp else 4.dp),
+                    )
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(if (pending) R.string.ok else R.string.not_now)) }
+                Button(
+                    onClick = {
+                        onDismiss()
+                        if (!pending) actions.onBuy()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp).heightIn(min = 52.dp),
+                ) { Text(stringResource(if (pending) R.string.ok else R.string.unlock_button)) }
+                if (!pending) {
+                    TextButton(onClick = { onDismiss(); actions.onRestore() }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Text(stringResource(R.string.restore_short), textAlign = TextAlign.Center)
+                    }
+                    TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.not_now), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-        },
-    )
+        }
+    }
 }
 
 /** "24 dishes you can make now, from 17 foods in your kitchen." */
@@ -559,7 +611,7 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun RecipeCard(match: RecipeMatch, locked: Boolean, onOpenRecipe: (String) -> Unit, modifier: Modifier = Modifier) {
     val foods = remember(match.recipe.id) { match.recipe.ingredients.map { it.name } }
     val t = rememberTexts()
     val names = LocalFoodNames.current
@@ -605,6 +657,14 @@ private fun RecipeCard(match: RecipeMatch, onOpenRecipe: (String) -> Unit, modif
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (locked) {
+                    Text(
+                        stringResource(R.string.locked_recipe),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
     }
