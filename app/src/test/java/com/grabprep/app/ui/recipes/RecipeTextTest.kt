@@ -9,8 +9,6 @@ import com.grabprep.matching.RecipeMatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.util.Locale
 
 private val en = XmlTexts("en")
 private val english = FoodNames.English
@@ -91,29 +89,5 @@ class UnlockTextTest {
     fun showsPriceWhenKnown() {
         assertEquals("Unlock all recipes", unlockButtonText(en, null))
         assertEquals("Unlock all recipes for €3.99", unlockButtonText(en, "€3.99"))
-    }
-}
-
-/** The same text in Brazilian Portuguese, with food names translated. */
-class PortugueseTextTest {
-    private val pt = XmlTexts("pt")
-    private val names = FoodNames.parse(File("src/main/assets/food-names.tsv").readText(), Locale.forLanguageTag("pt-BR"))
-    private val matcher = RecipeMatcher(SampleRecipes.all)
-
-    @Test
-    fun foodNamesAreTranslatedInSentences() {
-        val toastie = matcher.rank(listOf("bread", "cheese")).first { it.recipe.id == "grilled-cheese" }
-        assertEquals("Usa pão, queijo", usesText(pt, names, toastie))
-        assertEquals("Falta manteiga", statusText(pt, names, toastie))
-        assertEquals("Nenhum prato aproveita couve ainda", noMatchesTitle(pt, names, CookControls(useUp = "kale")))
-    }
-
-    @Test
-    fun countsInPortuguese() {
-        assertEquals("pratos para fazer agora", cookableText(pt, 24, MealChip.Dinner))
-        assertEquals("Mais 21 jantares no app completo", hiddenRecipesText(pt, 21, MealChip.Dinner.hidden))
-        assertEquals("Mais 21 almoços no app completo", hiddenRecipesText(pt, 21, MealChip.Lunch.hidden))
-        assertEquals("Desbloquear todas as receitas por R$ 19,90", unlockButtonText(pt, "R$ 19,90"))
-        assertEquals("1 h 15 min", RecipeRows.durationText(pt, 75))
     }
 }

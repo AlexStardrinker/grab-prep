@@ -34,8 +34,11 @@ import com.grabprep.app.ui.theme.GrabPrepTheme
 /** The privacy policy file shipped in the app; the public web page is built from the same file. */
 const val PRIVACY_POLICY_ASSET = "privacy-policy.md"
 
-/** Languages the privacy policy is translated into: privacy-policy.pt.md and so on. */
-val PRIVACY_POLICY_LANGUAGES = listOf("pt", "es", "de", "fr", "it", "ja")
+/**
+ * Languages the app shows the privacy policy in: privacy-policy.de.md and so on. It follows the
+ * screens, so only fully translated languages; the public web page also has pt, es, fr, it and ja.
+ */
+val PRIVACY_POLICY_LANGUAGES = listOf("de")
 
 /** The policy file for [language], or the English one when there is no translation. */
 fun privacyPolicyAsset(language: String): String =
