@@ -6,7 +6,7 @@ Grab&Prep is a recipe app for Android. It suggests recipes from the food you alr
 
 ## Who we are
 
-Grab&Prep is made by an independent developer, called "we" in this policy. You can reach us with any question about this policy or your information at the contact email shown on Grab&Prep's page on Google Play.
+Grab&Prep is made by an independent developer, called "we" in this policy. You can reach us with any question about this policy or your information by email at alexstardrinker@gmail.com.
 
 ## What the app keeps on your phone
 
