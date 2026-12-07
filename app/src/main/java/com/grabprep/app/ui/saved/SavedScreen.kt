@@ -1,6 +1,7 @@
 package com.grabprep.app.ui.saved
 
 import androidx.compose.ui.res.stringResource
+import com.grabprep.app.i18n.LocalRecipeTexts
 import com.grabprep.app.i18n.rememberTexts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -93,7 +94,7 @@ private fun SavedCard(recipe: Recipe, onOpen: () -> Unit, onUnsave: () -> Unit) 
                 DishPicture(recipe.title, recipe.meal, foods, size = 56.dp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(recipe.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(LocalRecipeTexts.current.title(recipe), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val facts = factsText(rememberTexts(), recipe)
                 if (facts.isNotEmpty()) {
                     Text(facts, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

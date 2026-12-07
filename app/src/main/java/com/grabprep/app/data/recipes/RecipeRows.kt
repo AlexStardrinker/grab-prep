@@ -47,4 +47,10 @@ data class RecipeDetail(
     val meal: MealType = MealType.MAIN,
     val ingredients: List<IngredientLine>,
     val steps: List<String>,
+    /** The English lines behind a translated recipe; matching, food pictures and timers read these. */
+    val englishTitle: String = title,
+    val englishIngredients: List<IngredientLine> = ingredients,
+    val englishSteps: List<String> = steps,
+    /** True when the ingredient lines and steps are in the app's language (not just the title). */
+    val translated: Boolean = false,
 )

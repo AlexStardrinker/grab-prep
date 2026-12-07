@@ -37,6 +37,6 @@ class RecipeCatalog(val recipes: List<Recipe>, aliases: Map<String, String>) {
 
     /** For each step of [detail], the foods it mentions that have a picture, in the order they come up. */
     fun stepFoodsOf(detail: RecipeDetail, hasPicture: (String) -> Boolean): List<List<String>> =
-        stepFoods.perStep(detail.steps, detail.foods, detail.ingredients.filterNot { it.isHeading }.map { it.text })
+        stepFoods.perStep(detail.englishSteps, detail.foods, detail.englishIngredients.filterNot { it.isHeading }.map { it.text })
             .map { foods -> foods.filter(hasPicture) }
 }

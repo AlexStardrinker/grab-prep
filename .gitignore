@@ -19,3 +19,6 @@ build/
 # Raw recipe sources (downloaded by tools/recipes/fetch_raw.py)
 raw/
 __pycache__/
+
+# Built from tools/recipes/translations by the Build workflow (texts.py pack)
+app/src/main/assets/recipe-text/

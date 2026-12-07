@@ -1,0 +1,29 @@
+name: Recipe translations
+
+# Checks the translated recipe texts: every translation must line up with its English recipe.
+# (The Build workflow packs them into the app.)
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "tools/recipes/translations/**"
+      - "app/src/main/assets/recipes.db"
+      - ".github/workflows/recipe-translations.yml"
+  pull_request:
+    paths:
+      - "tools/recipes/translations/**"
+      - "app/src/main/assets/recipes.db"
+      - ".github/workflows/recipe-translations.yml"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the translation tools
+        run: python -m unittest discover -s tools/recipes/translations -p "test_*.py" -v
+      - name: Check translations against the English recipes
+        run: python tools/recipes/translations/texts.py check

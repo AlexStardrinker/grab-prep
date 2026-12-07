@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.R
 import com.grabprep.app.i18n.FoodNames
+import com.grabprep.app.i18n.RecipeTexts
 import com.grabprep.app.billing.BillingRepository
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
@@ -154,8 +155,11 @@ class RecipesViewModel(
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
             catalog.matcher.rank(kitchen, MatchOptions(hideRecipesUsingNothing = false), useUp = useUp, avoid = avoided.map { it.name })
-                .filter { (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) && RecipeSearch.matches(it.recipe, words) }
-                .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) }
+                .filter {
+                    (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
+                        (RecipeSearch.matches(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query))
+                }
+                .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
             val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
             catalog.matcher.rank(kitchen, useUp = useUp, avoid = avoided.map { it.name }).filter { filter.accepts(it.recipe) }
@@ -194,6 +198,9 @@ class RecipesViewModel(
 
     /** Food names in the app's language, so a search for "frango" finds chicken recipes. */
     var foodNames: FoodNames = FoodNames.English
+
+    /** Translated recipe titles, so a search in the app's language finds them; set by the screen. */
+    var recipeTexts: RecipeTexts = RecipeTexts.English
 
     init {
         viewModelScope.launch {

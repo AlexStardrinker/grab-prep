@@ -54,6 +54,7 @@ import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
 import com.grabprep.app.R
 import com.grabprep.app.i18n.LocalFoodNames
+import com.grabprep.app.i18n.LocalRecipeTexts
 import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.art.ArtResources
 import com.grabprep.app.ui.art.FoodPicture
@@ -79,8 +80,9 @@ private val InkSoft = Palette.Eggshell.copy(alpha = 0.7f)
 @Composable
 fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val app = LocalContext.current.applicationContext as GrabPrepApp
-    val detail by produceState<RecipeDetail?>(null, recipeId) {
-        value = withContext(Dispatchers.IO) { app.bundledRecipes.detail(recipeId) }
+    val recipeTexts = LocalRecipeTexts.current
+    val detail by produceState<RecipeDetail?>(null, recipeId, recipeTexts) {
+        value = withContext(Dispatchers.IO) { app.bundledRecipes.detail(recipeId)?.let(recipeTexts::detail) }
             ?: RecipeDetail(id = recipeId, title = "", foods = emptyList(), ingredients = emptyList(), steps = emptyList())
     }
     val catalog by produceState<RecipeCatalog?>(null) { value = app.recipeCatalog.await() }
@@ -103,14 +105,14 @@ fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = M
         when {
             s == null -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.Saffron)
             s.isEmpty() -> Text(stringResource(R.string.cook_no_steps), color = Ink, modifier = Modifier.align(Alignment.Center))
-            else -> CookSteps(s, stepFoods, onClose)
+            else -> CookSteps(s, detail?.englishSteps ?: s, stepFoods, onClose)
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClose: () -> Unit) {
+private fun CookSteps(steps: List<String>, englishSteps: List<String>, stepFoods: List<List<String>>?, onClose: () -> Unit) {
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     val timers = remember { mutableStateMapOf<String, CookTimer>() }
@@ -156,7 +158,8 @@ private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClo
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 stepFoods?.getOrNull(page)?.takeIf { it.isNotEmpty() }?.let { CookStepFoods(it) }
-                StepTimers.find(steps[page]).forEachIndexed { index, seconds ->
+                // Timers come from the English step, so they work whatever language is shown.
+                StepTimers.find(englishSteps.getOrElse(page) { steps[page] }).forEachIndexed { index, seconds ->
                     val key = "$page-$index"
                     val timer = timers[key] ?: CookTimer(seconds)
                     TimerButton(timer, now) {
