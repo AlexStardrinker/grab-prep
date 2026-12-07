@@ -69,6 +69,23 @@ class DailyPickTest {
     }
 
     @Test
+    fun aSideDishIsNotAMeal() {
+        val all = ranked(listOf(recipe("slaw", MealType.SIDE, lunch = true)))
+        assertNull(DailyPick.pick(all, at(7, 12)))
+        assertNull(DailyPick.pick(all, at(7, 18)))
+    }
+
+    @Test
+    fun prefersDishesUsingMoreOfTheKitchen() {
+        val big = (1..7).map { recipe("big$it", extra = listOf("rice", "onion")) }
+        val small = (1..7).map { recipe("small$it") }
+        val all = RecipeMatcher(small + big).rank(listOf("eggs", "rice", "onion"))
+        // 14 ready dishes are all in the running, the bigger ones first.
+        val firstWeek = (0L..6L).map { DailyPick.pick(all, MealTime(it, MealSlot.DINNER))!!.recipe.id }
+        assert(firstWeek.all { it.startsWith("big") }) { "$firstWeek" }
+    }
+
+    @Test
     fun nothingFittingMeansNoSuggestion() {
         assertNull(DailyPick.pick(ranked(listOf(recipe("roast"))), at(7, 8)))
         assertNull(DailyPick.pick(emptyList(), at(7, 18)))
