@@ -46,14 +46,18 @@ use the most of your food. Salt, pepper, oil and water are assumed to be on hand
 
 ## Recipe data
 
-`app/src/main/assets/recipes.db` holds 15,000 recipes from Foodista (CC BY 3.0) and the
+`app/src/main/assets/recipes.db` holds 10,000 recipes from Foodista (CC BY 3.0) and the
 Wikibooks Cookbook (CC BY-SA 4.0). It is built once by `tools/recipes/build.py`:
 
 - `clean_line.py` strips quantities, units and preparation words from each ingredient line.
 - `vocab.txt` maps what's left to about 380 plain food names ("scallions" -> "green onion").
   Recipes with an ingredient line it can't place are left out rather than shown with a wrong match.
-- The best 15,000 of the ~33,000 clean recipes are kept (everyday foods, sensible length), to keep
-  the app small (about 6 MB in the APK, 20 MB once installed).
+- The best 15,000 of the ~33,000 clean recipes are numbered (everyday foods, sensible length), and
+  the 5,000 listed in `dropped.tsv` are left out, so the app ships 10,000. The cut keeps every breakfast,
+  lunch and drink, and drops extra versions of the same dish and weaker dinners, sweets and sauces.
+- Nothing is thrown away: `dropped-recipes.jsonl.gz` holds the left-out recipes and their translations
+  stay in `translations/`. To bring one back, delete its line in `dropped.tsv`, rebuild, and add its id
+  to `kept-ids.txt`. Ids never change.
 
 The raw sources live on Hugging Face, which some dev machines can't reach, so the
 "Recipe data" GitHub workflow downloads them, runs the cleaner tests, rebuilds the database and
