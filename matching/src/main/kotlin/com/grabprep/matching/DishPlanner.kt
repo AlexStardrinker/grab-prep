@@ -60,17 +60,19 @@ object DishPlanner {
         val sweet = meal == MealType.SWEET || meal == MealType.BREAKFAST || baking && foods.any { it in SWEETENERS }
         val sweetDish = if (sweet) sweetKind(title) else null
         // The dish is named before any "with" or "in": "Salmon With Cilantro Pesto" is salmon, not a jar of pesto.
-        return byWords(words(head(title)), sweetDish, jar = true)
-            ?: byWords(words(title), sweetDish, jar = meal == MealType.BASICS)
+        return byWords(words(head(title)), sweetDish, jar = true, basics = meal == MealType.BASICS)
+            ?: byWords(words(title), sweetDish, jar = meal == MealType.BASICS, basics = meal == MealType.BASICS)
             ?: when {
                 meal == MealType.SWEET -> DishKind.CUPCAKE
-                baking -> if (sweet) DishKind.CUPCAKE else DishKind.BREAD
+                // Savoury baking with no dish word (fritters, cheese puffs, fried cheese...) is rarely a loaf:
+                // a plate of its foods says more than a bread picture.
+                baking && sweet -> DishKind.CUPCAKE
                 meal == MealType.BASICS -> DishKind.JAR
                 else -> DishKind.PLATE
             }
     }
 
-    private fun byWords(w: Set<String>, sweetDish: DishKind?, jar: Boolean): DishKind? {
+    private fun byWords(w: Set<String>, sweetDish: DishKind?, jar: Boolean, basics: Boolean): DishKind? {
         fun has(set: Set<String>) = w.any { it in set }
         return when {
             has(DRINK_WORDS) -> DishKind.DRINK
@@ -89,13 +91,22 @@ object DishPlanner {
             has(BAKE_WORDS) -> DishKind.BAKE
             has(NOODLE_WORDS) -> DishKind.NOODLES
             has(GRAIN_WORDS) -> DishKind.GRAIN
+            // A pierogi filling or a fritter batter is still a jar.
+            !basics && has(DUMPLING_WORDS) -> DishKind.PLATE
+            !basics && has(CRACKER_WORDS) -> DishKind.COOKIES
             has(EGG_WORDS) -> DishKind.OMELETTE
             else -> null
         }
     }
 
     /** The part of a title before "with", "in", "served"...: where the dish itself is named. */
-    internal fun head(title: String): String = title.lowercase().split(HEAD_END).first()
+    internal fun head(title: String): String = plain(title).split(HEAD_END).first()
+
+    /** Lower case without accents, so "Crêpes" and "Gougères" read as "crepes" and "gougeres". */
+    internal fun plain(title: String): String =
+        java.text.Normalizer.normalize(title.lowercase(), java.text.Normalizer.Form.NFD).replace(MARKS, "")
+
+    private val MARKS = Regex("""\p{M}+""")
 
     private val HEAD_END = Regex("\\b(with|w/|in|on|served|topped)\\b")
 
@@ -134,7 +145,7 @@ object DishPlanner {
 
     /** Title words, lower case, with plain plurals folded ("pies" -> "pie", "dishes" -> "dish"). */
     internal fun words(title: String): Set<String> =
-        title.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }.flatMap { fold(it) }.toSet()
+        plain(title).split(Regex("[^a-z]+")).filter { it.isNotEmpty() }.flatMap { fold(it) }.toSet()
 
     private fun fold(w: String): List<String> =
         listOf(w, w.removeSuffix("s"), w.removeSuffix("es")) + if (w.endsWith("ies")) listOf(w.dropLast(3) + "y") else emptyList()
@@ -241,14 +252,19 @@ object DishPlanner {
     private val JAR_WORDS = setOf("sauce", "dressing", "dip", "salsa", "jam", "jelly", "marinade", "pesto", "vinaigrette", "chutney",
         "relish", "syrup", "seasoning", "rub", "dough", "crust", "icing", "frosting", "gravy", "spread", "glaze", "pickle", "pickled",
         "hummus", "guacamole", "aioli", "mayonnaise", "ketchup", "mustard", "preserve", "marmalade", "stock", "curd", "compote")
-    private val PANCAKE_WORDS = setOf("pancake", "waffle", "crepe", "hotcake", "blini", "flapjack")
+    private val PANCAKE_WORDS = setOf("pancake", "waffle", "crepe", "hotcake", "blini", "bliny", "blintz", "blintze", "flapjack",
+        "latke", "aebleskiver")
+    /** Savoury dumplings and fried bites: drawn as a plate of their foods, not as bread. */
+    private val DUMPLING_WORDS = setOf("dumpling", "pierogi", "pierogie", "perogie", "perogy", "pelmeni", "gyoza", "potsticker",
+        "wonton", "dim", "fritter", "puff", "gougere", "croquette")
+    private val CRACKER_WORDS = setOf("cracker", "wafer")
     private val BAKE_WORDS = setOf("lasagna", "lasagne", "bake", "baked", "gratin", "crumble", "cobbler", "meatloaf", "enchilada",
         "pudding", "souffle", "moussaka", "pot", "strata", "cannelloni", "manicotti", "ziti")
     private val PIE_WORDS = setOf("pie", "tart", "tartlet", "quiche", "galette", "strudel", "pasty", "pastie", "empanada", "turnover",
         "wellington", "tourtiere", "spanakopita", "samosa", "pastry", "pastrie", "pithivier")
     private val BREAD_WORDS = setOf("bread", "loaf", "bun", "bagel", "biscuit", "focaccia", "naan", "pretzel", "cornbread", "croissant",
         "scone", "muffin", "brioche", "baguette", "ciabatta", "crumpet", "bruschetta", "crostini", "toast", "breadstick", "challah",
-        "roti", "chapati", "paratha", "puri", "sourdough", "popover", "knot", "pupusa", "arepa", "cracker", "hush", "puppy", "puppie")
+        "roti", "chapati", "paratha", "puri", "sourdough", "popover", "knot", "pupusa", "arepa", "hush", "puppy", "puppie")
     private val PIZZA_WORDS = setOf("pizza", "flatbread", "calzone", "pizzette", "stromboli", "pissaladiere", "lahmacun")
     private val SANDWICH_WORDS = setOf("sandwich", "sandwiche", "burger", "hamburger", "cheeseburger", "slider", "panini", "sub", "hoagie",
         "melt", "sloppy", "toastie", "blt", "reuben", "po", "boy", "hero", "banh", "croque", "club", "dog", "hotdog")
@@ -266,16 +282,16 @@ object DishPlanner {
             "tuile", "wafer", "crinkle", "alfajore", "madeleine", "amaretti", "florentine", "pizzelle", "ladyfinger", "kiss", "thumbprint",
             "rugelach", "biscochito", "bizcochito", "meringue", "gingerbread", "speculoos", "kipferl", "polvorone", "cracker", "graham",
             "button", "pinwheel", "sandie", "jumble", "cooky", "lebkuchen", "pfeffernusse", "springerle", "cantuccini", "canestrelli", "canestreletti")
-        put(DishKind.BARS, "brownie", "blondie", "bar", "square", "fudge", "slice", "baklava", "bark", "rocky", "road", "nanaimo")
+        put(DishKind.BARS, "brownie", "blondie", "bar", "square", "fudge", "slice", "baklava", "bark", "rocky", "road", "nanaimo", "eclair")
         put(DishKind.CANDY, "candy", "truffle", "bonbon", "praline", "toffee", "brittle", "caramel", "marshmallow", "lollipop", "ball",
             "bite", "drop", "divinity", "nougat", "marzipan", "buckeye", "cluster", "lolly", "delight", "gumdrop", "mint", "pop",
-            "turtle", "haystack", "chew", "taffy", "halva", "halwa", "barfi", "burfi", "ladoo", "laddu", "brigadeiro", "date", "energy")
+            "turtle", "haystack", "chew", "taffy", "profiterole", "puff", "halva", "halwa", "barfi", "burfi", "ladoo", "laddu", "brigadeiro", "date", "energy")
         put(DishKind.CAKE, "cake", "cheesecake", "torte", "gateau", "tiramisu", "pavlova", "roulade", "lamington", "bundt", "kuchen",
             "baba", "savarin", "charlotte", "sponge", "genoise", "dacquoise", "yum", "velvet", "tres", "leches", "angel")
         put(DishKind.CUPCAKE, "cupcake", "muffin", "scone", "popover", "friand", "cakelet")
         put(DishKind.PIE, "pie", "tart", "tartlet", "galette", "cobbler", "crumble", "strudel", "turnover", "crostata", "clafoutis",
             "clafouti", "pastry", "pastrie", "danish", "kolache", "kolacky", "pasty", "empanada", "betty", "buckle", "slump", "dumpling",
-            "crisp", "pandowdy", "tarte", "tatin", "frangipane", "puff", "eclair", "profiterole", "cannoli", "pithivier")
+            "crisp", "pandowdy", "tarte", "tatin", "frangipane", "cannoli", "pithivier")
         put(DishKind.DESSERT, "pudding", "mousse", "parfait", "trifle", "custard", "sorbet", "gelato", "ice", "sundae", "fool", "posset",
             "brulee", "flan", "syllabub", "granita", "semifreddo", "sherbet", "sherbert", "cotta", "mess", "jello", "souffle", "dessert",
             "zabaglione", "creme", "cream", "kulfi", "affogato", "junket", "blancmange", "yogurt", "smoothie", "compote", "arequipe")
@@ -285,7 +301,7 @@ object DishPlanner {
         put(DishKind.BAKE, "bake", "casserole", "strata")
     }
     private val NOODLE_WORDS = setOf("pasta", "spaghetti", "noodle", "linguine", "fettuccine", "fettucine", "penne", "macaroni", "mac",
-        "lo", "mein", "carbonara", "alfredo", "rigatoni", "fusilli", "tagliatelle", "ravioli", "tortellini", "gnocchi", "orzo", "udon", "soba", "pad")
+        "lo", "mein", "carbonara", "alfredo", "rigatoni", "fusilli", "tagliatelle", "ravioli", "tortellini", "gnocchi", "gnocci", "orzo", "udon", "soba", "pad")
     private val GRAIN_WORDS = setOf("rice", "risotto", "pilaf", "pilau", "paella", "oatmeal", "porridge", "quinoa", "couscous", "bowl",
         "granola", "biryani", "congee", "polenta", "grits", "bulgur", "muesli", "kedgeree")
     private val EGG_WORDS = setOf("omelet", "omelette", "frittata", "scrambled", "shakshuka", "egg")
