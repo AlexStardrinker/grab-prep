@@ -20,12 +20,15 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RECIPES_DB = ROOT / "app/src/main/assets/recipes.db"
 APP_DB = ROOT / "app/src/main/assets/descriptions.db"
+DROPPED = HERE.parent / "dropped.tsv"
 # Aim for about 150 characters (what was asked for); these are the hard limits.
 LENGTHS = {"English": (100, 190), "German": (100, 220)}
 
 
 def read() -> dict[int, tuple[str, str]]:
     ids = {r[0] for r in sqlite3.connect(RECIPES_DB).execute("SELECT id FROM recipe")}
+    # Recipes left out of the app: their lines stay here and are skipped when packing.
+    dropped = {int(l.split("	")[0]) for l in DROPPED.read_text(encoding="utf-8").splitlines()[1:] if l}
     out: dict[int, tuple[str, str]] = {}
     errors = []
     for path in sorted(HERE.glob("*.tsv")):
@@ -38,6 +41,8 @@ def read() -> dict[int, tuple[str, str]]:
                 errors.append(f"{at}: expected id<TAB>English<TAB>German")
                 continue
             rid = int(parts[0])
+            if rid in dropped:
+                continue
             if rid not in ids:
                 errors.append(f"{at}: no recipe {rid}")
             if rid in out:
@@ -74,7 +79,7 @@ def show(where: str, args: tuple) -> None:
 
 
 def todo(count: int) -> None:
-    """Breakfasts, lunches and drinks first (all kept when the app was cut to 10,000), then the rest."""
+    """Breakfasts, lunches and drinks first, then the rest."""
     done = set(read())
     con = sqlite3.connect(RECIPES_DB)
     first = "(meal IN ('breakfast', 'drink') OR lunch = 1)"
