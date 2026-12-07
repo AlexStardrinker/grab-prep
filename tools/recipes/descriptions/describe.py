@@ -73,8 +73,8 @@ def show(where: str, args: tuple) -> None:
     sql = f"SELECT id, title, foods, minutes, steps FROM recipe WHERE {where} ORDER BY id"
     for rid, title, foods, minutes, steps in sqlite3.connect(RECIPES_DB).execute(sql, args):
         text = " ".join(steps.split())
-        if len(text) > 260:
-            text = text[:170] + " … " + text[-80:]
+        if len(text) > 160:
+            text = text[:110] + " … " + text[-50:]
         print(f"{rid} {title} [{foods.replace('|', ', ')}] {minutes or '?'}m: {text}")
 
 
