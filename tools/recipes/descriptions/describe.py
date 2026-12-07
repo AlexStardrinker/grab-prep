@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RECIPES_DB = ROOT / "app/src/main/assets/recipes.db"
 APP_DB = ROOT / "app/src/main/assets/descriptions.db"
-LENGTHS = {"English": (80, 190), "German": (80, 220)}
+# Aim for about 150 characters (what was asked for); these are the hard limits.
+LENGTHS = {"English": (100, 190), "German": (100, 220)}
 
 
 def read() -> dict[int, tuple[str, str]]:
