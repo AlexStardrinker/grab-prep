@@ -153,6 +153,8 @@ class RecipesViewModel(
     private val typed = MutableStateFlow("")
 
     private class Ranked(
+        /** The search these matches answer. */
+        val query: String,
         val kitchen: List<String>,
         val matches: List<RecipeMatch>,
         val cookableNow: Int,
@@ -219,6 +221,7 @@ class RecipesViewModel(
         // A search covers all the free recipes; a meal's list only that meal's one.
         val free = if (c.searching) picks.values else listOfNotNull(c.meal.freeSlot?.let(picks::get))
         Ranked(
+            query = c.query,
             kitchen = kitchen,
             matches = matches,
             cookableNow = KitchenInsights.cookableNow(matches),
@@ -247,7 +250,8 @@ class RecipesViewModel(
         val limited = FreeTier.limit(r.matches, r.free, unlocked) { it.recipe.id }
         val shown = limited.visible.take(c.shownLimit)
         RecipesUiState(
-            controls = c,
+            // Until a new search is ready, keep the heading that goes with the list on screen.
+            controls = c.copy(query = r.query),
             kitchenFoods = r.kitchen,
             daily = daily,
             cookableNow = r.cookableNow,
