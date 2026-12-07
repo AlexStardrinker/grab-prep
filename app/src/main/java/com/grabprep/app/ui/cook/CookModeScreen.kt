@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,10 +44,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.grabprep.app.GrabPrepApp
+import com.grabprep.app.data.recipes.RecipeCatalog
+import com.grabprep.app.data.recipes.RecipeDetail
+import com.grabprep.app.ui.art.ArtResources
+import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.theme.Palette
 import com.grabprep.matching.StepTimers
 import kotlinx.coroutines.Dispatchers
@@ -68,8 +76,14 @@ private val InkSoft = Palette.Eggshell.copy(alpha = 0.7f)
 @Composable
 fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val app = LocalContext.current.applicationContext as GrabPrepApp
-    val steps by produceState<List<String>?>(null, recipeId) {
-        value = withContext(Dispatchers.IO) { app.bundledRecipes.detail(recipeId)?.steps.orEmpty() }
+    val detail by produceState<RecipeDetail?>(null, recipeId) {
+        value = withContext(Dispatchers.IO) { app.bundledRecipes.detail(recipeId) }
+            ?: RecipeDetail(id = recipeId, title = "", foods = emptyList(), ingredients = emptyList(), steps = emptyList())
+    }
+    val catalog by produceState<RecipeCatalog?>(null) { value = app.recipeCatalog.await() }
+    val stepFoods = remember(detail, catalog) {
+        val d = detail ?: return@remember null
+        catalog?.stepFoodsOf(d) { it in ArtResources.foods }
     }
     val view = LocalView.current
     DisposableEffect(view) {
@@ -82,18 +96,18 @@ fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = M
             .background(Palette.AubergineNight)
             .safeDrawingPadding(),
     ) {
-        val s = steps
+        val s = detail?.steps
         when {
             s == null -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.Saffron)
             s.isEmpty() -> Text("This recipe has no steps.", color = Ink, modifier = Modifier.align(Alignment.Center))
-            else -> CookSteps(s, onClose)
+            else -> CookSteps(s, stepFoods, onClose)
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CookSteps(steps: List<String>, onClose: () -> Unit) {
+private fun CookSteps(steps: List<String>, stepFoods: List<List<String>>?, onClose: () -> Unit) {
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     val timers = remember { mutableStateMapOf<String, CookTimer>() }
@@ -138,6 +152,7 @@ private fun CookSteps(steps: List<String>, onClose: () -> Unit) {
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.headlineSmall,
                 )
+                stepFoods?.getOrNull(page)?.takeIf { it.isNotEmpty() }?.let { CookStepFoods(it) }
                 StepTimers.find(steps[page]).forEachIndexed { index, seconds ->
                     val key = "$page-$index"
                     val timer = timers[key] ?: CookTimer(seconds)
@@ -172,6 +187,30 @@ private fun CookSteps(steps: List<String>, onClose: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Palette.Aubergine),
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
             ) { Text(if (last) "Done, enjoy!" else "Next step", style = MaterialTheme.typography.titleMedium) }
+        }
+    }
+}
+
+/** The foods this step uses, as pictures with their names, so you can grab them before you start. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CookStepFoods(foods: List<String>) {
+    FlowRow(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "Uses " + foods.joinToString(", ") },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        foods.forEach { food ->
+            Row(
+                Modifier
+                    .background(Palette.Eggshell, MaterialTheme.shapes.small)
+                    .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FoodPicture(food, size = 36.dp)
+                Text(food, style = MaterialTheme.typography.titleMedium, color = Palette.Aubergine)
+            }
         }
     }
 }
