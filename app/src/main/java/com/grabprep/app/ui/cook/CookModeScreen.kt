@@ -113,7 +113,7 @@ fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = M
     Box(
         modifier
             .fillMaxSize()
-            .background(Palette.AubergineNight)
+            .background(Palette.Charcoal)
             .safeDrawingPadding(),
     ) {
         val s = detail?.steps
