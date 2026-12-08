@@ -29,13 +29,11 @@ data class MealTime(val day: Long, val slot: MealSlot) {
 }
 
 /**
- * The meal of the day: one of the best matches for this time of day, a different one each day.
- * Nothing is saved: the same day, time and kitchen always give the same dish.
+ * The meal of the day, for this time of day. It is always a dish needing nothing the kitchen lacks;
+ * only when there is none, the dish using the most of the kitchen. A different one each day when
+ * there are several. Nothing is saved: the same day, time and kitchen always give the same dish.
  */
 object DailyPick {
-    /** Enough for a week without a repeat, even when little is ready to cook. */
-    private const val MIN_CHOICES = 7
-
     /** Not so many that the pick stops being a good match. */
     private const val MAX_CHOICES = 14
 
@@ -47,16 +45,26 @@ object DailyPick {
 
     /** [ranked] is the whole collection as [RecipeMatcher.rank] orders it for this kitchen. */
     fun pick(ranked: List<RecipeMatch>, time: MealTime): RecipeMatch? {
-        // A side dish isn't a meal. Dishes needing nothing go first, then ready ones; within each, those using more of the kitchen.
-        val fitting = ranked
-            .filter { time.slot.filter.accepts(it.recipe) && it.recipe.meal != MealType.SIDE && !HOLIDAY.containsMatchIn(it.recipe.title) }
-            .sortedWith(
-                compareByDescending<RecipeMatch> { it.missing.isEmpty() }
-                    .thenByDescending { it.readyToCook }
-                    .thenByDescending { it.usedCount },
-            )
-        if (fitting.isEmpty()) return null
-        val choices = fitting.count { it.missing.isEmpty() }.coerceIn(MIN_CHOICES, MAX_CHOICES).coerceAtMost(fitting.size)
-        return fitting[Math.floorMod(time.day, choices.toLong()).toInt()]
+        val fitting = ranked.filter { time.slot.filter.accepts(it.recipe) }
+        val complete = fitting.filter { it.missing.isEmpty() }
+        val choices = if (complete.isNotEmpty()) {
+            usualDishes(complete).sortedByDescending { it.usedCount }.take(MAX_CHOICES)
+        } else {
+            mostIngredients(usualDishes(fitting))
+        }
+        if (choices.isEmpty()) return null
+        return choices[Math.floorMod(time.day, choices.size.toLong()).toInt()]
+    }
+
+    /** Leaves out side dishes (not a meal) and holiday dishes, unless nothing else is left. */
+    private fun usualDishes(matches: List<RecipeMatch>): List<RecipeMatch> =
+        matches.filter { it.recipe.meal != MealType.SIDE && !HOLIDAY.containsMatchIn(it.recipe.title) }.ifEmpty { matches }
+
+    /** The dishes using the most of the kitchen; among those, the ones needing the least. */
+    private fun mostIngredients(matches: List<RecipeMatch>): List<RecipeMatch> {
+        val most = matches.maxOfOrNull { it.usedCount } ?: return emptyList()
+        val using = matches.filter { it.usedCount == most }
+        val least = using.minOf { it.missingCount }
+        return using.filter { it.missingCount == least }.take(MAX_CHOICES)
     }
 }
