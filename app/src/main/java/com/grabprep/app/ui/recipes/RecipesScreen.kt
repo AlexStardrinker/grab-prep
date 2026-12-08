@@ -201,7 +201,7 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
     val searching = state.controls.searching
     val t = rememberTexts()
     val names = LocalFoodNames.current
-    // Set when a free user taps a recipe that needs the unlock.
+    // Set when a free user taps a recipe that needs the unlock, or the unlock button under the list.
     var offerUnlock by rememberSaveable { mutableStateOf(false) }
     val unlocked = state.unlockStatus == UnlockStatus.Unlocked
     if (offerUnlock && !unlocked) {
@@ -293,7 +293,7 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
             item(key = "pending") { PendingCard(Modifier.padding(horizontal = 16.dp)) }
         } else if (state.hiddenCount > 0) {
             item(key = "unlock") {
-                UnlockCard(hiddenRecipesText(t, state.hiddenCount, state.controls.hiddenText), state.price, actions.onBuy, actions.onRestore, Modifier.padding(horizontal = 16.dp))
+                UnlockCard(hiddenRecipesText(t, state.hiddenCount, state.controls.hiddenText), state.price, { offerUnlock = true }, actions.onRestore, Modifier.padding(horizontal = 16.dp))
             }
         }
         state.buyOneThing?.let { buy ->
@@ -386,7 +386,7 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
     }
 }
 
-/** The unlock offer shown when a free user taps a locked recipe. */
+/** The unlock offer shown when a free user taps a locked recipe or the unlock button. */
 @Composable
 private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
     val pending = state.unlockStatus == UnlockStatus.Pending
@@ -547,7 +547,7 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
 private fun UnlockCard(
     title: String,
     price: String?,
-    onBuy: () -> Unit,
+    onOffer: () -> Unit,
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -563,7 +563,7 @@ private fun UnlockCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(rememberTexts(), price)) }
+            Button(onClick = onOffer, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(rememberTexts(), price)) }
             TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.restore))
             }
