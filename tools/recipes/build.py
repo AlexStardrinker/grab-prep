@@ -17,6 +17,7 @@ import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clean_line import clean, is_section_header  # noqa: E402
+from clean_steps import clean_steps  # noqa: E402
 from vocab import Vocab, norm, DROP  # noqa: E402
 from enrich import enrich_db  # noqa: E402
 from dedupe import dedupe  # noqa: E402
@@ -238,6 +239,8 @@ def build(raw_dir: str, out_path: str):
     # Ids are given before leaving recipes out, so translations and saved recipes keep pointing at the same dish.
     skip = left_out()
     numbered = [(i, *r) for i, r in enumerate(rows, 1) if r[3] not in skip]
+    # Cleaned after choosing and numbering, so the cleaning never changes which recipes get which id.
+    numbered = [(*r[:-1], clean_steps(r[-1]) if len(clean_steps(r[-1])) >= 40 else r[-1]) for r in numbered]
     stats["left_out"] = len(rows) - len(numbered)
     rows = [r[1:] for r in numbered]
     db.executemany(

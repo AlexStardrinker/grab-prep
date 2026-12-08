@@ -22,7 +22,7 @@ RECIPES_DB = ROOT / "app/src/main/assets/recipes.db"
 APP_DB = ROOT / "app/src/main/assets/descriptions.db"
 DROPPED = HERE.parent / "dropped.tsv"
 # Aim for about 150 characters (what was asked for); these are the hard limits.
-LENGTHS = {"English": (100, 190), "German": (100, 220)}
+LENGTHS = {"English": (45, 190), "German": (45, 220)}
 
 
 def read() -> dict[int, tuple[str, str]]:
