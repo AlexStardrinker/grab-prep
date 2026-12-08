@@ -1,6 +1,6 @@
 package com.grabprep.app.billing
 
-import com.grabprep.matching.MealSlot
+import com.grabprep.app.billing.FreeTier.Category
 import com.grabprep.matching.MealType
 import com.grabprep.matching.Recipe
 import com.grabprep.matching.RecipeIngredient
@@ -12,30 +12,41 @@ class FreeTierTest {
     private fun recipe(id: String, meal: MealType = MealType.MAIN, lunch: Boolean = false) =
         Recipe(id, id, listOf(RecipeIngredient("eggs")), meal = meal, lunch = lunch)
 
-    private fun picks(vararg recipes: Recipe) = FreeTier.picks(RecipeMatcher(recipes.toList()).rank(listOf("eggs")))
+    private fun picks(recipes: List<Recipe>) = FreeTier.picks(RecipeMatcher(recipes).rank(listOf("eggs")))
 
     @Test
-    fun oneFreeRecipeForEachMeal() {
-        val picks = picks(
-            recipe("a roast"), recipe("b stew"),
-            recipe("c sandwich", lunch = true), recipe("d wrap", lunch = true),
-            recipe("e omelette", MealType.BREAKFAST), recipe("f porridge", MealType.BREAKFAST),
-            recipe("g cake", MealType.SWEET),
+    fun threeFreeRecipesInEachCategory() {
+        fun four(name: String, meal: MealType = MealType.MAIN, lunch: Boolean = false) =
+            (1..4).map { recipe("$name$it", meal, lunch) }
+        fun three(name: String) = (1..3).map { "$name$it" }
+        val all = four("a roast") + four("b sandwich", lunch = true) + four("c omelette", MealType.BREAKFAST) +
+            four("d cake", MealType.SWEET) + four("e juice", MealType.DRINK) + four("f sauce", MealType.BASICS)
+        assertEquals(
+            mapOf(
+                Category.DINNER to three("a roast"),
+                Category.LUNCH to three("b sandwich"),
+                Category.BREAKFAST to three("c omelette"),
+                Category.SWEET to three("d cake"),
+                Category.DRINKS to three("e juice"),
+                Category.BASICS to three("f sauce"),
+            ),
+            picks(all),
         )
-        assertEquals(mapOf(MealSlot.DINNER to "a roast", MealSlot.LUNCH to "c sandwich", MealSlot.BREAKFAST to "e omelette"), picks)
     }
 
     @Test
     fun lunchAndDinnerAreDifferentRecipes() {
-        val picks = picks(recipe("a sandwich", lunch = true), recipe("b salad", lunch = true))
-        assertEquals("a sandwich", picks[MealSlot.DINNER])
-        assertEquals("b salad", picks[MealSlot.LUNCH])
+        val picks = picks((1..5).map { recipe("sandwich$it", lunch = true) })
+        assertEquals(listOf("sandwich1", "sandwich2", "sandwich3"), picks[Category.DINNER])
+        assertEquals(listOf("sandwich4", "sandwich5"), picks[Category.LUNCH])
     }
 
     @Test
-    fun aSideDishOnlyWhenThereIsNoMeal() {
-        assertEquals("b roast", picks(recipe("a slaw", MealType.SIDE), recipe("b roast"))[MealSlot.DINNER])
-        assertEquals("a slaw", picks(recipe("a slaw", MealType.SIDE))[MealSlot.DINNER])
+    fun sideDishesOnlyFillTheGaps() {
+        val picks = picks(
+            listOf(recipe("a slaw", MealType.SIDE), recipe("b rice", MealType.SIDE), recipe("c roast"), recipe("d stew")),
+        )
+        assertEquals(listOf("c roast", "d stew", "a slaw"), picks[Category.DINNER])
     }
 
     @Test

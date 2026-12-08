@@ -87,13 +87,14 @@ enum class MealChip(
     ),
 }
 
-/** The meal this chip has a free recipe for; sweets, drinks and sauces have none. */
-private val MealChip.freeSlot: MealSlot?
+private val MealChip.freeCategory: FreeTier.Category
     get() = when (this) {
-        MealChip.Dinner -> MealSlot.DINNER
-        MealChip.Lunch -> MealSlot.LUNCH
-        MealChip.Breakfast -> MealSlot.BREAKFAST
-        MealChip.Sweet, MealChip.Drinks, MealChip.Basics -> null
+        MealChip.Dinner -> FreeTier.Category.DINNER
+        MealChip.Lunch -> FreeTier.Category.LUNCH
+        MealChip.Breakfast -> FreeTier.Category.BREAKFAST
+        MealChip.Sweet -> FreeTier.Category.SWEET
+        MealChip.Drinks -> FreeTier.Category.DRINKS
+        MealChip.Basics -> FreeTier.Category.BASICS
     }
 
 /** What the user has picked above the list. */
@@ -222,8 +223,8 @@ class RecipesViewModel(
             ranked.filter { filter.accepts(it.recipe) }
         }
         val picks = FreeTier.picks(base)
-        // Any of the free recipes opens from a search; a meal's list shows only that meal's one.
-        val free = if (c.searching) picks.values else listOfNotNull(c.meal.freeSlot?.let(picks::get))
+        // Any of the free recipes opens from a search; a meal's list shows only that meal's ones.
+        val free = if (c.searching) picks.values.flatten() else picks.getValue(c.meal.freeCategory)
         Ranked(
             query = c.query,
             kitchen = kitchen,
