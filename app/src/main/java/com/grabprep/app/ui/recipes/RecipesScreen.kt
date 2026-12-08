@@ -82,6 +82,7 @@ import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.ScreenTitle
+import com.grabprep.app.ui.components.SkeletonCard
 import com.grabprep.app.ui.components.SkeletonRecipeList
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.BuyOneThing
@@ -201,8 +202,10 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // Nothing found yet only means "nothing" once every recipe is in.
+        val stillLooking = !state.complete && matches.isEmpty() && state.hiddenCount == 0
         if (searching) {
-            item(key = "search-summary") {
+            if (!stillLooking) item(key = "search-summary") {
                 Text(
                     searchSummary(t, matches.size + state.notShownCount + state.hiddenCount, state.controls.query),
                     style = MaterialTheme.typography.titleMedium,
@@ -210,7 +213,11 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
                 )
             }
         } else {
-            state.daily?.let { daily ->
+            val daily = state.daily
+            if (state.dailyPending) {
+                // Holds the card's place, so it doesn't arrive above what is being looked at.
+                item(key = "daily") { SkeletonCard(Modifier.padding(horizontal = 16.dp)) }
+            } else if (daily != null) {
                 item(key = "daily") {
                     DailyCard(
                         daily,
@@ -226,7 +233,9 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
         if (notice != null) {
             item(key = "notice") { NoticeCard(stringResource(notice), actions.onDismissNotice, Modifier.padding(horizontal = 16.dp)) }
         }
-        if (searching && matches.isEmpty() && state.hiddenCount == 0) {
+        if (stillLooking) {
+            item(key = "loading") { SkeletonRecipeList(rows = 3) }
+        } else if (searching && matches.isEmpty() && state.hiddenCount == 0) {
             item(key = "empty-search") {
                 EmptyState(
                     icon = R.drawable.ic_search,

@@ -28,7 +28,6 @@ import com.grabprep.matching.RecipeFilter
 import com.grabprep.matching.RecipeMatch
 import com.grabprep.matching.RecipeSearch
 import java.time.LocalDateTime
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -123,8 +122,12 @@ data class DailyDish(val slot: MealSlot, val match: RecipeMatch)
 
 /** What Cook tonight shows: the matches this user can see, the summary, and the unlock offer if any. */
 data class RecipesUiState(
-    /** False until the recipe collection has loaded (a fraction of a second after launch). */
+    /** False until the first recipes have loaded (a fraction of a second after launch). */
     val loaded: Boolean = true,
+    /** False while more recipes are still coming in; the lists and counts grow until then. */
+    val complete: Boolean = true,
+    /** True while the meal of the day waits for the whole collection. */
+    val dailyPending: Boolean = false,
     val controls: CookControls = CookControls(),
     val kitchenFoods: List<String> = emptyList(),
     val daily: DailyDish? = null,
@@ -148,7 +151,7 @@ data class RecipesUiState(
 @OptIn(FlowPreview::class)
 class RecipesViewModel(
     pantryRepository: PantryRepository,
-    catalog: Deferred<RecipeCatalog>,
+    catalog: StateFlow<RecipeCatalog?>,
     private val billing: BillingRepository,
 ) : ViewModel() {
     private val controls = MutableStateFlow(CookControls())
@@ -165,9 +168,14 @@ class RecipesViewModel(
         val searched: Boolean,
         /** The recipes a free user can see in a meal's list and open from a search. */
         val free: Collection<String>,
+        val complete: Boolean,
     )
 
+    private class Daily(val pending: Boolean, val dish: DailyDish?)
+
     private data class RankKey(
+        /** Each batch of recipes brings a new catalog, which has to be ranked again. */
+        val catalog: RecipeCatalog,
         val kitchen: List<String>,
         val avoid: List<String>,
         val useUp: String?,
@@ -181,18 +189,18 @@ class RecipesViewModel(
     private val everydayRank = LastResult<RankKey, List<RecipeMatch>>()
     private val otherRank = LastResult<RankKey, List<RecipeMatch>>()
 
-    private fun rank(catalog: RecipeCatalog, key: RankKey): List<RecipeMatch> {
+    private fun rank(key: RankKey): List<RecipeMatch> {
         val cache = if (key.useUp == null && key.hideUnused) everydayRank else otherRank
         return cache.get(key) {
             val options = MatchOptions(hideRecipesUsingNothing = key.hideUnused)
-            catalog.matcher.rank(key.kitchen, options, useUp = key.useUp, avoid = key.avoid)
+            key.catalog.matcher.rank(key.kitchen, options, useUp = key.useUp, avoid = key.avoid)
         }
     }
 
     private val ranked = combine(
         pantryRepository.items,
         pantryRepository.avoided,
-        flow { emit(catalog.await()) },
+        catalog.filterNotNull(),
         // "Show more" only shows more of the same list, so it doesn't rank again.
         controls.map { it.copy(shownLimit = PAGE) }.distinctUntilChanged(),
     ) { items, avoided, catalog, c ->
@@ -204,12 +212,12 @@ class RecipesViewModel(
         val filter = RecipeFilter(meals = c.meal.meals, lunchOnly = c.meal.lunchOnly, maxMinutes = if (c.quick) QUICK_MINUTES else null)
         // The kitchen's matches without "quick" or "use this up": the free recipes come from these.
         val base: List<RecipeMatch>
-        fun everyday() = rank(catalog, RankKey(kitchen, avoid, useUp = null, hideUnused = true))
+        fun everyday() = rank(RankKey(catalog, kitchen, avoid, useUp = null, hideUnused = true))
         val matches = if (c.searching) {
             // A search looks through every recipe, whatever the meal chip, ranked by what you have,
             // with recipes named after the search first.
             val words = RecipeSearch.words(foodNames.toEnglishQuery(c.query))
-            val all = rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = false))
+            val all = rank(RankKey(catalog, kitchen, avoid, useUp, hideUnused = false))
             base = if (useUp == null) all.filter { it.usedCount > 0 } else everyday()
             all.filter {
                 (!c.quick || (it.recipe.minutes ?: Int.MAX_VALUE) <= QUICK_MINUTES) &&
@@ -217,7 +225,7 @@ class RecipesViewModel(
             }
                 .sortedByDescending { RecipeSearch.titleHit(it.recipe, words) || recipeTexts.titleMatches(it.recipe, c.query) }
         } else {
-            val ranked = rank(catalog, RankKey(kitchen, avoid, useUp, hideUnused = true))
+            val ranked = rank(RankKey(catalog, kitchen, avoid, useUp, hideUnused = true))
             base = if (useUp == null) ranked else everyday()
             ranked.filter { filter.accepts(it.recipe) }
         }
@@ -232,6 +240,7 @@ class RecipesViewModel(
             buy = if (useUp == null) KitchenInsights.buyOneThing(matches, catalog.matcher.foodNormalizer) else null,
             searched = c.searching,
             free = free,
+            complete = catalog.complete,
         )
     }.flowOn(Dispatchers.Default)
 
@@ -241,13 +250,15 @@ class RecipesViewModel(
     private val daily = combine(
         pantryRepository.items,
         pantryRepository.avoided,
-        flow { emit(catalog.await()) },
+        catalog.filterNotNull(),
         mealTime,
     ) { items, avoided, catalog, time ->
+        // Picked once everything is in, so the suggestion doesn't change while it is being read.
+        if (!catalog.complete) return@combine Daily(pending = true, dish = null)
         val kitchen = items.filterNot { it.ranOut }.map { it.name }
         // Usually the same ranking the list below needs, so the two share it.
-        val ranked = rank(catalog, RankKey(kitchen, avoided.map { it.name }, useUp = null, hideUnused = true))
-        DailyPick.pick(ranked, time)?.let { DailyDish(time.slot, it) }
+        val ranked = rank(RankKey(catalog, kitchen, avoided.map { it.name }, useUp = null, hideUnused = true))
+        Daily(pending = false, dish = DailyPick.pick(ranked, time)?.let { DailyDish(time.slot, it) })
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<RecipesUiState> = combine(ranked, daily, controls, billing.status, billing.price) { r, daily, c, status, price ->
@@ -258,7 +269,10 @@ class RecipesViewModel(
             // Until a new search is ready, keep the heading that goes with the list on screen.
             controls = c.copy(query = r.query),
             kitchenFoods = r.kitchen,
-            daily = daily,
+            daily = daily.dish,
+            // The list may be complete a moment before the pick is.
+            dailyPending = daily.pending,
+            complete = r.complete,
             cookableNow = r.cookableNow,
             matches = shown,
             locked = if (unlocked) emptySet() else shown.map { it.recipe.id }.filterNot { it in r.free }.toSet(),

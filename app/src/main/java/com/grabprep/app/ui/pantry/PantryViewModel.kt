@@ -14,12 +14,12 @@ import com.grabprep.app.i18n.FoodNames
 import com.grabprep.matching.IngredientSearch
 import com.grabprep.matching.Shelf
 import com.grabprep.matching.Shelves
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -35,7 +35,7 @@ data class KitchenUiState(
 
 class PantryViewModel(
     private val repository: PantryRepository,
-    catalog: Deferred<RecipeCatalog>,
+    private val catalog: StateFlow<RecipeCatalog?>,
     /** Food names in the app's language; typed names are stored in English so recipes match. */
     private val foodNames: () -> FoodNames = { FoodNames.English },
 ) : ViewModel() {
@@ -50,17 +50,14 @@ class PantryViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), KitchenUiState())
 
-    /** Null until the recipe collection has loaded (a fraction of a second after launch). */
-    private val loadedCatalog: StateFlow<RecipeCatalog?> = flow { emit(catalog.await()) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    private val search: StateFlow<IngredientSearch?> = flow { emit(catalog.await().search) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    /** Type-ahead in the app's language. */
-    private fun typeAhead(): IngredientSearch? = loadedCatalog.value?.searchIn(foodNames())
+    /** Type-ahead in the app's language, over the recipes loaded so far. */
+    private fun typeAhead(): IngredientSearch? = catalog.value?.searchIn(foodNames())
 
     /** One-tap foods to add: the ones most recipes use, minus what's already on the door. */
-    val quickPicks: StateFlow<List<String>> = combine(repository.items, search.filterNotNull()) { items, search ->
+    // From the whole collection only, so the buttons don't move around under a finger while it loads.
+    private val search = catalog.filterNotNull().filter { it.complete }.map { it.search }
+
+    val quickPicks: StateFlow<List<String>> = combine(repository.items, search) { items, search ->
         search.quickPicks(limit = QUICK_PICK_COUNT, exclude = items.map { it.name })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

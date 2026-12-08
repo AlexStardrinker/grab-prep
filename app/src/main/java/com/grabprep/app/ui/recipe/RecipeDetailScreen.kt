@@ -42,7 +42,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.R
 import com.grabprep.app.data.recipes.IngredientLine
-import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
 import com.grabprep.app.i18n.LocalFoodNames
 import com.grabprep.app.i18n.LocalRecipeTexts
@@ -88,9 +87,7 @@ fun RecipeDetailScreen(
             } ?: DetailState.NotFound
         }
     }
-    val catalog by produceState<RecipeCatalog?>(null) {
-        value = app.recipeCatalog.await()
-    }
+    val catalog by app.recipeCatalog.collectAsStateWithLifecycle()
     val items by app.pantryRepository.items.collectAsStateWithLifecycle(initialValue = emptyList())
     val saved by app.savedRecipes.ids.collectAsStateWithLifecycle()
     val isSaved = recipeId in saved
