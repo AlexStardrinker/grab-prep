@@ -1,5 +1,7 @@
 package com.grabprep.matching
 
+import java.util.concurrent.ConcurrentHashMap
+
 /**
  * Turns an ingredient name into a comparison key, so "Tomatoes", "fresh tomato" and "tomato"
  * all match, and "scallions" matches "green onion".
@@ -10,7 +12,12 @@ package com.grabprep.matching
 class IngredientNormalizer(
     private val aliases: Map<String, String> = DEFAULT_ALIASES,
 ) {
-    fun key(raw: String): String {
+    // The same few thousand food names come up over and over, and working out a key is slow.
+    private val keys = ConcurrentHashMap<String, String>()
+
+    fun key(raw: String): String = keys[raw] ?: computeKey(raw).also { keys[raw] = it }
+
+    private fun computeKey(raw: String): String {
         val words = raw.lowercase()
             .replace('-', ' ')
             .replace(NON_LETTERS, " ")

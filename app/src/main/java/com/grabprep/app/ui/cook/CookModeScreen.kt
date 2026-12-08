@@ -51,8 +51,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabprep.app.GrabPrepApp
-import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
 import com.grabprep.app.R
 import com.grabprep.app.i18n.LocalFoodNames
@@ -87,7 +87,7 @@ fun CookModeScreen(recipeId: String, onClose: () -> Unit, modifier: Modifier = M
         value = withContext(Dispatchers.IO) { app.bundledRecipes.detail(recipeId)?.let(recipeTexts::detail) }
             ?: RecipeDetail(id = recipeId, title = "", foods = emptyList(), ingredients = emptyList(), steps = emptyList())
     }
-    val catalog by produceState<RecipeCatalog?>(null) { value = app.recipeCatalog.await() }
+    val catalog by app.recipeCatalog.collectAsStateWithLifecycle()
     val stepFoods = remember(detail, catalog) {
         val d = detail ?: return@remember null
         catalog?.stepFoodsOf(d) { it in ArtResources.foods }

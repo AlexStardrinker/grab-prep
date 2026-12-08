@@ -49,6 +49,14 @@ fun SkeletonRecipeList(modifier: Modifier = Modifier, rows: Int = 6) {
     }
 }
 
+/** One big card, where the meal of the day will be. */
+@Composable
+fun SkeletonCard(modifier: Modifier = Modifier) {
+    Pulsing(modifier, spacing = 0.dp, fill = false) {
+        Block(Modifier.fillMaxWidth().height(128.dp), MaterialTheme.shapes.large)
+    }
+}
+
 /** The recipe page's shape: picture, title, then lines of text. */
 @Composable
 fun SkeletonRecipePage(modifier: Modifier = Modifier) {
@@ -61,7 +69,7 @@ fun SkeletonRecipePage(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Pulsing(modifier: Modifier, spacing: Dp, content: @Composable () -> Unit) {
+private fun Pulsing(modifier: Modifier, spacing: Dp, fill: Boolean = true, content: @Composable () -> Unit) {
     val alpha by rememberInfiniteTransition(label = "skeleton").animateFloat(
         initialValue = 1f,
         targetValue = 0.45f,
@@ -70,7 +78,7 @@ private fun Pulsing(modifier: Modifier, spacing: Dp, content: @Composable () -> 
     )
     // progressSemantics: screen readers hear "in progress", as they did with the spinner.
     Column(
-        modifier.fillMaxSize().progressSemantics().alpha(alpha),
+        modifier.then(if (fill) Modifier.fillMaxSize() else Modifier.fillMaxWidth()).progressSemantics().alpha(alpha),
         verticalArrangement = Arrangement.spacedBy(spacing),
     ) { content() }
 }
