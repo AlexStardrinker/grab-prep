@@ -15,27 +15,30 @@ import com.grabprep.matching.Recipe
 class BundledRecipes(private val context: Context) {
     private val db: SQLiteDatabase by lazy { open() }
 
-    /** All recipes as the matcher needs them (id, title, food names), plus the alias table. */
-    fun loadCatalog(): RecipeCatalog {
-        val recipes = ArrayList<Recipe>(16_000)
-        db.rawQuery("SELECT id, title, foods, meal, minutes, step_count, lunch FROM recipe", null).use { c ->
-            while (c.moveToNext()) {
-                recipes += Recipe(
-                    id = c.getLong(0).toString(),
-                    title = c.getString(1),
-                    ingredients = RecipeRows.parseFoods(c.getString(2)),
-                    meal = MealType.fromCode(c.getString(3)),
-                    minutes = if (c.isNull(4)) null else c.getInt(4),
-                    stepCount = c.getInt(5),
-                    lunch = c.getInt(6) != 0,
-                )
-            }
-        }
+    /**
+     * All recipes as the matcher needs them (id, title, food names), plus the alias table.
+     * [onCatalog] gets a catalog of the first [FIRST_RECIPES] as soon as they are read, a bigger
+     * one after every [BATCH] more, and last the complete one. Call it off the main thread.
+     */
+    fun loadCatalog(onCatalog: (RecipeCatalog) -> Unit) {
         val aliases = HashMap<String, String>()
         db.rawQuery("SELECT alias, food FROM alias", null).use { c ->
             while (c.moveToNext()) aliases[c.getString(0)] = c.getString(1)
         }
-        return RecipeCatalog(recipes, aliases)
+        db.rawQuery("SELECT id, title, foods, meal, minutes, step_count, lunch FROM recipe", null).use { c ->
+            fun next(): Recipe? = if (!c.moveToNext()) null else Recipe(
+                id = c.getLong(0).toString(),
+                title = c.getString(1),
+                ingredients = RecipeRows.parseFoods(c.getString(2)),
+                meal = MealType.fromCode(c.getString(3)),
+                minutes = if (c.isNull(4)) null else c.getInt(4),
+                stepCount = c.getInt(5),
+                lunch = c.getInt(6) != 0,
+            )
+            readInBatches(FIRST_RECIPES, BATCH, ::next) { recipes, complete ->
+                onCatalog(RecipeCatalog(recipes, aliases, complete))
+            }
+        }
     }
 
     fun detail(id: String): RecipeDetail? {
@@ -120,5 +123,7 @@ class BundledRecipes(private val context: Context) {
         const val PREFS = "bundled_recipes"
         const val METRIC_DB = "metric.db"
         const val DESCRIPTIONS_DB = "descriptions.db"
+        const val FIRST_RECIPES = 100
+        const val BATCH = 2_500
     }
 }

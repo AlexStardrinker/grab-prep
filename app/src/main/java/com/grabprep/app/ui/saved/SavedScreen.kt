@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.R
-import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.components.ScreenTitle
@@ -49,11 +47,12 @@ import com.grabprep.matching.Recipe
 fun SavedScreen(onOpenRecipe: (String) -> Unit, onGoToCook: () -> Unit, modifier: Modifier = Modifier) {
     val app = LocalContext.current.applicationContext as GrabPrepApp
     val ids by app.savedRecipes.ids.collectAsStateWithLifecycle()
-    val catalog by produceState<RecipeCatalog?>(null) { value = app.recipeCatalog.await() }
+    val catalog by app.recipeCatalog.collectAsStateWithLifecycle()
     val recipes = catalog?.let { c -> ids.mapNotNull { c.byId[it] } }.orEmpty()
     Column(modifier) {
         ScreenTitle(stringResource(R.string.tab_saved))
-        if (catalog == null && ids.isNotEmpty()) {
+        // A saved recipe may be in a batch that hasn't been read yet.
+        if (catalog?.complete != true && recipes.size < ids.size) {
             SkeletonRecipeList(Modifier.padding(top = 4.dp), rows = minOf(ids.size, 6))
         } else if (recipes.isEmpty()) {
             EmptyState(

@@ -55,11 +55,19 @@ class DailyPickTest {
     }
 
     @Test
-    fun staysWithReadyDishesWhenThereAreEnough() {
-        val ready = (1..8).map { recipe("ready$it") }
-        val needsShopping = (1..8).map { recipe("shop$it", extra = listOf("saffron", "lobster")) }
-        val all = ranked(ready + needsShopping)
-        (1..30).forEach { assert(DailyPick.pick(all, at(it, 18))!!.readyToCook) }
+    fun onlyDishesWithEverythingWhenThereIsOne() {
+        val complete = recipe("complete")
+        val oneShort = (1..8).map { recipe("short$it", extra = listOf("rice", "onion", "saffron")) }
+        val all = RecipeMatcher(oneShort + complete).rank(listOf("eggs", "rice", "onion"))
+        (1..14).forEach { assertEquals("complete", DailyPick.pick(all, at(it, 18))?.recipe?.id) }
+    }
+
+    @Test
+    fun otherwiseTheDishWithMostIngredientsAvailable() {
+        val fewShort = recipe("one egg", extra = listOf("saffron"))
+        val mostHad = recipe("most had", extra = listOf("rice", "onion", "saffron", "lobster"))
+        val all = RecipeMatcher(listOf(fewShort, mostHad)).rank(listOf("eggs", "rice", "onion"))
+        (1..7).forEach { assertEquals("most had", DailyPick.pick(all, at(it, 18))?.recipe?.id) }
     }
 
     @Test
@@ -69,10 +77,13 @@ class DailyPickTest {
     }
 
     @Test
-    fun aSideDishIsNotAMeal() {
-        val all = ranked(listOf(recipe("slaw", MealType.SIDE, lunch = true)))
-        assertNull(DailyPick.pick(all, at(7, 12)))
-        assertNull(DailyPick.pick(all, at(7, 18)))
+    fun aSideDishOnlyWhenNothingElseFits() {
+        val slaw = recipe("slaw", MealType.SIDE)
+        assertEquals("roast", DailyPick.pick(ranked(listOf(slaw, recipe("roast"))), at(7, 18))?.recipe?.id)
+        assertEquals("slaw", DailyPick.pick(ranked(listOf(slaw)), at(7, 18))?.recipe?.id)
+        // A side with everything beats a main that needs shopping.
+        val short = recipe("roast", extra = listOf("saffron"))
+        assertEquals("slaw", DailyPick.pick(ranked(listOf(slaw, short)), at(7, 18))?.recipe?.id)
     }
 
     @Test
@@ -83,14 +94,6 @@ class DailyPickTest {
         // 14 ready dishes are all in the running, the bigger ones first.
         val firstWeek = (0L..6L).map { DailyPick.pick(all, MealTime(it, MealSlot.DINNER))!!.recipe.id }
         assert(firstWeek.all { it.startsWith("big") }) { "$firstWeek" }
-    }
-
-    @Test
-    fun needingNothingBeatsUsingMore() {
-        val complete = (1..7).map { recipe("complete$it") }
-        val oneShort = (1..7).map { recipe("short$it", extra = listOf("rice", "onion", "saffron")) }
-        val all = RecipeMatcher(oneShort + complete).rank(listOf("eggs", "rice", "onion"))
-        (1..14).forEach { assertEquals(0, DailyPick.pick(all, at(it, 18))!!.missingCount) }
     }
 
     @Test

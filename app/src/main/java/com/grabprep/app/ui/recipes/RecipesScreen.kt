@@ -68,6 +68,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import com.grabprep.app.BuildConfig
 import com.grabprep.app.R
+import com.grabprep.app.GrabPrepApp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.withFrameNanos
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.RecipeRows
@@ -82,6 +85,7 @@ import androidx.compose.ui.res.stringResource
 import com.grabprep.app.ui.components.EmptyState
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.components.ScreenTitle
+import com.grabprep.app.ui.components.SkeletonCard
 import com.grabprep.app.ui.components.SkeletonRecipeList
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.BuyOneThing
@@ -121,6 +125,14 @@ fun RecipesScreen(
     viewModel.foodNames = LocalFoodNames.current
     viewModel.recipeTexts = LocalRecipeTexts.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val app = LocalContext.current.applicationContext as GrabPrepApp
+    LaunchedEffect(state.loaded) {
+        if (!state.loaded) return@LaunchedEffect
+        // Wait for the list to be drawn, then let the rest of the recipes be read.
+        withFrameNanos {}
+        withFrameNanos {}
+        app.firstRecipesShown()
+    }
     LaunchedEffect(viewModel, lifecycle) {
         // Now, and again at the start of every minute, so an open app moves on to the next meal.
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -189,7 +201,7 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
     val searching = state.controls.searching
     val t = rememberTexts()
     val names = LocalFoodNames.current
-    // Set when a free user taps a recipe that needs the unlock.
+    // Set when a free user taps a recipe that needs the unlock, or the unlock button under the list.
     var offerUnlock by rememberSaveable { mutableStateOf(false) }
     val unlocked = state.unlockStatus == UnlockStatus.Unlocked
     if (offerUnlock && !unlocked) {
@@ -201,8 +213,10 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // Nothing found yet only means "nothing" once every recipe is in.
+        val stillLooking = !state.complete && matches.isEmpty() && state.hiddenCount == 0
         if (searching) {
-            item(key = "search-summary") {
+            if (!stillLooking) item(key = "search-summary") {
                 Text(
                     searchSummary(t, matches.size + state.notShownCount + state.hiddenCount, state.controls.query),
                     style = MaterialTheme.typography.titleMedium,
@@ -210,7 +224,11 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
                 )
             }
         } else {
-            state.daily?.let { daily ->
+            val daily = state.daily
+            if (state.dailyPending) {
+                // Holds the card's place, so it doesn't arrive above what is being looked at.
+                item(key = "daily") { SkeletonCard(Modifier.padding(horizontal = 16.dp)) }
+            } else if (daily != null) {
                 item(key = "daily") {
                     DailyCard(
                         daily,
@@ -226,7 +244,9 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
         if (notice != null) {
             item(key = "notice") { NoticeCard(stringResource(notice), actions.onDismissNotice, Modifier.padding(horizontal = 16.dp)) }
         }
-        if (searching && matches.isEmpty() && state.hiddenCount == 0) {
+        if (stillLooking) {
+            item(key = "loading") { SkeletonRecipeList(rows = 3) }
+        } else if (searching && matches.isEmpty() && state.hiddenCount == 0) {
             item(key = "empty-search") {
                 EmptyState(
                     icon = R.drawable.ic_search,
@@ -273,7 +293,7 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
             item(key = "pending") { PendingCard(Modifier.padding(horizontal = 16.dp)) }
         } else if (state.hiddenCount > 0) {
             item(key = "unlock") {
-                UnlockCard(hiddenRecipesText(t, state.hiddenCount, state.controls.hiddenText), state.price, actions.onBuy, actions.onRestore, Modifier.padding(horizontal = 16.dp))
+                UnlockCard(hiddenRecipesText(t, state.hiddenCount, state.controls.hiddenText), state.price, { offerUnlock = true }, actions.onRestore, Modifier.padding(horizontal = 16.dp))
             }
         }
         state.buyOneThing?.let { buy ->
@@ -366,7 +386,7 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
     }
 }
 
-/** The unlock offer shown when a free user taps a locked recipe. */
+/** The unlock offer shown when a free user taps a locked recipe or the unlock button. */
 @Composable
 private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
     val pending = state.unlockStatus == UnlockStatus.Pending
@@ -527,7 +547,7 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
 private fun UnlockCard(
     title: String,
     price: String?,
-    onBuy: () -> Unit,
+    onOffer: () -> Unit,
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -543,7 +563,7 @@ private fun UnlockCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(rememberTexts(), price)) }
+            Button(onClick = onOffer, modifier = Modifier.fillMaxWidth()) { Text(unlockButtonText(rememberTexts(), price)) }
             TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.restore))
             }
@@ -723,7 +743,7 @@ internal fun usesText(t: Texts, names: FoodNames, match: RecipeMatch): String =
 private fun RecipesContentPreview() {
     GrabPrepTheme {
         val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
-        val limited = FreeTier.limit(all, FreeTier.picks(all).values, unlocked = false) { it.recipe.id }
+        val limited = FreeTier.limit(all, FreeTier.picks(all).values.flatten(), unlocked = false) { it.recipe.id }
         RecipesContent(
             RecipesUiState(
                 kitchenFoods = listOf("eggs", "bread", "cheese", "tomatoes"),
