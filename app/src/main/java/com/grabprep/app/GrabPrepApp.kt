@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 import com.grabprep.app.i18n.AppLanguages
 import com.grabprep.app.i18n.FoodNames
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Holds app-wide singletons. Kept as manual wiring until the app needs a DI library. */
 class GrabPrepApp : Application() {
@@ -35,9 +37,15 @@ class GrabPrepApp : Application() {
 
     /**
      * The recipe collection (about 10,000 recipes), loaded once off the main thread. Null at first,
-     * then the first 100 recipes, then more in batches until [RecipeCatalog.complete].
+     * then the first 100 recipes, then (once those are on screen) more in batches until
+     * [RecipeCatalog.complete].
      */
     val recipeCatalog: StateFlow<RecipeCatalog?> = catalog
+
+    private val firstScreen = CountDownLatch(1)
+
+    /** Called once Cook tonight shows recipes; reading the rest would slow the app's start down. */
+    fun firstRecipesShown() = firstScreen.countDown()
 
     private var foodNamesCache: FoodNames? = null
     private var foodNamesLocale: Locale? = null
@@ -65,7 +73,13 @@ class GrabPrepApp : Application() {
             bundledRecipes.loadCatalog {
                 Log.i("Recipes", "${it.recipes.size} recipes ready after ${SystemClock.elapsedRealtime() - start} ms")
                 catalog.value = it
+                // Returns at once after the first time. The limit covers a start on another screen.
+                if (!it.complete) firstScreen.await(FIRST_SCREEN_LIMIT_S, TimeUnit.SECONDS)
             }
         }
+    }
+
+    private companion object {
+        const val FIRST_SCREEN_LIMIT_S = 5L
     }
 }

@@ -68,6 +68,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import com.grabprep.app.BuildConfig
 import com.grabprep.app.R
+import com.grabprep.app.GrabPrepApp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.withFrameNanos
 import com.grabprep.app.billing.FreeTier
 import com.grabprep.app.billing.UnlockStatus
 import com.grabprep.app.data.recipes.RecipeRows
@@ -122,6 +125,14 @@ fun RecipesScreen(
     viewModel.foodNames = LocalFoodNames.current
     viewModel.recipeTexts = LocalRecipeTexts.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val app = LocalContext.current.applicationContext as GrabPrepApp
+    LaunchedEffect(state.loaded) {
+        if (!state.loaded) return@LaunchedEffect
+        // Wait for the list to be drawn, then let the rest of the recipes be read.
+        withFrameNanos {}
+        withFrameNanos {}
+        app.firstRecipesShown()
+    }
     LaunchedEffect(viewModel, lifecycle) {
         // Now, and again at the start of every minute, so an open app moves on to the next meal.
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
