@@ -48,6 +48,7 @@ import com.grabprep.app.ui.recipe.RecipeDetailScreen
 import com.grabprep.app.ui.recipes.RecipesScreen
 import com.grabprep.app.ui.saved.SavedScreen
 import com.grabprep.app.ui.theme.GrabPrepTheme
+import com.grabprep.app.ui.tutorial.TutorialScreen
 
 class MainActivity : ComponentActivity() {
     // The language picked in settings (if any) replaces the phone's for everything this screen shows.
@@ -73,7 +74,13 @@ class MainActivity : ComponentActivity() {
             }
             CompositionLocalProvider(LocalFoodNames provides foodNames, LocalRecipeTexts provides recipeTexts) {
                 GrabPrepTheme {
-                    GrabPrepAppContent()
+                    // A short how-to the first time the app is opened.
+                    val tutorialSeen by app.tutorial.seen.collectAsState()
+                    if (tutorialSeen) {
+                        GrabPrepAppContent()
+                    } else {
+                        TutorialScreen(onDone = app.tutorial::markSeen)
+                    }
                 }
             }
         }

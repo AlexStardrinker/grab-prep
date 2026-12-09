@@ -274,4 +274,16 @@
     <string name="credits_icons">Symbole</string>
     <string name="credits_icons_body">Symbole aus Googles Material Icons, genutzt unter der %1$s.</string>
     <string name="privacy_policy">Datenschutzerklärung</string>
+    <!-- First-time tutorial -->
+    <string name="tutorial_skip">Überspringen</string>
+    <string name="tutorial_next">Weiter</string>
+    <string name="tutorial_start">Los geht\'s</string>
+    <string name="tutorial_kitchen_title">Trag ein, was du hast</string>
+    <string name="tutorial_kitchen_body">Füge unter „Meine Küche“ hinzu, was du zu Hause hast. Ist etwas aufgebraucht, tippe es an. Tippe erneut, wenn du Nachschub hast.</string>
+    <string name="tutorial_cook_title">Sieh, was du kochen kannst</string>
+    <string name="tutorial_cook_body">„Heute kochen“ zeigt Rezepte, die zu deiner Küche passen. Wähle Abendessen, Mittagessen, Frühstück, Süßes, Getränke oder Soßen.</string>
+    <string name="tutorial_daily_title">Gericht des Tages</string>
+    <string name="tutorial_daily_body">Die Karte ganz oben schlägt ein Gericht passend zur Tageszeit vor. Sie öffnet sich, sobald du die App freigeschaltet hast.</string>
+    <string name="tutorial_unlock_title">3 gratis pro Kategorie</string>
+    <string name="tutorial_unlock_body">In jeder Kategorie kochst du 3 Rezepte kostenlos. Eine Zahlung schaltet alle frei: kein Abo, kein Konto.</string>
 </resources>
