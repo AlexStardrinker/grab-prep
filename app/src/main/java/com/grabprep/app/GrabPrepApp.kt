@@ -7,6 +7,7 @@ import com.grabprep.app.billing.BillingRepository
 import com.grabprep.app.billing.UnlockCache
 import com.grabprep.app.data.GrabPrepDatabase
 import com.grabprep.app.data.PantryRepository
+import com.grabprep.app.data.Tutorial
 import com.grabprep.app.data.recipes.BundledRecipes
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.saved.SavedRecipes
@@ -30,6 +31,7 @@ class GrabPrepApp : Application() {
     val pantryRepository: PantryRepository by lazy { PantryRepository(database.pantryItemDao()) }
     val bundledRecipes: BundledRecipes by lazy { BundledRecipes(this) }
     val savedRecipes: SavedRecipes by lazy { SavedRecipes(this) }
+    val tutorial: Tutorial by lazy { Tutorial(this) }
 
     private val catalog = MutableStateFlow<RecipeCatalog?>(null)
 

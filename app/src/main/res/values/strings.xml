@@ -293,4 +293,18 @@
     <string name="credits_icons">Icons</string>
     <string name="credits_icons_body">Icons from Google\'s Material Icons, used under the %1$s.</string>
     <string name="privacy_policy">Privacy policy</string>
+    <!-- First-time tutorial -->
+    <string name="tutorial_menu_title">Tutorial</string>
+    <string name="tutorial_menu_button">Show the tutorial again</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_start">Get started</string>
+    <string name="tutorial_kitchen_title">Add what you have</string>
+    <string name="tutorial_kitchen_body">In My kitchen, add the food you have at home. When something runs out, tap it. Tap again when you buy more.</string>
+    <string name="tutorial_cook_title">See what you can cook</string>
+    <string name="tutorial_cook_body">Cook tonight shows recipes that fit your kitchen. Choose dinner, lunch, breakfast, something sweet, drinks or sauces.</string>
+    <string name="tutorial_daily_title">Meal of the day</string>
+    <string name="tutorial_daily_body">The card at the top suggests one dish for the time of day. It opens once you unlock the app.</string>
+    <string name="tutorial_unlock_title">3 free in each category</string>
+    <string name="tutorial_unlock_body">Cook 3 recipes in every category for free. One payment unlocks them all: no subscription, no account.</string>
 </resources>
