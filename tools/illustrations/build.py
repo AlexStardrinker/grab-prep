@@ -33,6 +33,8 @@ import dish_layers  # noqa: E402
 DRAWABLE = os.path.join(ROOT, "app/src/main/res/drawable")
 ART_KT = os.path.join(ROOT, "app/src/main/java/com/grabprep/app/ui/art/ArtResources.kt")
 LOOKS_KT = os.path.join(ROOT, "matching/src/main/kotlin/com/grabprep/matching/FoodLooks.kt")
+# Width of the rim drawn around every food picture, in 48-unit canvas units (half of it shows outside the shape).
+OUTLINE = 1.8
 DB = os.path.join(ROOT, "app/src/main/assets/recipes.db")
 
 # Colours of what's inside a pack, where the pack's own colour would mislead.
@@ -171,7 +173,7 @@ def write_foods(foods):
         if not is_pack(S[name]):
             toppable.add(name)
         with open(os.path.join(DRAWABLE, f"food_{slug(name)}.xml"), "w", newline="\n") as fh:
-            fh.write(to_vector(drawings[name]))
+            fh.write(to_vector(drawings[name], outline=OUTLINE))
 
     tints = measure_tints({n: S[n]()[0] for n in foods})
     tints.update({k: v for k, v in TINT_OVERRIDES.items() if k in tints})
