@@ -39,8 +39,10 @@ if (git diff --name-only origin/main -- app/src/main/assets/privacy-policy.md to
         $out = Join-Path $env:TEMP 'grabprep-privacy-site'
         python tools/privacy/build_page.py $out
         if ($LASTEXITCODE -ne 0) { return }
-        (Invoke-WebRequest -UseBasicParsing https://alexstardrinker.github.io/grab-prep-privacy/).Content | Set-Content "$out\published.html" -NoNewline -Encoding utf8
-        if ((Get-Content "$out\published.html" -Raw).Trim() -ne (Get-Content "$out\index.html" -Raw).Trim()) {
+        Invoke-WebRequest -UseBasicParsing https://alexstardrinker.github.io/grab-prep-privacy/ -OutFile "$out\published.html"
+        $pub = [IO.File]::ReadAllText("$out\published.html").Replace("`r`n", "`n").Trim()
+        $mine = [IO.File]::ReadAllText("$out\index.html").Replace("`r`n", "`n").Trim()
+        if ($pub -ne $mine) {
             Write-Host "Public privacy page is out of date: copy $out\index.html to index.html in AlexStardrinker/grab-prep-privacy and push it."
             $global:LASTEXITCODE = 1
         } else { $global:LASTEXITCODE = 0 }
