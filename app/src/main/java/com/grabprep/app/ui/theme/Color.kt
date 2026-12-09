@@ -9,7 +9,7 @@ import com.grabprep.matching.FoodGroup
 
 /**
  * The Grab&Prep palette: food colours on a clean page.
- * Tomato = actions, saffron = highlights, basil = "you have it", aubergine = ink and dark surfaces,
+ * Tomato = actions, saffron = highlights, basil = "you have it", aubergine = ink, charcoal = the dark theme,
  * eggshell = soft panels. Tomato and basil are deepened a little where they carry small text,
  * so text on them meets WCAG AA contrast (4.5:1).
  */
@@ -20,7 +20,7 @@ object Palette {
     val Basil = Color(0xFF2F8A57)
     val BasilDeep = Color(0xFF226B42)
     val Aubergine = Color(0xFF2A1D2E)
-    val AubergineNight = Color(0xFF1A1220)
+    val Charcoal = Color(0xFF121212)
     val Eggshell = Color(0xFFF7EFE0)
 }
 
@@ -55,31 +55,31 @@ internal val LightColors = lightColorScheme(
 )
 
 internal val DarkColors = darkColorScheme(
-    primary = Color(0xFFFF8B74),
-    onPrimary = Color(0xFF4A0D04),
-    primaryContainer = Color(0xFF7A2415),
-    onPrimaryContainer = Color(0xFFFFDAD3),
-    secondary = Palette.Eggshell,
-    onSecondary = Palette.Aubergine,
-    secondaryContainer = Palette.Eggshell,
-    onSecondaryContainer = Palette.Aubergine,
-    tertiary = Palette.Saffron,
-    onTertiary = Palette.Aubergine,
-    tertiaryContainer = Color(0xFF4A3A12),
-    onTertiaryContainer = Color(0xFFFCE7B5),
-    background = Palette.AubergineNight,
-    onBackground = Palette.Eggshell,
-    surface = Palette.AubergineNight,
-    onSurface = Palette.Eggshell,
-    surfaceVariant = Color(0xFF2E2334),
-    onSurfaceVariant = Color(0xFFCFC1C5),
-    surfaceContainerLowest = Color(0xFF150E1A),
-    surfaceContainerLow = Color(0xFF211827),
-    surfaceContainer = Color(0xFF261C2C),
-    surfaceContainerHigh = Color(0xFF2E2334),
-    surfaceContainerHighest = Color(0xFF392D3F),
-    outline = Color(0xFF9B8D92),
-    outlineVariant = Color(0xFF3F3345),
+    primary = Color(0xFFFF6D4F),
+    onPrimary = Color(0xFF240600),
+    primaryContainer = Color(0xFF33282A),
+    onPrimaryContainer = Color(0xFFFFB5A5),
+    secondary = Color(0xFFF4F2EF),
+    onSecondary = Palette.Charcoal,
+    secondaryContainer = Color(0xFFF4F2EF),
+    onSecondaryContainer = Palette.Charcoal,
+    tertiary = Color(0xFFF2B233),
+    onTertiary = Palette.Charcoal,
+    tertiaryContainer = Color(0xFF2E2A22),
+    onTertiaryContainer = Color(0xFFF7D58C),
+    background = Palette.Charcoal,
+    onBackground = Color(0xFFF4F2EF),
+    surface = Palette.Charcoal,
+    onSurface = Color(0xFFF4F2EF),
+    surfaceVariant = Color(0xFF272727),
+    onSurfaceVariant = Color(0xFFBDB9B4),
+    surfaceContainerLowest = Palette.Charcoal,
+    surfaceContainerLow = Color(0xFF1A1A1A),
+    surfaceContainer = Color(0xFF1F1F1F),
+    surfaceContainerHigh = Color(0xFF272727),
+    surfaceContainerHighest = Color(0xFF323232),
+    outline = Color(0xFF8F8B86),
+    outlineVariant = Color(0xFF3A3836),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
 )
@@ -116,11 +116,11 @@ internal val DarkExtraColors = ExtraColors(
     have = Color(0xFF74D39C),
     haveContainer = Color(0xFF1E4A31),
     onHaveContainer = Color(0xFFCFF5DD),
-    highlight = Palette.Saffron,
-    onHighlight = Palette.Aubergine,
-    panel = Color(0xFF2A2030),
-    onPanel = Palette.Eggshell,
-    plateCentre = Color(0xFF3A2E40),
+    highlight = Color(0xFFF2B233),
+    onHighlight = Color(0xFF1B1400),
+    panel = Color(0xFF1A1A1A),
+    onPanel = Color(0xFFF4F2EF),
+    plateCentre = Color(0xFF323232),
 )
 
 val LocalExtraColors = staticCompositionLocalOf { LightExtraColors }

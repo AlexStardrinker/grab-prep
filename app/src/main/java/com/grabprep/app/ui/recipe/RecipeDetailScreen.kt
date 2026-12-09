@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +42,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabprep.app.GrabPrepApp
 import com.grabprep.app.R
 import com.grabprep.app.data.recipes.IngredientLine
-import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.recipes.RecipeDetail
 import com.grabprep.app.i18n.LocalFoodNames
 import com.grabprep.app.i18n.LocalRecipeTexts
@@ -54,6 +52,7 @@ import com.grabprep.app.ui.art.ArtResources
 import com.grabprep.app.ui.art.DishPicture
 import com.grabprep.app.ui.art.FoodPicture
 import com.grabprep.app.ui.components.BackBar
+import com.grabprep.app.ui.components.SkeletonRecipePage
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.matching.Swaps
 import kotlinx.coroutines.Dispatchers
@@ -82,12 +81,13 @@ fun RecipeDetailScreen(
     val recipeTexts = LocalRecipeTexts.current
     val state by produceState<DetailState>(DetailState.Loading, recipeId, recipeTexts) {
         value = withContext(Dispatchers.IO) {
-            app.bundledRecipes.detail(recipeId)?.let { DetailState.Loaded(recipeTexts.detail(it)) } ?: DetailState.NotFound
+            app.bundledRecipes.detail(recipeId)?.let {
+                val description = app.bundledRecipes.description(recipeId, recipeTexts.language)
+                DetailState.Loaded(recipeTexts.detail(it).copy(description = description))
+            } ?: DetailState.NotFound
         }
     }
-    val catalog by produceState<RecipeCatalog?>(null) {
-        value = app.recipeCatalog.await()
-    }
+    val catalog by app.recipeCatalog.collectAsStateWithLifecycle()
     val items by app.pantryRepository.items.collectAsStateWithLifecycle(initialValue = emptyList())
     val saved by app.savedRecipes.ids.collectAsStateWithLifecycle()
     val isSaved = recipeId in saved
@@ -125,9 +125,7 @@ fun RecipeDetailScreen(
             }
         }
         when (val s = state) {
-            DetailState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            DetailState.Loading -> SkeletonRecipePage()
             DetailState.NotFound -> Text(stringResource(R.string.recipe_not_found), Modifier.padding(16.dp))
             is DetailState.Loaded -> {
                 RecipeDetailContent(s.detail, checks, Modifier.weight(1f), stepFoods)
@@ -182,6 +180,9 @@ fun RecipeDetailContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        detail.description?.let { description ->
+            item { Text(description, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp)) }
         }
         if (checks != null) {
             // What you have, what's missing (with a swap when there is one), and what's assumed.

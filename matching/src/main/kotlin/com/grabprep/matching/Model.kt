@@ -11,7 +11,12 @@ data class Recipe(
     val stepCount: Int = 0,
     /** Also a good lunch (sandwiches, wraps, salads, soups...), whatever its meal type. */
     val lunch: Boolean = false,
-)
+) {
+    // The words the search box looks through, worked out once: doing it for every recipe on
+    // every search was slow.
+    internal val titleWords: List<String> by lazy { RecipeSearch.words(title) }
+    internal val searchWords: List<String> by lazy { titleWords + ingredients.flatMap { RecipeSearch.words(it.name) } }
+}
 
 /** What kind of dish a recipe is (worked out by tools/recipes/enrich.py). */
 enum class MealType(val code: String) {

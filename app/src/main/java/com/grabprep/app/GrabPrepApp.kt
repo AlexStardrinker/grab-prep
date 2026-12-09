@@ -1,6 +1,8 @@
 package com.grabprep.app
 
 import android.app.Application
+import android.os.SystemClock
+import android.util.Log
 import com.grabprep.app.billing.BillingRepository
 import com.grabprep.app.billing.UnlockCache
 import com.grabprep.app.data.Appearance
@@ -10,13 +12,16 @@ import com.grabprep.app.data.recipes.BundledRecipes
 import com.grabprep.app.data.recipes.RecipeCatalog
 import com.grabprep.app.data.saved.SavedRecipes
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import com.grabprep.app.i18n.AppLanguages
 import com.grabprep.app.i18n.FoodNames
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Holds app-wide singletons. Kept as manual wiring until the app needs a DI library. */
 class GrabPrepApp : Application() {
@@ -28,10 +33,19 @@ class GrabPrepApp : Application() {
     val savedRecipes: SavedRecipes by lazy { SavedRecipes(this) }
     val appearance: Appearance by lazy { Appearance(this) }
 
-    /** The recipe collection, loaded once off the main thread (about 10,000 recipes). */
-    val recipeCatalog: Deferred<RecipeCatalog> by lazy {
-        appScope.async(Dispatchers.IO) { bundledRecipes.loadCatalog() }
-    }
+    private val catalog = MutableStateFlow<RecipeCatalog?>(null)
+
+    /**
+     * The recipe collection (about 10,000 recipes), loaded once off the main thread. Null at first,
+     * then the first 100 recipes, then (once those are on screen) more in batches until
+     * [RecipeCatalog.complete].
+     */
+    val recipeCatalog: StateFlow<RecipeCatalog?> = catalog
+
+    private val firstScreen = CountDownLatch(1)
+
+    /** Called once Cook tonight shows recipes; reading the rest would slow the app's start down. */
+    fun firstRecipesShown() = firstScreen.countDown()
 
     private var foodNamesCache: FoodNames? = null
     private var foodNamesLocale: Locale? = null
@@ -54,6 +68,18 @@ class GrabPrepApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        recipeCatalog.start()
+        appScope.launch(Dispatchers.IO) {
+            val start = SystemClock.elapsedRealtime()
+            bundledRecipes.loadCatalog {
+                Log.i("Recipes", "${it.recipes.size} recipes ready after ${SystemClock.elapsedRealtime() - start} ms")
+                catalog.value = it
+                // Returns at once after the first time. The limit covers a start on another screen.
+                if (!it.complete) firstScreen.await(FIRST_SCREEN_LIMIT_S, TimeUnit.SECONDS)
+            }
+        }
+    }
+
+    private companion object {
+        const val FIRST_SCREEN_LIMIT_S = 5L
     }
 }

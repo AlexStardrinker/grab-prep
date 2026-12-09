@@ -8,7 +8,12 @@ import com.grabprep.matching.RecipeMatcher
 import com.grabprep.matching.StepFoods
 
 /** The loaded recipe list with the matcher and ingredient search built for it. */
-class RecipeCatalog(val recipes: List<Recipe>, aliases: Map<String, String>) {
+class RecipeCatalog(
+    val recipes: List<Recipe>,
+    aliases: Map<String, String>,
+    /** False while more recipes are still being read. */
+    val complete: Boolean = true,
+) {
     private val normalizer: IngredientNormalizer = IngredientNormalizer.withAliasTable(
         aliasTable = aliases,
         recipeFoods = recipes.flatMapTo(HashSet()) { r -> r.ingredients.map { it.name } },
