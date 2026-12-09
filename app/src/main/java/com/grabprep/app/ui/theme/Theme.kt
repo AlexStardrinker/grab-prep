@@ -1,6 +1,5 @@
 package com.grabprep.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
@@ -18,17 +17,16 @@ private val GrabPrepShapes = Shapes(
 )
 
 /**
- * The app's own colours in light and dark mode. Wallpaper-based (dynamic) colour is off on
+ * The app's own colours. The app is always light, whatever the phone is set to. Wallpaper-based (dynamic) colour is off on
  * purpose: the food colours are the app's look.
  */
 @Composable
 fun GrabPrepTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalExtraColors provides if (darkTheme) DarkExtraColors else LightExtraColors) {
+    CompositionLocalProvider(LocalExtraColors provides LightExtraColors) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
+            colorScheme = LightColors,
             typography = GrabPrepTypography,
             shapes = GrabPrepShapes,
             content = content,
