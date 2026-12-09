@@ -1,10 +1,23 @@
 package com.grabprep.app.ui.credits
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.grabprep.app.data.LanguageSetting
 import androidx.compose.ui.res.stringResource
 import com.grabprep.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +60,8 @@ fun CreditsContent(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        LanguageChoice()
+
         Text(stringResource(R.string.credits_privacy), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(R.string.credits_privacy_body),
@@ -71,6 +86,43 @@ fun CreditsContent(
             style = MaterialTheme.typography.bodyMedium,
         )
     }
+}
+
+@Composable
+private fun LanguageChoice() {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(LanguageSetting.saved(context)) }
+    val phone = stringResource(R.string.language_phone)
+    Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+    Box {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(selected?.let(LanguageSetting::nativeName) ?: phone, Modifier.weight(1f))
+            Text("▾")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            (listOf<String?>(null) + LanguageSetting.TAGS).forEach { tag ->
+                DropdownMenuItem(
+                    text = { Text(tag?.let(LanguageSetting::nativeName) ?: phone) },
+                    onClick = {
+                        open = false
+                        if (tag != selected) {
+                            selected = tag
+                            LanguageSetting.save(context, tag)
+                            // Restarts the screen so every text picks up the new language.
+                            context.findActivity()?.recreate()
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

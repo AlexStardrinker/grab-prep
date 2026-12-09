@@ -12,6 +12,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import com.grabprep.app.data.LanguageSetting
 import com.grabprep.app.i18n.AppLanguages
 import com.grabprep.app.i18n.LocalFoodNames
 import com.grabprep.app.i18n.LocalRecipeTexts
@@ -49,6 +50,9 @@ import com.grabprep.app.ui.saved.SavedScreen
 import com.grabprep.app.ui.theme.GrabPrepTheme
 
 class MainActivity : ComponentActivity() {
+    // The language picked in settings (if any) replaces the phone's for everything this screen shows.
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(LanguageSetting.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The app is always light, so the status and navigation bar icons are dark, even when the phone is in dark mode.
