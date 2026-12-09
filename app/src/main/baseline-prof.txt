@@ -1,0 +1,15 @@
+# Hand-written startup profile: precompiles the classes used while the app opens and scrolls.
+# Replace with a recorded one (Macrobenchmark BaselineProfileRule) when a device is available.
+HSPLcom/grabprep/app/**->*(**)V
+HSPLcom/grabprep/app/**->*(**)Z
+HSPLcom/grabprep/app/**->*(**)I
+HSPLcom/grabprep/app/**->*(**)Ljava/lang/**;
+HSPLcom/grabprep/app/**->*(**)Lcom/grabprep/**;
+HSPLcom/grabprep/app/**->*(**)Lkotlinx/**;
+HSPLcom/grabprep/matching/**->*(**)V
+HSPLcom/grabprep/matching/**->*(**)Z
+HSPLcom/grabprep/matching/**->*(**)I
+HSPLcom/grabprep/matching/**->*(**)Ljava/lang/**;
+HSPLcom/grabprep/matching/**->*(**)Lcom/grabprep/**;
+Lcom/grabprep/app/**;
+Lcom/grabprep/matching/**;

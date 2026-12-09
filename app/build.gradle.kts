@@ -101,6 +101,8 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.play.billing)
+    // Installs the startup profile (src/main/baseline-prof.txt) so the app is precompiled on first run.
+    implementation(libs.androidx.profileinstaller)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
