@@ -103,7 +103,7 @@ fun FoodPicture(food: String, modifier: Modifier = Modifier, size: Dp = 40.dp, a
 
 @Preview(showBackground = true)
 @Composable
-private fun DishPicturePreview() {
+internal fun DishPicturePreview() {
     GrabPrepTheme {
         DishPicture(
             "Cream of Tomato Soup",

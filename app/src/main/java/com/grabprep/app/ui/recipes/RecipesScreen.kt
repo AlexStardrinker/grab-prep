@@ -761,7 +761,7 @@ internal fun usesText(t: Texts, names: FoodNames, match: RecipeMatch): String =
 
 @Preview(showBackground = true)
 @Composable
-private fun RecipesContentPreview() {
+internal fun RecipesContentPreview() {
     GrabPrepTheme {
         val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
         val limited = FreeTier.limit(all, FreeTier.picks(all).values.flatten(), unlocked = false) { it.recipe.id }

@@ -377,7 +377,7 @@ private fun IngredientRow(line: IngredientLine) {
 
 @Preview(showBackground = true)
 @Composable
-private fun RecipeDetailPreview() {
+internal fun RecipeDetailPreview() {
     GrabPrepTheme {
         RecipeDetailContent(
             RecipeDetail(

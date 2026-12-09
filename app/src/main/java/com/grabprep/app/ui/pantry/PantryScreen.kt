@@ -408,7 +408,7 @@ fun shelfLabel(shelf: Shelf): Int = when (shelf) {
 
 @Preview(showBackground = true)
 @Composable
-private fun PantryContentPreview() {
+internal fun PantryContentPreview() {
     GrabPrepTheme {
         val items = listOf(
             PantryItem(1, "eggs"), PantryItem(2, "spinach"), PantryItem(3, "feta"), PantryItem(4, "milk", ranOut = true),
