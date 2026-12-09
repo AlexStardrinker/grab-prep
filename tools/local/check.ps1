@@ -33,6 +33,19 @@ Invoke-Step 'Translation tool tests' { python -m unittest discover -q -s tools/r
 Invoke-Step 'Check translations' { python tools/recipes/translations/texts.py check }
 Invoke-Step 'Pack translations' { python tools/recipes/translations/texts.py pack }
 Invoke-Step 'Pack descriptions' { python tools/recipes/descriptions/describe.py pack }
+# Privacy policy: if this change touches it, the public page (separate public repo) must match.
+if (git diff --name-only origin/main -- app/src/main/assets/privacy-policy.md tools/privacy) {
+    Invoke-Step 'Privacy page matches the published one' {
+        $out = Join-Path $env:TEMP 'grabprep-privacy-site'
+        python tools/privacy/build_page.py $out
+        if ($LASTEXITCODE -ne 0) { return }
+        (Invoke-WebRequest -UseBasicParsing https://alexstardrinker.github.io/grab-prep-privacy/).Content | Set-Content "$out\published.html" -NoNewline -Encoding utf8
+        if ((Get-Content "$out\published.html" -Raw).Trim() -ne (Get-Content "$out\index.html" -Raw).Trim()) {
+            Write-Host "Public privacy page is out of date: copy $out\index.html to index.html in AlexStardrinker/grab-prep-privacy and push it."
+            $global:LASTEXITCODE = 1
+        } else { $global:LASTEXITCODE = 0 }
+    }
+}
 Invoke-Step 'Build, tests, lint' { .\gradlew.bat assembleDebug testDebugUnitTest :matching:test lintDebug --console=plain -q }
 
 $apk = Join-Path (Split-Path $repo) 'grabprep.apk'
