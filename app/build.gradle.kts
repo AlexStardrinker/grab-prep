@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.screenshot)
 }
 
 android {
@@ -68,6 +69,8 @@ android {
         generateLocaleConfig = true
     }
 
+    experimentalProperties["android.experimental.enableScreenshotTest"] = true
+
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG turns on the test unlock in debug builds only.
@@ -103,6 +106,9 @@ dependencies {
     implementation(libs.play.billing)
     // Installs the startup profile (src/main/baseline-prof.txt) so the app is precompiled on first run.
     implementation(libs.androidx.profileinstaller)
+
+    screenshotTestImplementation(libs.screenshot.validation.api)
+    screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

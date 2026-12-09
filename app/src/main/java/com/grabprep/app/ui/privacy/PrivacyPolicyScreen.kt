@@ -107,7 +107,7 @@ private fun linked(text: String): AnnotatedString {
 
 @Preview(showBackground = true)
 @Composable
-private fun PolicyPreview() {
+internal fun PolicyPreview() {
     GrabPrepTheme {
         PolicyContent(
             PolicyText.parse(

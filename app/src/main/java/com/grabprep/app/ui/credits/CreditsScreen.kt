@@ -147,6 +147,6 @@ private fun link(@StringRes sentence: Int, text: String, url: String) = buildAnn
 
 @Preview(showBackground = true)
 @Composable
-private fun CreditsPreview() {
+internal fun CreditsPreview() {
     GrabPrepTheme { CreditsContent(onOpenPrivacyPolicy = {}, onShowTutorial = {}) }
 }
