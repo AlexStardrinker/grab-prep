@@ -49,6 +49,7 @@ import com.grabprep.app.ui.recipes.RecipesScreen
 import com.grabprep.app.ui.saved.SavedScreen
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.app.ui.tutorial.TutorialScreen
+import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
     // The language picked in settings (if any) replaces the phone's for everything this screen shows.
