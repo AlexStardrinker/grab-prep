@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -28,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -179,7 +182,7 @@ private fun AddField(
     Row(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Bottom,
     ) {
         OutlinedTextField(
             value = value,
@@ -191,7 +194,13 @@ private fun AddField(
             keyboardActions = KeyboardActions(onDone = { onSubmit() }),
             modifier = Modifier.weight(1f),
         )
-        Button(onClick = onSubmit, enabled = value.isNotBlank()) { Text(stringResource(R.string.kitchen_add)) }
+        // Same height and corner shape as the text field next to it.
+        Button(
+            onClick = onSubmit,
+            enabled = value.isNotBlank(),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.height(OutlinedTextFieldDefaults.MinHeight),
+        ) { Text(stringResource(R.string.kitchen_add)) }
     }
 }
 
@@ -210,16 +219,29 @@ private fun SmallLabel(text: String, modifier: Modifier = Modifier) {
 private fun ShelfRow(shelf: Shelf, foods: List<PantryItem>, actions: KitchenActions, modifier: Modifier = Modifier) {
     Column(modifier) {
         SmallLabel(stringResource(shelfLabel(shelf)))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            foods.forEach { item -> Magnet(item, actions) }
+        // As many equal-width columns as fit; the tiles stretch to use the whole width.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val gap = 8.dp
+            val columns = maxOf(1, ((maxWidth + gap) / (MagnetMinWidth + gap)).toInt())
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                foods.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        row.forEach { item -> Magnet(item, actions, Modifier.weight(1f)) }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
         }
     }
 }
 
+/** Narrowest a food tile gets; wide enough for a word like "asparagus" in one piece. */
+private val MagnetMinWidth = 96.dp
+
 /** A food as a fridge magnet: its picture and name; tap = ran out / back in, hold = more. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Magnet(item: PantryItem, actions: KitchenActions) {
+private fun Magnet(item: PantryItem, actions: KitchenActions, modifier: Modifier = Modifier) {
     var menuOpen by remember { mutableStateOf(false) }
     val name = LocalFoodNames.current.show(item.name)
     val addBack = stringResource(R.string.magnet_add_back)
@@ -229,11 +251,11 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
     val inKitchen = stringResource(R.string.magnet_in_kitchen)
     val outline = MaterialTheme.colorScheme.outline
     val shape = MaterialTheme.shapes.medium
-    Box {
+    Box(modifier) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .width(84.dp)
+                .fillMaxWidth()
                 .then(
                     if (item.ranOut) {
                         Modifier.drawBehind {
@@ -255,12 +277,12 @@ private fun Magnet(item: PantryItem, actions: KitchenActions) {
                     onClick = { actions.onToggleRanOut(item) },
                 )
                 .semantics(mergeDescendants = true) { stateDescription = if (item.ranOut) ranOut else inKitchen }
-                .padding(horizontal = 6.dp, vertical = 8.dp),
+                .padding(horizontal = 4.dp, vertical = 8.dp),
         ) {
             FoodPicture(item.name, size = 52.dp, alpha = if (item.ranOut) 0.4f else 1f)
             Text(
                 name,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (item.ranOut) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 textDecoration = if (item.ranOut) TextDecoration.LineThrough else null,
                 textAlign = TextAlign.Center,
