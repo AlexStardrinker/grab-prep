@@ -43,17 +43,19 @@ import com.grabprep.app.ui.theme.GrabPrepTheme
 fun CreditsScreen(
     onBack: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onShowTutorial: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         BackBar(onBack = onBack, title = stringResource(R.string.settings_and_credits))
-        CreditsContent(onOpenPrivacyPolicy)
+        CreditsContent(onOpenPrivacyPolicy, onShowTutorial)
     }
 }
 
 @Composable
 fun CreditsContent(
     onOpenPrivacyPolicy: () -> Unit,
+    onShowTutorial: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -61,6 +63,9 @@ fun CreditsContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LanguageChoice()
+
+        Text(stringResource(R.string.tutorial_menu_title), style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(onClick = onShowTutorial) { Text(stringResource(R.string.tutorial_menu_button)) }
 
         Text(stringResource(R.string.credits_privacy), style = MaterialTheme.typography.titleMedium)
         Text(
@@ -143,5 +148,5 @@ private fun link(@StringRes sentence: Int, text: String, url: String) = buildAnn
 @Preview(showBackground = true)
 @Composable
 private fun CreditsPreview() {
-    GrabPrepTheme { CreditsContent(onOpenPrivacyPolicy = {}) }
+    GrabPrepTheme { CreditsContent(onOpenPrivacyPolicy = {}, onShowTutorial = {}) }
 }

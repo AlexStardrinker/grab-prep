@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                     // A short how-to the first time the app is opened.
                     val tutorialSeen by app.tutorial.seen.collectAsState()
                     if (tutorialSeen) {
-                        GrabPrepAppContent()
+                        GrabPrepAppContent(onShowTutorial = app.tutorial::show)
                     } else {
                         TutorialScreen(onDone = app.tutorial::markSeen)
                     }
@@ -109,7 +109,7 @@ enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int
 private const val NO_RECIPE = ""
 
 @Composable
-private fun GrabPrepAppContent() {
+private fun GrabPrepAppContent(onShowTutorial: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.Cook) }
     var openRecipeId by rememberSaveable { mutableStateOf(NO_RECIPE) }
     var showCredits by rememberSaveable { mutableStateOf(false) }
@@ -145,6 +145,7 @@ private fun GrabPrepAppContent() {
             showCredits -> CreditsScreen(
                 onBack = closeTop,
                 onOpenPrivacyPolicy = { showPrivacy = true },
+                onShowTutorial = onShowTutorial,
                 modifier = content,
             )
             openRecipeId != NO_RECIPE -> RecipeDetailScreen(

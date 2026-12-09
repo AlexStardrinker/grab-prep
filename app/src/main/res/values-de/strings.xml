@@ -275,6 +275,8 @@
     <string name="credits_icons_body">Symbole aus Googles Material Icons, genutzt unter der %1$s.</string>
     <string name="privacy_policy">Datenschutzerklärung</string>
     <!-- First-time tutorial -->
+    <string name="tutorial_menu_title">Einführung</string>
+    <string name="tutorial_menu_button">Einführung noch einmal zeigen</string>
     <string name="tutorial_skip">Überspringen</string>
     <string name="tutorial_next">Weiter</string>
     <string name="tutorial_start">Los geht\'s</string>

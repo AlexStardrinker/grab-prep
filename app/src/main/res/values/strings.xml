@@ -294,6 +294,8 @@
     <string name="credits_icons_body">Icons from Google\'s Material Icons, used under the %1$s.</string>
     <string name="privacy_policy">Privacy policy</string>
     <!-- First-time tutorial -->
+    <string name="tutorial_menu_title">Tutorial</string>
+    <string name="tutorial_menu_button">Show the tutorial again</string>
     <string name="tutorial_skip">Skip</string>
     <string name="tutorial_next">Next</string>
     <string name="tutorial_start">Get started</string>

@@ -16,6 +16,11 @@ class Tutorial(context: Context) {
         _seen.value = true
     }
 
+    /** Plays the tutorial again (from Settings). Not saved: the app counts it as seen after it. */
+    fun show() {
+        _seen.value = false
+    }
+
     private companion object {
         const val KEY = "seen"
     }
