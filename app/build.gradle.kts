@@ -34,13 +34,26 @@ android {
     }
 
     buildTypes {
+        // The free test unlock ("Unlock all recipes") exists in debug and preview builds only.
+        debug {
+            buildConfigField("boolean", "TEST_UNLOCK", "true")
+        }
         release {
+            buildConfigField("boolean", "TEST_UNLOCK", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+        }
+        // The test download for phones: built like release (optimised, which starts several times
+        // faster than a debug build) but signed with the shared debug key and with the test unlock.
+        create("preview") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "TEST_UNLOCK", "true")
+            matchingFallbacks += "release"
         }
     }
 

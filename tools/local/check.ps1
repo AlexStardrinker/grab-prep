@@ -48,7 +48,7 @@ if (git diff --name-only origin/main -- app/src/main/assets/privacy-policy.md to
         } else { $global:LASTEXITCODE = 0 }
     }
 }
-Invoke-Step 'Build, tests, lint' { .\gradlew.bat assembleDebug testDebugUnitTest :matching:test lintDebug --console=plain -q }
+Invoke-Step 'Build, tests, lint' { .\gradlew.bat assembleDebug assemblePreview testDebugUnitTest :matching:test lintDebug --console=plain -q }
 
 $apk = Join-Path (Split-Path $repo) 'grabprep.apk'
 Copy-Item app\build\outputs\apk\debug\app-debug.apk $apk -Force

@@ -391,7 +391,7 @@ private fun DailyCard(daily: DailyDish, locked: Boolean, onClick: () -> Unit, mo
 private fun UnlockDialog(state: RecipesUiState, actions: CookActions, onDismiss: () -> Unit) {
     val pending = state.unlockStatus == UnlockStatus.Pending
     // Google Play gives the price in the user's currency. Test builds aren't from Play, so they show the planned one.
-    val price = state.price ?: "\$3.99".takeIf { BuildConfig.DEBUG }
+    val price = state.price ?: "\$3.99".takeIf { BuildConfig.TEST_UNLOCK }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
