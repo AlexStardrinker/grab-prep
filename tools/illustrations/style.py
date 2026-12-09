@@ -1,6 +1,6 @@
 """The house style shared by every illustration.
 
-Flat shapes in warm colours, no outlines. Each solid gets a soft shade on its lower right (the light
+Flat shapes in warm colours; foods get a thin rim in a deeper shade (see geom.to_vector) so pale ones keep an edge. Each solid gets a soft shade on its lower right (the light
 comes from the top left), one small white highlight, and the whole object sits on a faint shadow.
 Everything is drawn on a 48x48 canvas with the ground line at y = 42.
 """
