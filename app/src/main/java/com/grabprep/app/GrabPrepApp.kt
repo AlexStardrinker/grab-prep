@@ -61,7 +61,7 @@ class GrabPrepApp : Application() {
 
     // The one-time unlock. Checked with Google Play each time the app comes to the front.
     val billing: BillingRepository by lazy {
-        BillingRepository(this, UnlockCache(this), testUnlockAllowed = BuildConfig.DEBUG)
+        BillingRepository(this, UnlockCache(this), testUnlockAllowed = BuildConfig.TEST_UNLOCK)
     }
 
     override fun onCreate() {
