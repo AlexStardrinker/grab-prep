@@ -15,7 +15,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.selected
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -240,8 +246,16 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
                     )
                 }
             }
-            item(key = "summary") { Summary(state, Modifier.padding(horizontal = 16.dp)) }
-            item(key = "chips") { FilterRow(state, actions) }
+            item(key = "controls") {
+                // Filters stacked on the left, the count card fills the rest of the width.
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    FilterRow(state, actions, Modifier.width(IntrinsicSize.Max))
+                    Summary(state, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
         }
         if (notice != null) {
             item(key = "notice") { NoticeCard(stringResource(notice), actions.onDismissNotice, Modifier.padding(horizontal = 16.dp)) }
@@ -464,16 +478,16 @@ private fun Summary(state: RecipesUiState, modifier: Modifier = Modifier) {
     val names = LocalFoodNames.current
     Column(
         modifier
-            .fillMaxWidth()
             .background(extra.panel, MaterialTheme.shapes.large)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)) {
                     append(state.cookableNow.toString())
                 }
-                append("  ")
+                append("\n")
                 append(cookableText(t, state.cookableNow, state.controls.meal))
             },
             style = MaterialTheme.typography.titleMedium,
@@ -488,19 +502,17 @@ private fun Summary(state: RecipesUiState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FilterRow(state: RecipesUiState, actions: CookActions) {
+private fun FilterRow(state: RecipesUiState, actions: CookActions, modifier: Modifier = Modifier) {
     val c = state.controls
     val names = LocalFoodNames.current
     val useUp = c.useUp?.let(names::show)
     var useUpOpen by remember { mutableStateOf(false) }
     var mealOpen by remember { mutableStateOf(false) }
-    // Wraps instead of scrolling sideways, so nothing is ever off screen.
-    FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.fillMaxWidth()) {
             FilterChip(
+                modifier = Modifier.fillMaxWidth().height(36.dp),
                 selected = true,
                 onClick = { mealOpen = true },
                 label = { Text(stringResource(c.meal.label)) },
@@ -527,13 +539,9 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
                 }
             }
         }
-        FilterChip(
-            selected = c.quick,
-            onClick = actions.onToggleQuick,
-            label = { Text(stringResource(R.string.filter_quick, RecipesViewModel.QUICK_MINUTES)) },
-        )
-        Box {
+        Box(Modifier.fillMaxWidth()) {
             FilterChip(
+                modifier = Modifier.fillMaxWidth().height(36.dp),
                 selected = c.useUp != null,
                 onClick = { if (c.useUp != null) actions.onUseUp(null) else useUpOpen = true },
                 label = { Text(if (useUp != null) stringResource(R.string.use_up_on, useUp) else stringResource(R.string.use_up_off)) },
@@ -561,6 +569,13 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
                 }
             }
         }
+        FilterChip(
+            modifier = Modifier.fillMaxWidth().height(36.dp),
+            selected = c.quick,
+            onClick = actions.onToggleQuick,
+            label = { Text(stringResource(R.string.filter_quick, RecipesViewModel.QUICK_MINUTES)) },
+        )
+    }
     }
 }
 
