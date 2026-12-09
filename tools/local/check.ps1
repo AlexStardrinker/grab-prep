@@ -51,7 +51,7 @@ if (git diff --name-only origin/main -- app/src/main/assets/privacy-policy.md to
 Invoke-Step 'Build, tests, lint' { .\gradlew.bat assembleDebug assemblePreview testDebugUnitTest :matching:test lintDebug --console=plain -q }
 
 $apk = Join-Path (Split-Path $repo) 'grabprep.apk'
-Copy-Item app\build\outputs\apk\debug\app-debug.apk $apk -Force
+Copy-Item app\build\outputs\apk\preview\app-preview.apk $apk -Force
 Write-Host "APK: $apk"
 
 if ($Publish) {
