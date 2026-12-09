@@ -49,7 +49,7 @@ import com.grabprep.app.ui.recipes.RecipesScreen
 import com.grabprep.app.ui.saved.SavedScreen
 import com.grabprep.app.ui.theme.GrabPrepTheme
 import com.grabprep.app.ui.tutorial.TutorialScreen
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
     // The language picked in settings (if any) replaces the phone's for everything this screen shows.
@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalFoodNames provides foodNames, LocalRecipeTexts provides recipeTexts) {
                 GrabPrepTheme {
                     // A short how-to the first time the app is opened.
-                    val tutorialSeen by app.tutorial.seen.collectAsState()
+                    val tutorialSeen by app.tutorial.seen.collectAsStateWithLifecycle()
                     if (tutorialSeen) {
                         GrabPrepAppContent(onShowTutorial = app.tutorial::show)
                     } else {

@@ -277,11 +277,11 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
         }
         if (ready.isNotEmpty()) {
             item(key = "header-ready") { SectionHeader(stringResource(R.string.header_ready)) }
-            items(ready, key = { it.recipe.id }) { RecipeCard(it, it.recipe.id in state.locked, open, Modifier.padding(horizontal = 16.dp)) }
+            items(ready, key = { it.recipe.id }, contentType = { "recipe" }) { RecipeCard(it, it.recipe.id in state.locked, open, Modifier.padding(horizontal = 16.dp)) }
         }
         if (more.isNotEmpty()) {
             item(key = "header-more") { SectionHeader(stringResource(R.string.header_more)) }
-            items(more, key = { it.recipe.id }) { RecipeCard(it, it.recipe.id in state.locked, open, Modifier.padding(horizontal = 16.dp)) }
+            items(more, key = { it.recipe.id }, contentType = { "recipe" }) { RecipeCard(it, it.recipe.id in state.locked, open, Modifier.padding(horizontal = 16.dp)) }
         }
         if (state.notShownCount > 0) {
             item(key = "show-more") {
