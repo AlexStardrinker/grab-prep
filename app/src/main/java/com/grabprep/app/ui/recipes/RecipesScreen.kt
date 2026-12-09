@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -491,52 +493,71 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions) {
     val names = LocalFoodNames.current
     val useUp = c.useUp?.let(names::show)
     var useUpOpen by remember { mutableStateOf(false) }
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+    var mealOpen by remember { mutableStateOf(false) }
+    // Wraps instead of scrolling sideways, so nothing is ever off screen.
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(MealChip.entries, key = { it.name }) { chip ->
+        Box {
             FilterChip(
-                selected = c.meal == chip,
-                onClick = { actions.onSelectMeal(chip) },
-                label = { Text(stringResource(chip.label)) },
+                selected = true,
+                onClick = { mealOpen = true },
+                label = { Text(stringResource(c.meal.label)) },
+                trailingIcon = {
+                    Icon(painterResource(R.drawable.ic_arrow_down), contentDescription = null, modifier = Modifier.size(28.dp))
+                },
             )
-        }
-        item(key = "quick") {
-            FilterChip(
-                selected = c.quick,
-                onClick = actions.onToggleQuick,
-                label = { Text(stringResource(R.string.filter_quick, RecipesViewModel.QUICK_MINUTES)) },
-            )
-        }
-        item(key = "use-up") {
-            Box {
-                FilterChip(
-                    selected = c.useUp != null,
-                    onClick = { if (c.useUp != null) actions.onUseUp(null) else useUpOpen = true },
-                    label = { Text(if (useUp != null) stringResource(R.string.use_up_on, useUp) else stringResource(R.string.use_up_off)) },
-                    trailingIcon = if (useUp != null) {
-                        { Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.use_up_stop, useUp)) }
-                    } else {
-                        null
-                    },
-                )
-                DropdownMenu(expanded = useUpOpen, onDismissRequest = { useUpOpen = false }) {
-                    Text(
-                        stringResource(R.string.use_up_pick),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            DropdownMenu(expanded = mealOpen, onDismissRequest = { mealOpen = false }) {
+                MealChip.entries.forEach { chip ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(chip.label),
+                                fontWeight = if (chip == c.meal) FontWeight.ExtraBold else null,
+                                color = if (chip == c.meal) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                            )
+                        },
+                        modifier = Modifier.semantics { selected = chip == c.meal },
+                        onClick = {
+                            mealOpen = false
+                            actions.onSelectMeal(chip)
+                        },
                     )
-                    state.kitchenFoods.forEach { food ->
-                        DropdownMenuItem(
-                            text = { Text(names.show(food)) },
-                            onClick = {
-                                useUpOpen = false
-                                actions.onUseUp(food)
-                            },
-                        )
-                    }
+                }
+            }
+        }
+        FilterChip(
+            selected = c.quick,
+            onClick = actions.onToggleQuick,
+            label = { Text(stringResource(R.string.filter_quick, RecipesViewModel.QUICK_MINUTES)) },
+        )
+        Box {
+            FilterChip(
+                selected = c.useUp != null,
+                onClick = { if (c.useUp != null) actions.onUseUp(null) else useUpOpen = true },
+                label = { Text(if (useUp != null) stringResource(R.string.use_up_on, useUp) else stringResource(R.string.use_up_off)) },
+                trailingIcon = if (useUp != null) {
+                    { Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.use_up_stop, useUp)) }
+                } else {
+                    null
+                },
+            )
+            DropdownMenu(expanded = useUpOpen, onDismissRequest = { useUpOpen = false }) {
+                Text(
+                    stringResource(R.string.use_up_pick),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                state.kitchenFoods.forEach { food ->
+                    DropdownMenuItem(
+                        text = { Text(names.show(food)) },
+                        onClick = {
+                            useUpOpen = false
+                            actions.onUseUp(food)
+                        },
+                    )
                 }
             }
         }
