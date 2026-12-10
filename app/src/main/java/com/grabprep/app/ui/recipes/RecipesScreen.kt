@@ -509,11 +509,11 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions, modifier: Mod
     var useUpOpen by remember { mutableStateOf(false) }
     var mealOpen by remember { mutableStateOf(false) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-    // Top chip meets the card's top, bottom chip its bottom; spare height becomes the gaps.
-    Column(modifier.heightIn(min = 120.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Box(Modifier.fillMaxWidth()) {
+    // Gaps match the 10dp between cards; when the count card is taller the chips grow to meet its top and bottom.
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 36.dp)) {
             FilterChip(
-                modifier = Modifier.fillMaxWidth().height(36.dp),
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
                 selected = true,
                 onClick = { mealOpen = true },
                 label = { Text(stringResource(c.meal.label)) },
@@ -540,9 +540,9 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions, modifier: Mod
                 }
             }
         }
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 36.dp)) {
             FilterChip(
-                modifier = Modifier.fillMaxWidth().height(36.dp),
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
                 selected = c.useUp != null,
                 onClick = { if (c.useUp != null) actions.onUseUp(null) else useUpOpen = true },
                 label = { Text(if (useUp != null) stringResource(R.string.use_up_on, useUp) else stringResource(R.string.use_up_off)) },
@@ -571,7 +571,7 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions, modifier: Mod
             }
         }
         FilterChip(
-            modifier = Modifier.fillMaxWidth().height(36.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f).heightIn(min = 36.dp),
             selected = c.quick,
             onClick = actions.onToggleQuick,
             label = { Text(stringResource(R.string.filter_quick, RecipesViewModel.QUICK_MINUTES)) },
