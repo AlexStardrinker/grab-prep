@@ -40,7 +40,7 @@ Google Play fornisce agli sviluppatori rapporti sulle vendite degli acquisti fat
 
 ## Backup e nuovi telefoni
 
-Se hai attivato il backup di Android sul tuo account Google, Android può includere la tua lista della cucina in quel backup e copiarla su un nuovo telefono quando lo configuri. Questo backup è creato e conservato da Google nel tuo account Google, e noi non possiamo vederlo. Puoi gestire o disattivare i backup nelle impostazioni del telefono.
+Se hai attivato il backup di Android sul tuo account Google, Android può includere la tua lista della cucina e le ricette salvate in quel backup e copiarla su un nuovo telefono quando lo configuri. Questo backup è creato e conservato da Google nel tuo account Google, e noi non possiamo vederlo. Puoi gestire o disattivare i backup nelle impostazioni del telefono.
 
 ## Conservazione e cancellazione delle tue informazioni
 

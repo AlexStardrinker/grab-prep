@@ -32,6 +32,17 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // The Play Store upload key. It never lives in the repo: the path and passwords come from
+        // environment variables (the Release workflow sets them from GitHub secrets; see
+        // docs/release-checklist.md). Without them the release build is simply left unsigned.
+        System.getenv("UPLOAD_KEYSTORE_FILE")?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -41,6 +52,7 @@ android {
         }
         release {
             buildConfigField("boolean", "TEST_UNLOCK", "false")
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

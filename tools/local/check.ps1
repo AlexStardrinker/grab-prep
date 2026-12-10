@@ -51,7 +51,8 @@ Invoke-Step 'Privacy pages in docs/privacy match the policy' {
         }
     }
 }
-Invoke-Step 'Build, tests, screenshot tests, lint' { .\gradlew.bat assembleDebug assemblePreview testDebugUnitTest :matching:test validateDebugScreenshotTest lintDebug --console=plain -q }
+Invoke-Step 'Build, tests, screenshot tests, lint' { .\gradlew.bat assembleDebug assemblePreview testDebugUnitTest :matching:test validateDebugScreenshotTest lintDebug assembleRelease bundleRelease --console=plain -q }
+Invoke-Step 'Release guards (no test unlock, size)' { python tools/release/check_release.py }
 
 $apk = Join-Path (Split-Path $repo) 'grabprep.apk'
 Copy-Item app\build\outputs\apk\preview\app-preview.apk $apk -Force

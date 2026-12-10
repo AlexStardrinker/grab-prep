@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: back up and transfer the pantry database so it survives a phone change. -->
+<!-- Android 12+: back up and transfer the pantry database, hearted recipes and the app language so
+     they survive a phone change. Never the unlock (Google Play restores that) or the recipe-copy marker. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="grabprep.db" />
+        <include domain="sharedpref" path="saved_recipes.xml" />
+        <include domain="sharedpref" path="language.xml" />
+        <include domain="sharedpref" path="tutorial.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="grabprep.db" />
+        <include domain="sharedpref" path="saved_recipes.xml" />
+        <include domain="sharedpref" path="language.xml" />
+        <include domain="sharedpref" path="tutorial.xml" />
     </device-transfer>
 </data-extraction-rules>

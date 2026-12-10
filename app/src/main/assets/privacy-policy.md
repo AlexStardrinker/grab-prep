@@ -38,7 +38,7 @@ Google Play gives app developers sales reports for the purchases made in their a
 
 ## Backups and new phones
 
-If you have turned on Android's backup to your Google account, Android may include your kitchen list in that backup and copy it to a new phone when you set one up. This backup is made and stored by Google under your Google account, and we cannot see it. You can manage or turn off backups in your phone's settings.
+If you have turned on Android's backup to your Google account, Android may include your kitchen list and saved recipes in that backup and copy it to a new phone when you set one up. This backup is made and stored by Google under your Google account, and we cannot see it. You can manage or turn off backups in your phone's settings.
 
 ## Keeping and deleting your information
 
