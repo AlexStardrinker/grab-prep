@@ -4,6 +4,8 @@ The app uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 
 - **PATCH** (0.1.0 → 0.1.1): fixes and small tweaks.
 - **MINOR** (0.1.0 → 0.2.0): new features or recipe/photo/translation batches.
+- Until Google Play launch the app stays on 0.x. Versions 0.1.0 to 0.11.1 were set afterwards from the
+  merged pull requests (see CHANGELOG.md).
 - **MAJOR** (0.x → 1.0.0): the first Play Store launch, then big changes that break things for users.
 
 ## One source of truth
