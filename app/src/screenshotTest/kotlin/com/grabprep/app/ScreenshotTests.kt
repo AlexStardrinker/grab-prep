@@ -14,6 +14,7 @@ import com.grabprep.app.ui.recipes.RecipesContentPreview
 // how a screen looks, update them with: gradlew updateDebugScreenshotTest
 
 @PreviewTest @Preview(showBackground = true) @Composable fun CookTonight() = RecipesContentPreview()
+@PreviewTest @Preview(showBackground = true) @Composable fun CookTonightLongCategory() = RecipesContentPreview(com.grabprep.app.ui.recipes.MealChip.Basics)
 @PreviewTest @Preview(showBackground = true) @Composable fun MyKitchen() = PantryContentPreview()
 @PreviewTest @Preview(showBackground = true) @Composable fun RecipePage() = RecipeDetailPreview()
 @PreviewTest @Preview(showBackground = true) @Composable fun Credits() = CreditsPreview()
