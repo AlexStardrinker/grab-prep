@@ -292,6 +292,8 @@
     <string name="credits_font_body">Grab&amp;Prep uses the Figtree typeface, copyright 2022 The Figtree Project Authors, used under the %1$s.</string>
     <string name="credits_icons">Icons</string>
     <string name="credits_icons_body">Icons from Google\'s Material Icons, used under the %1$s.</string>
+    <!-- %1$s is the version number, such as 0.1.0. -->
+    <string name="credits_version">Version %1$s</string>
     <string name="privacy_policy">Privacy policy</string>
     <!-- First-time tutorial -->
     <string name="tutorial_menu_title">Tutorial</string>

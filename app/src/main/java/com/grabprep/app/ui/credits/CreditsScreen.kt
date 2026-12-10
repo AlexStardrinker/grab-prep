@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import com.grabprep.app.data.LanguageSetting
 import androidx.compose.ui.res.stringResource
 import com.grabprep.app.R
@@ -89,6 +90,15 @@ fun CreditsContent(
         Text(
             link(R.string.credits_icons_body, "Apache License 2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
             style = MaterialTheme.typography.bodyMedium,
+        )
+
+        val context = LocalContext.current
+        val version = if (LocalInspectionMode.current) "0.0.0" else
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        Text(
+            stringResource(R.string.credits_version, version),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

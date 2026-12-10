@@ -15,6 +15,7 @@
 
 ## Before every release
 - [ ] `main` is green (Build workflow)
+- [ ] Version bumped and tagged (docs/versioning.md); run **Release bundle** on that tag
 - [ ] Run workflow **Release bundle**; it fails if the build has the test unlock on or is over 180 MB
 - [ ] Install the bundle on a real phone through Play **internal testing** (not the GitHub test APK)
 - [ ] With a licence-tester Google account: buy the unlock, kill the app, reopen offline (stays unlocked),
@@ -25,7 +26,7 @@
 
 ## Rollback
 - Halt the staged rollout in Play Console, then ship a fixed build with a higher version code.
-  Version codes come from the CI run number and only go up.
+  Version codes come from `version.properties` and only go up (docs/versioning.md): bump the patch version.
 
 ## Size
 Play's limit for the base module is 200 MB (`tools/release/check_release.py` guards at 180 MB). If the photo

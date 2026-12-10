@@ -17,9 +17,7 @@ function Invoke-Step([string]$name, [scriptblock]$cmd) {
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr' }
 if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" }
 $env:PYTHONUTF8 = '1'
-# Android only installs a build over an older one if its version number is higher.
-# Minutes since 2026 is always higher than the old GitHub run numbers.
-$env:GITHUB_RUN_NUMBER = [string][int]((Get-Date).ToUniversalTime() - [datetime]'2026-01-01').TotalMinutes
+# The version comes from version.properties (docs/versioning.md); the test title below uses the commit.
 
 if ($Publish) {
     git fetch -q origin main
@@ -28,6 +26,8 @@ if ($Publish) {
     }
 }
 
+Invoke-Step 'Version and changelog' { python tools/release/version.py check }
+Invoke-Step 'Version tool tests' { python -m unittest discover -q -s tools/release -p 'test_*.py' }
 Invoke-Step 'Recipe tool tests' { python -m unittest discover -q -s tools/recipes -p 'test_*.py' }
 Invoke-Step 'Translation tool tests' { python -m unittest discover -q -s tools/recipes/translations -p 'test_*.py' }
 Invoke-Step 'Check translations' { python tools/recipes/translations/texts.py check }
@@ -63,6 +63,6 @@ if ($Publish) {
     $sha = git rev-parse HEAD
     Invoke-Step 'Move the latest tag' { git push -q -f origin "${sha}:refs/tags/latest" }
     Invoke-Step 'Upload the APK' { & $gh release upload latest $apk --clobber }
-    Invoke-Step 'Update release text' { & $gh release edit latest --title "Grab&Prep test build $($env:GITHUB_RUN_NUMBER)" --notes "Latest test build of main ($sha). Install grabprep.apk on an Android phone." }
+    Invoke-Step 'Update release text' { & $gh release edit latest --title "Grab&Prep test build $(Get-Content version.properties | Where-Object { $_ -like "VERSION_NAME=*" } | ForEach-Object { $_.Split("=")[1] }) ($($sha.Substring(0,7)))" --notes "Latest test build of main ($sha). Install grabprep.apk on an Android phone." }
 }
 Write-Host 'ALL CHECKS PASSED'
