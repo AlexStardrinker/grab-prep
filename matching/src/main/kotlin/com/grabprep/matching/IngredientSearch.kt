@@ -51,13 +51,13 @@ class IngredientSearch(
 
     /**
      * Suggestions for what the user is typing. Names starting with the query come first, then
-     * names with a word starting with it, then names containing it (3+ letters typed); more common foods first.
+     * names with a word starting with it, then names containing it, then near-misses with a typo (3+ letters typed; typos from 5); more common foods first.
      * Foods already in [exclude] (raw names) are left out.
      */
     fun suggest(query: String, limit: Int = 8, exclude: Collection<String> = emptyList()): List<String> {
         val q = TextFold.fold(query)
-        if (q.isEmpty()) return emptyList()
         val excluded = exclude.map(normalizer::key).toSet()
+        if (q.isEmpty()) return emptyList()
 
         val scored = HashMap<String, Int>()
         fun consider(key: String, text: String) {
@@ -65,6 +65,7 @@ class IngredientSearch(
                 text.startsWith(q) -> 0
                 text.split(' ').any { it.startsWith(q) } -> 1
                 q.length >= 3 && text.contains(q) -> 2
+                q.length >= 5 && text.split(' ').any { closeTo(q, it) } -> 3
                 else -> return
             }
             val previous = scored[key]
@@ -85,6 +86,31 @@ class IngredientSearch(
             .sortedWith(compareBy<Map.Entry<String, Int>> { it.value }.thenByDescending { byKey.getValue(it.key).recipeCount }.thenBy { byKey.getValue(it.key).label })
             .take(limit)
             .map { byKey.getValue(it.key).label }
+    }
+
+    /** Every food, the more common first, for browsing; foods in [exclude] (raw names) are left out. */
+    fun all(exclude: Collection<String> = emptyList()): List<String> {
+        val excluded = exclude.map(normalizer::key).toSet()
+        return entries.filter { it.key !in excluded }.map { it.label }
+    }
+
+    /** True when [q] is the start of [word] give or take one typo (two for long queries). */
+    private fun closeTo(q: String, word: String): Boolean {
+        val allowed = if (q.length >= 8) 2 else 1
+        return (q.length - 1..q.length + 1).any { n -> n <= word.length && editDistance(q, word.take(n)) <= allowed }
+    }
+
+    private fun editDistance(a: String, b: String): Int {
+        var prev = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val cur = IntArray(b.length + 1)
+            cur[0] = i
+            for (j in 1..b.length) {
+                cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            }
+            prev = cur
+        }
+        return prev[b.length]
     }
 
     /**

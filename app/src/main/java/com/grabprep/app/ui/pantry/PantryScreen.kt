@@ -23,6 +23,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -120,31 +124,45 @@ fun PantryContent(
             query = ""
         }
     }
-    val suggestions = actions.suggestionsFor(query)
+    var focused by remember { mutableStateOf(false) }
     val names = LocalFoodNames.current
+    // Blank search = every food A to Z; typing = closest matches first.
+    val suggestions = remember(query, state, focused) {
+        if (!focused) emptyList()
+        else actions.suggestionsFor(query).let { found ->
+            if (query.isBlank()) found.sortedBy { names.show(it).lowercase() } else found
+        }
+    }
 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "title") { ScreenTitle(stringResource(R.string.tab_kitchen)) }
         item(key = "add") {
-            AddField(
-                value = query,
-                onValueChange = { query = it },
-                label = stringResource(R.string.kitchen_add_label),
-                onSubmit = { add(query) },
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.kitchen_add_label)) },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { add(suggestions.firstOrNull() ?: query) }),
+                    modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                )
+                if (focused && suggestions.isNotEmpty()) {
+                    FoodDropdown(suggestions, onPick = add, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
-        // While typing: matching foods. Otherwise: common foods to add with one tap.
-        val chips = if (query.isBlank()) quickPicks else suggestions
-        if (chips.isNotEmpty() && !(query.isBlank() && state.isEmpty)) {
+        // Common foods to add with one tap, until the search is in use.
+        if (!focused && quickPicks.isNotEmpty() && !state.isEmpty) {
             item(key = "chips") {
                 Column {
-                    if (query.isBlank()) SmallLabel(stringResource(R.string.kitchen_common), Modifier.padding(start = 16.dp, top = 12.dp))
+                    SmallLabel(stringResource(R.string.kitchen_common), Modifier.padding(start = 16.dp, top = 12.dp))
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(chips, key = { it }) { name ->
+                        items(quickPicks, key = { it }) { name ->
                             SuggestionChip(onClick = { add(name) }, label = { Text(stringResource(R.string.kitchen_chip_add, names.show(name))) })
                         }
                     }
@@ -167,6 +185,34 @@ fun PantryContent(
         }
         item(key = "avoid") {
             AvoidSection(state.avoided, actions, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+        }
+    }
+}
+
+/** The foods matching the search, in a scrolling panel under the field; tap one to add it. */
+@Composable
+private fun FoodDropdown(foods: List<String>, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+    val names = LocalFoodNames.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        tonalElevation = 3.dp,
+        shadowElevation = 4.dp,
+    ) {
+        LazyColumn(Modifier.heightIn(max = 280.dp)) {
+            items(foods, key = { it }) { food ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { onPick(food) }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FoodPicture(food, size = 32.dp)
+                    Text(names.show(food), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }
