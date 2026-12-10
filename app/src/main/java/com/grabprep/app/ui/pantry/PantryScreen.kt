@@ -23,6 +23,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
@@ -126,32 +130,19 @@ fun PantryContent(
     }
     var focused by remember { mutableStateOf(false) }
     val names = LocalFoodNames.current
-    // Blank search = every food A to Z; typing = closest matches first.
-    val suggestions = remember(query, state, focused) {
-        if (!focused) emptyList()
-        else actions.suggestionsFor(query).let { found ->
-            if (query.isBlank()) found.sortedBy { names.show(it).lowercase() } else found
-        }
-    }
-
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "title") { ScreenTitle(stringResource(R.string.tab_kitchen)) }
         item(key = "add") {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.kitchen_add_label)) },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { add(suggestions.firstOrNull() ?: query) }),
-                    modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-                )
-                if (focused && suggestions.isNotEmpty()) {
-                    FoodDropdown(suggestions, onPick = add, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
+            FoodSearchField(
+                query = query,
+                onQueryChange = { query = it },
+                label = stringResource(R.string.kitchen_add_label),
+                suggestionsFor = actions.suggestionsFor,
+                onPick = add,
+                onFocusChange = { focused = it },
+                state = state,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
         // Common foods to add with one tap, until the search is in use.
         if (!focused && quickPicks.isNotEmpty() && !state.isEmpty) {
@@ -217,36 +208,56 @@ private fun FoodDropdown(foods: List<String>, onPick: (String) -> Unit, modifier
     }
 }
 
+/**
+ * A search field with no Add button: tapping it opens a dropdown of every food (A to Z), typing
+ * narrows it to the closest matches, tapping a food picks it. [state] makes the list refresh
+ * when the kitchen or avoid list changes.
+ */
 @Composable
-private fun AddField(
-    value: String,
-    onValueChange: (String) -> Unit,
+private fun FoodSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
     label: String,
-    onSubmit: () -> Unit,
+    suggestionsFor: (String) -> List<String>,
+    onPick: (String) -> Unit,
+    state: Any?,
     modifier: Modifier = Modifier,
+    onFocusChange: (Boolean) -> Unit = {},
 ) {
-    Row(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
+    var focused by remember { mutableStateOf(false) }
+    val names = LocalFoodNames.current
+    val suggestions = remember(query, state, focused) {
+        if (!focused) emptyList()
+        else suggestionsFor(query).let { found ->
+            if (query.isBlank()) found.sortedBy { names.show(it).lowercase() } else found
+        }
+    }
+    // Scroll so the whole dropdown shows above the keyboard (the avoid field sits at the bottom).
+    val bringIntoView = remember { BringIntoViewRequester() }
+    val open = focused && suggestions.isNotEmpty()
+    LaunchedEffect(open, query) {
+        if (open) {
+            delay(250)
+            bringIntoView.bringIntoView()
+        }
+    }
+    Column(modifier.bringIntoViewRequester(bringIntoView)) {
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            value = query,
+            onValueChange = onQueryChange,
             label = { Text(label) },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
-            modifier = Modifier.weight(1f),
+            keyboardActions = KeyboardActions(onDone = { onPick(suggestions.firstOrNull() ?: query) }),
+            modifier = Modifier.fillMaxWidth().onFocusChanged {
+                focused = it.isFocused
+                onFocusChange(it.isFocused)
+            },
         )
-        // Same height and corner shape as the text field next to it.
-        Button(
-            onClick = onSubmit,
-            enabled = value.isNotBlank(),
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.height(OutlinedTextFieldDefaults.MinHeight),
-        ) { Text(stringResource(R.string.kitchen_add)) }
+        if (focused && suggestions.isNotEmpty()) {
+            FoodDropdown(suggestions, onPick = onPick, modifier = Modifier.padding(top = 4.dp))
+        }
     }
 }
 
@@ -454,15 +465,14 @@ private fun AvoidSection(avoided: List<AvoidedFood>, actions: KitchenActions, mo
                 }
             }
         }
-        AddField(value = query, onValueChange = { query = it }, label = stringResource(R.string.avoid_add_label), onSubmit = { submit(query) })
-        val suggestions = actions.avoidSuggestionsFor(query)
-        if (query.isNotBlank() && suggestions.isNotEmpty()) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(suggestions, key = { it }) { name ->
-                    SuggestionChip(onClick = { submit(name) }, label = { Text(names.show(name)) })
-                }
-            }
-        }
+        FoodSearchField(
+            query = query,
+            onQueryChange = { query = it },
+            label = stringResource(R.string.avoid_add_label),
+            suggestionsFor = actions.avoidSuggestionsFor,
+            onPick = submit,
+            state = avoided,
+        )
     }
 }
 
