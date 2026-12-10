@@ -71,9 +71,12 @@ class PantryViewModel(
         return if (query.isBlank()) search.all(exclude) else search.suggest(query, limit = Int.MAX_VALUE, exclude = exclude)
     }
 
-    /** Foods matching what the user is typing, for the foods-I-avoid field. */
-    fun avoidSuggestions(query: String): List<String> =
-        typeAhead()?.suggest(query, limit = SUGGESTION_COUNT, exclude = state.value.avoided.map { it.name }).orEmpty()
+    /** Same as [suggestions], for the foods-I-avoid field: minus what's already avoided. */
+    fun avoidSuggestions(query: String): List<String> {
+        val search = typeAhead() ?: return emptyList()
+        val exclude = state.value.avoided.map { it.name }
+        return if (query.isBlank()) search.all(exclude) else search.suggest(query, limit = Int.MAX_VALUE, exclude = exclude)
+    }
 
     fun add(name: String) {
         viewModelScope.launch { repository.add(foodNames().toEnglish(name)) }

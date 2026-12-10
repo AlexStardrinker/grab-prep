@@ -65,7 +65,7 @@ class IngredientSearch(
                 text.startsWith(q) -> 0
                 text.split(' ').any { it.startsWith(q) } -> 1
                 q.length >= 3 && text.contains(q) -> 2
-                q.length >= 5 && text.split(' ').any { closeTo(q, it) } -> 3
+                q.length >= 5 -> 3 * 1000 + 100 * (text.split(' ').minOf { typoDistance(q, it) }.takeIf { it <= maxTypos(q) } ?: return) + text.length
                 else -> return
             }
             val previous = scored[key]
@@ -94,11 +94,11 @@ class IngredientSearch(
         return entries.filter { it.key !in excluded }.map { it.label }
     }
 
-    /** True when [q] is the start of [word] give or take one typo (two for long queries). */
-    private fun closeTo(q: String, word: String): Boolean {
-        val allowed = if (q.length >= 8) 2 else 1
-        return (q.length - 1..q.length + 1).any { n -> n <= word.length && editDistance(q, word.take(n)) <= allowed }
-    }
+    private fun maxTypos(q: String) = if (q.length >= 8) 2 else 1
+
+    /** Fewest typos between [q] and the start of [word] (large when nothing is close). */
+    private fun typoDistance(q: String, word: String): Int =
+        (q.length - 1..q.length + 1).filter { it <= word.length }.minOfOrNull { editDistance(q, word.take(it)) } ?: Int.MAX_VALUE / 2
 
     private fun editDistance(a: String, b: String): Int {
         var prev = IntArray(b.length + 1) { it }
