@@ -27,7 +27,9 @@ jobs:
       - name: Check and pack dish descriptions into the app
         run: python3 tools/recipes/descriptions/describe.py pack
       - name: Build debug APK and run unit tests
-        run: ./gradlew assembleDebug assemblePreview testDebugUnitTest :matching:test lintDebug
+        run: ./gradlew assembleDebug assemblePreview testDebugUnitTest :matching:test lintDebug assembleRelease bundleRelease
+      - name: Release guards (no test unlock, size)
+        run: python3 tools/release/check_release.py
       - uses: actions/upload-artifact@v5
         with:
           name: grabprep-debug-apk

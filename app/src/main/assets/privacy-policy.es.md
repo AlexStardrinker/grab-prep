@@ -40,7 +40,7 @@ Google Play da a los desarrolladores informes de ventas de las compras hechas en
 
 ## Copias de seguridad y teléfonos nuevos
 
-Si activaste la copia de seguridad de Android en tu cuenta de Google, Android puede incluir tu lista de la cocina en esa copia y pasarla a un teléfono nuevo cuando lo configures. Google hace y guarda esta copia en tu cuenta de Google, y nosotros no podemos verla. Puedes gestionar o desactivar las copias de seguridad en los ajustes de tu teléfono.
+Si activaste la copia de seguridad de Android en tu cuenta de Google, Android puede incluir tu lista de la cocina y tus recetas guardadas en esa copia y pasarla a un teléfono nuevo cuando lo configures. Google hace y guarda esta copia en tu cuenta de Google, y nosotros no podemos verla. Puedes gestionar o desactivar las copias de seguridad en los ajustes de tu teléfono.
 
 ## Conservar y borrar tu información
 

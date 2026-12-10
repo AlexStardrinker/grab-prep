@@ -40,7 +40,7 @@ Google Play fournit aux développeurs des rapports de ventes sur les achats fait
 
 ## Sauvegardes et nouveaux téléphones
 
-Si vous avez activé la sauvegarde Android sur votre compte Google, Android peut inclure votre liste de cuisine dans cette sauvegarde et la copier sur un nouveau téléphone quand vous le configurez. Cette sauvegarde est faite et conservée par Google sur votre compte Google, et nous ne pouvons pas la voir. Vous pouvez gérer ou désactiver les sauvegardes dans les paramètres de votre téléphone.
+Si vous avez activé la sauvegarde Android sur votre compte Google, Android peut inclure votre liste de cuisine et vos recettes enregistrées dans cette sauvegarde et la copier sur un nouveau téléphone quand vous le configurez. Cette sauvegarde est faite et conservée par Google sur votre compte Google, et nous ne pouvons pas la voir. Vous pouvez gérer ou désactiver les sauvegardes dans les paramètres de votre téléphone.
 
 ## Conservation et suppression de vos informations
 

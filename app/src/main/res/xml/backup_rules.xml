@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and lower: back up the pantry database with the user's Google backup. -->
+<!-- Android 11 and lower: back up the pantry database, hearted recipes and language with the user's Google backup. -->
 <full-backup-content>
     <include domain="database" path="grabprep.db" />
+    <include domain="sharedpref" path="saved_recipes.xml" />
+    <include domain="sharedpref" path="language.xml" />
+    <include domain="sharedpref" path="tutorial.xml" />
 </full-backup-content>

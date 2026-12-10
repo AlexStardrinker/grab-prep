@@ -40,7 +40,7 @@ O Google Play fornece aos desenvolvedores relatórios das compras feitas nos seu
 
 ## Backups e celulares novos
 
-Se você ativou o backup do Android na sua conta do Google, o Android pode incluir a sua lista da cozinha nesse backup e copiá-la para um celular novo quando você configurar um. Esse backup é feito e guardado pelo Google na sua conta do Google, e nós não podemos vê-lo. Você pode gerenciar ou desativar os backups nas configurações do celular.
+Se você ativou o backup do Android na sua conta do Google, o Android pode incluir a sua lista da cozinha e as receitas salvas nesse backup e copiá-la para um celular novo quando você configurar um. Esse backup é feito e guardado pelo Google na sua conta do Google, e nós não podemos vê-lo. Você pode gerenciar ou desativar os backups nas configurações do celular.
 
 ## Guardar e apagar as suas informações
 

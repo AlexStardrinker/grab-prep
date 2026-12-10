@@ -40,7 +40,7 @@ Google Play stellt App-Entwicklern Verkaufsberichte über die Käufe in ihren Ap
 
 ## Sicherungen und neue Handys
 
-Wenn du die Android-Sicherung in deinem Google-Konto eingeschaltet hast, kann Android deine Küchenliste in diese Sicherung aufnehmen und auf ein neues Handy übertragen, wenn du es einrichtest. Diese Sicherung wird von Google in deinem Google-Konto erstellt und gespeichert, und wir können sie nicht sehen. Du kannst Sicherungen in den Einstellungen deines Handys verwalten oder ausschalten.
+Wenn du die Android-Sicherung in deinem Google-Konto eingeschaltet hast, kann Android deine Küchenliste und gemerkten Rezepte in diese Sicherung aufnehmen und auf ein neues Handy übertragen, wenn du es einrichtest. Diese Sicherung wird von Google in deinem Google-Konto erstellt und gespeichert, und wir können sie nicht sehen. Du kannst Sicherungen in den Einstellungen deines Handys verwalten oder ausschalten.
 
 ## Aufbewahrung und Löschung deiner Daten
 
