@@ -45,6 +45,18 @@ def by_distance(src):
 cut.session = None
 
 
+def fit(im, size=192, fill=0.9):
+    """Crop to the food and scale it to fill the square, so a small cheese and a big loaf look the same size."""
+    box = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+    if box:
+        im = im.crop(box)
+    k = size * fill / max(im.size)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
+    return out
+
+
 def with_outline(im):
     a = im.getchannel("A")
     ring = a.filter(ImageFilter.MaxFilter(5)).point(lambda v: min(255, v * 2 // 3))
@@ -68,7 +80,7 @@ def main(foods_dir, dishes_dir, dish_size=256, dish_quality=50):
         png = os.path.join(foods_dir, slug(f) + ".png")
         if not os.path.exists(png):
             continue
-        im = with_outline(cut(png, png[:-4] + ".cut.png").resize((192, 192), Image.LANCZOS))
+        im = with_outline(fit(cut(png, png[:-4] + ".cut.png")))
         data = webp(im, 80)
         idx.append(f"f:{f.lower()}\t{len(pack)}\t{len(data)}")
         pack += data
