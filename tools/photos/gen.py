@@ -1,6 +1,6 @@
 """Make the app's dish and ingredient photos on the PC's GPU (free open model, no API).
 
-    photo-venv\\Scripts\\python tools/photos/gen.py foods|dishes OUT_DIR [--overrides foods.json]
+    C:\\Users\\lucas\\ai-tools\\sdxl-venv\\Scripts\\python tools/photos/gen.py foods|dishes OUT_DIR [--overrides foods.json]
 
 Model: Stable Diffusion XL 1.0 base (OpenRAIL++, commercial use allowed) + LCM-LoRA, 5 steps, 640 px, in batches.
 foods:  one file per canonical food in assets/food-names.tsv     -> OUT_DIR/<food>.png (white background, cut out later)

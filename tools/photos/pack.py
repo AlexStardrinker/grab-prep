@@ -1,6 +1,6 @@
 """Pack the generated photos into the two files the app reads (assets/photos.pack + photos.idx).
 
-    photo-venv\\Scripts\\python tools/photos/pack.py FOODS_DIR DISHES_DIR [--dish-size 256] [--dish-quality 50]
+    C:\\Users\\lucas\\ai-tools\\sdxl-venv\\Scripts\\python tools/photos/pack.py FOODS_DIR DISHES_DIR [--dish-size 256] [--dish-quality 50]
 
 FOODS_DIR / DISHES_DIR hold the 512 px PNGs made by gen.py. Ingredients are cut out of their white background
 (rembg, u2netp), cleaned of shadow and specks, with no outline; dishes are
