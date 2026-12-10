@@ -33,19 +33,22 @@ Invoke-Step 'Translation tool tests' { python -m unittest discover -q -s tools/r
 Invoke-Step 'Check translations' { python tools/recipes/translations/texts.py check }
 Invoke-Step 'Pack translations' { python tools/recipes/translations/texts.py pack }
 Invoke-Step 'Pack descriptions' { python tools/recipes/descriptions/describe.py pack }
-# Privacy policy: if this change touches it, the public page (separate public repo) must match.
-if (git diff --name-only origin/main -- app/src/main/assets/privacy-policy.md tools/privacy) {
-    Invoke-Step 'Privacy page matches the published one' {
-        $out = Join-Path $env:TEMP 'grabprep-privacy-site'
-        python tools/privacy/build_page.py $out
-        if ($LASTEXITCODE -ne 0) { return }
-        Invoke-WebRequest -UseBasicParsing https://alexstardrinker.github.io/grab-prep-privacy/ -OutFile "$out\published.html"
-        $pub = [IO.File]::ReadAllText("$out\published.html").Replace("`r`n", "`n").Trim()
-        $mine = [IO.File]::ReadAllText("$out\index.html").Replace("`r`n", "`n").Trim()
+# Privacy policy: the pages committed in docs/privacy (served by GitHub Pages) must match the policy files.
+Invoke-Step 'Privacy pages in docs/privacy match the policy' {
+    $out = Join-Path $env:TEMP 'grabprep-privacy-site'
+    if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+    python tools/privacy/build_page.py $out | Out-Null
+    if ($LASTEXITCODE -ne 0) { return }
+    $global:LASTEXITCODE = 0
+    foreach ($f in Get-ChildItem $out -Recurse -Filter index.html) {
+        $rel = $f.FullName.Substring($out.Length).TrimStart('\')
+        $mine = [IO.File]::ReadAllText($f.FullName).Replace("`r`n", "`n").Trim()
+        $committed = Join-Path 'docs\privacy' $rel
+        $pub = if (Test-Path $committed) { [IO.File]::ReadAllText((Resolve-Path $committed)).Replace("`r`n", "`n").Trim() } else { '' }
         if ($pub -ne $mine) {
-            Write-Host "Public privacy page is out of date: copy $out\index.html to index.html in AlexStardrinker/grab-prep-privacy and push it."
+            Write-Host "docs/privacy/$rel is out of date: run python tools/privacy/build_page.py docs/privacy and commit."
             $global:LASTEXITCODE = 1
-        } else { $global:LASTEXITCODE = 0 }
+        }
     }
 }
 Invoke-Step 'Build, tests, screenshot tests, lint' { .\gradlew.bat assembleDebug assemblePreview testDebugUnitTest :matching:test validateDebugScreenshotTest lintDebug --console=plain -q }
