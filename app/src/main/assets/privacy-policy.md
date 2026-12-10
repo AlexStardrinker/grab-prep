@@ -60,4 +60,4 @@ Grab&Prep is a general cooking app and is not aimed at children. It does not kno
 
 ## Changes to this policy
 
-If the app changes in a way that affects your information, we will update this policy and the date at the top. The current version is always in the app, under About and credits, and on the web at https://alexstardrinker.github.io/grab-prep-privacy/.
+If the app changes in a way that affects your information, we will update this policy and the date at the top. The current version is always in the app, under About and credits, and on the web at https://alexstardrinker.github.io/grab-prep/privacy/.

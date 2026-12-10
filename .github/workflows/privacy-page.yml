@@ -2,16 +2,17 @@ name: Privacy policy page
 
 # The privacy policy lives in app/src/main/assets/privacy-policy.md, with translations beside it
 # (privacy-policy.pt.md and so on). The app shows the English and German ones offline.
-# The public copy for Google Play is published from the public repo AlexStardrinker/grab-prep-privacy
-# at https://alexstardrinker.github.io/grab-prep-privacy/ . This check fails if the two differ,
-# so a policy change is never shipped in the app without updating the web page too.
+# The public copy for Google Play is committed in docs/privacy and served by GitHub Pages from the
+# main branch's /docs folder at https://alexstardrinker.github.io/grab-prep/privacy/ . This check
+# fails if the committed pages differ from what the policy files produce, so a policy change is
+# never shipped in the app without updating the web page too.
 
 on:
   push:
     branches: [main]
-    paths: ["app/src/main/assets/privacy-policy*.md", "tools/privacy/**", ".github/workflows/privacy-page.yml"]
+    paths: ["app/src/main/assets/privacy-policy*.md", "tools/privacy/**", "docs/privacy/**", ".github/workflows/privacy-page.yml"]
   pull_request:
-    paths: ["app/src/main/assets/privacy-policy*.md", "tools/privacy/**", ".github/workflows/privacy-page.yml"]
+    paths: ["app/src/main/assets/privacy-policy*.md", "tools/privacy/**", "docs/privacy/**", ".github/workflows/privacy-page.yml"]
   workflow_dispatch:
 
 jobs:
@@ -19,21 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Build the web page from the policy file
+      - name: Build the web pages from the policy files
         run: python3 tools/privacy/build_page.py privacy-site
-      - uses: actions/upload-artifact@v5
-        with:
-          name: privacy-page
-          path: privacy-site/
-      - name: Compare with the published pages
+      - name: Compare with docs/privacy
         run: |
-          status=0
-          for page in $(cd privacy-site && find . -name index.html | sort); do
-            url="https://alexstardrinker.github.io/grab-prep-privacy/${page#./}"
-            url="${url%index.html}"
-            if ! curl -fsSL --retry 3 "$url" -o published.html || ! diff -u published.html "privacy-site/$page"; then
-              echo "::error::The public privacy policy page $url is out of date. Copy the privacy-page artifact's files into AlexStardrinker/grab-prep-privacy and push them."
-              status=1
-            fi
-          done
-          exit $status
+          if ! diff -ru docs/privacy privacy-site; then
+            echo "::error::docs/privacy is out of date. Run: python tools/privacy/build_page.py docs/privacy and commit the result."
+            exit 1
+          fi

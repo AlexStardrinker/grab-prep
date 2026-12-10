@@ -3,10 +3,9 @@
     python tools/privacy/build_page.py OUT_DIR
 
 Reads app/src/main/assets/privacy-policy.md and writes OUT_DIR/index.html, and each translation
-(privacy-policy.pt.md and so on) to OUT_DIR/pt/index.html and so on. The page is published
-from the public repo AlexStardrinker/grab-prep-privacy with GitHub Pages (this repo is private,
-and free GitHub accounts can only publish Pages from public repos):
-https://alexstardrinker.github.io/grab-prep-privacy/
+(privacy-policy.pt.md and so on) to OUT_DIR/pt/index.html and so on. The pages are committed
+to docs/privacy/ and served by GitHub Pages (main branch, /docs folder):
+https://alexstardrinker.github.io/grab-prep/privacy/ . Run: python tools/privacy/build_page.py docs/privacy
 
 Only the Markdown the app understands is supported: "# " title, "## " headings, "- " bullets and
 paragraphs. Web addresses become links. Keep this in step with PolicyText.kt.
@@ -31,7 +30,7 @@ LANGUAGES = {
     "it": "Italiano",
     "ja": "日本語",
 }
-BASE = "https://alexstardrinker.github.io/grab-prep-privacy/"
+BASE = "https://alexstardrinker.github.io/grab-prep/privacy/"
 URL = re.compile(r"https?://\S+")
 
 

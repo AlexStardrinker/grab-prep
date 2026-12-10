@@ -4,7 +4,7 @@
 
 Grab&Prep es una app de recetas para Android. Sugiere recetas con los alimentos que ya tienes en casa. Esta política explica qué pasa con tu información cuando usas la app. En resumen: Grab&Prep no tiene cuenta, anuncios ni rastreo, y todo lo que escribes en ella se queda en tu teléfono.
 
-Esta es una traducción de la versión en inglés. Si hay diferencias entre ambas, prevalece la versión en inglés: https://alexstardrinker.github.io/grab-prep-privacy/
+Esta es una traducción de la versión en inglés. Si hay diferencias entre ambas, prevalece la versión en inglés: https://alexstardrinker.github.io/grab-prep/privacy/
 
 ## Quiénes somos
 
@@ -62,4 +62,4 @@ Grab&Prep es una app de cocina para todo público y no está dirigida a menores.
 
 ## Cambios en esta política
 
-Si la app cambia de una forma que afecte a tu información, actualizaremos esta política y la fecha de arriba. La versión actual está siempre en la app, en Acerca de y créditos, y en la web en https://alexstardrinker.github.io/grab-prep-privacy/es/.
+Si la app cambia de una forma que afecte a tu información, actualizaremos esta política y la fecha de arriba. La versión actual está siempre en la app, en Acerca de y créditos, y en la web en https://alexstardrinker.github.io/grab-prep/privacy/es/.

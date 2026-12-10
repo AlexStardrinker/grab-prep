@@ -70,10 +70,10 @@ database versions can ship tested migrations instead of wiping users' pantries.
 
 `app/src/main/assets/privacy-policy.md` is the one source. The app shows it under About and credits,
 and `tools/privacy/build_page.py` turns it into the public page Google Play links to:
-https://alexstardrinker.github.io/grab-prep-privacy/ . That page is served by GitHub Pages from the
-public repo `AlexStardrinker/grab-prep-privacy` (this repo is private, and free accounts can only
-publish Pages from public repos). After changing the policy, run the script and push the new
-`index.html` to that repo; the "Privacy policy page" workflow fails until the two match.
+https://alexstardrinker.github.io/grab-prep/privacy/ . The pages are committed in `docs/privacy/` and
+served by GitHub Pages (main branch, `/docs` folder). After changing the policy, run
+`python tools/privacy/build_page.py docs/privacy` and commit the result; the "Privacy policy page"
+workflow and `tools\local\check.ps1` fail until the two match.
 
 ## Try it on a phone
 

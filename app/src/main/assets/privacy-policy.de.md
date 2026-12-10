@@ -4,7 +4,7 @@ Zuletzt aktualisiert: 7. Dezember 2026
 
 Grab&Prep ist eine Rezept-App für Android. Sie schlägt Rezepte mit den Lebensmitteln vor, die du schon zu Hause hast. Diese Erklärung beschreibt, was mit deinen Daten passiert, wenn du die App nutzt. Kurz gesagt: Grab&Prep hat kein Konto, keine Werbung und kein Tracking, und alles, was du eingibst, bleibt auf deinem Handy.
 
-Dies ist eine Übersetzung der englischen Fassung. Bei Abweichungen gilt die englische Fassung: https://alexstardrinker.github.io/grab-prep-privacy/
+Dies ist eine Übersetzung der englischen Fassung. Bei Abweichungen gilt die englische Fassung: https://alexstardrinker.github.io/grab-prep/privacy/
 
 ## Wer wir sind
 
@@ -62,4 +62,4 @@ Grab&Prep ist eine allgemeine Koch-App und richtet sich nicht an Kinder. Die App
 
 ## Änderungen dieser Erklärung
 
-Wenn sich die App so ändert, dass es deine Daten betrifft, aktualisieren wir diese Erklärung und das Datum oben. Die aktuelle Fassung steht immer in der App unter Info und Danksagungen und im Web unter https://alexstardrinker.github.io/grab-prep-privacy/de/.
+Wenn sich die App so ändert, dass es deine Daten betrifft, aktualisieren wir diese Erklärung und das Datum oben. Die aktuelle Fassung steht immer in der App unter Info und Danksagungen und im Web unter https://alexstardrinker.github.io/grab-prep/privacy/de/.
