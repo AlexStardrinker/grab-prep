@@ -5,6 +5,16 @@ plugins {
     alias(libs.plugins.screenshot)
 }
 
+val appVersionName: String = providers.fileContents(rootProject.layout.projectDirectory.file("version.properties"))
+    .asText.map { text ->
+        Regex("""^VERSION_NAME=(\S+)$""", RegexOption.MULTILINE).find(text)?.groupValues?.get(1)
+            ?: error("version.properties has no VERSION_NAME")
+    }.get()
+val appVersionCode: Int = Regex("""^(\d{1,2})\.(\d{1,2})\.(\d{1,2})$""").matchEntire(appVersionName)
+    ?.destructured
+    ?.let { (major, minor, patch) -> 1_000_000 + major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt() }
+    ?: error("VERSION_NAME '$appVersionName' must look like 1.2.3 (each part 0-99)")
+
 android {
     namespace = "com.grabprep.app"
     // Current AndroidX/Compose releases need API 37.1+ to compile against. targetSdk stays 36.
@@ -16,9 +26,10 @@ android {
         applicationId = "com.grabprep.app"
         minSdk = 26
         targetSdk = 36
-        // CI run number, so each test build installs as a newer version.
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "0.1.0"
+        // Both come from version.properties (docs/versioning.md): versionName is MAJOR.MINOR.PATCH and
+        // versionCode = 1,000,000 + MAJOR*10,000 + MINOR*100 + PATCH, so it only goes up when the version does.
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

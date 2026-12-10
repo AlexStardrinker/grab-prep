@@ -22,6 +22,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+      - name: Version and changelog agree
+        run: python3 tools/release/version.py check
       - name: Pack translated recipe texts into the app
         run: python3 tools/recipes/translations/texts.py pack
       - name: Check and pack dish descriptions into the app
@@ -48,6 +50,6 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest grabprep.apk \
             --target "$GITHUB_SHA" \
-            --title "Grab&Prep test build #$GITHUB_RUN_NUMBER" \
+            --title "Grab&Prep test build $(sed -n 's/^VERSION_NAME=//p' version.properties) (${GITHUB_SHA::7})" \
             --notes "Latest test build of main ($GITHUB_SHA). Install grabprep.apk on an Android phone." \
             --latest

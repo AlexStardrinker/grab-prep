@@ -1,0 +1,42 @@
+name: Version release
+
+# Pushing a tag like v0.2.0 creates a GitHub release for that version: changelog text plus the test APK.
+# The rolling "latest" release (Build workflow) is separate. See docs/versioning.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: The tag must match version.properties and have a changelog entry
+        run: |
+          python3 tools/release/version.py check
+          test "v$(sed -n 's/^VERSION_NAME=//p' version.properties)" = "$GITHUB_REF_NAME" \
+            || { echo "::error::tag $GITHUB_REF_NAME does not match version.properties"; exit 1; }
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Pack translated recipe texts into the app
+        run: python3 tools/recipes/translations/texts.py pack
+      - name: Check and pack dish descriptions into the app
+        run: python3 tools/recipes/descriptions/describe.py pack
+      - name: Build the test APK
+        run: ./gradlew assemblePreview
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cp app/build/outputs/apk/preview/app-preview.apk "grabprep-$version.apk"
+          python3 tools/release/version.py notes "$version" > notes.md
+          printf '\nTest APK (with the free test unlock) attached; the Play Store build comes from the Release bundle workflow.\n' >> notes.md
+          gh release create "$GITHUB_REF_NAME" "grabprep-$version.apk" \
+            --title "Grab&Prep $version" --notes-file notes.md --verify-tag

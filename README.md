@@ -94,3 +94,8 @@ written permission.
 The recipe texts themselves are not covered by that license. They come from Foodista (CC BY 3.0) and the
 Wikibooks Cookbook (CC BY-SA 4.0) and stay under those licenses, credited in the app under
 "Recipe sources and licences". The bundled Figtree font is under the SIL OFL (`docs/figtree-OFL.txt`).
+
+## Versions
+
+Semantic versioning with one source (`version.properties`), a `CHANGELOG.md`, and a git tag plus GitHub release
+per version. How to bump and release: `docs/versioning.md`.
