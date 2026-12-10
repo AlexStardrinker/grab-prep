@@ -79,6 +79,8 @@ android {
         // Lists the app's languages for Android 13+ "App languages" settings (from res/values-xx
         // and res/resources.properties). Phones in other languages get English.
         generateLocaleConfig = true
+        // The photo pack is read in place from the APK, so it must be stored uncompressed (it is all WebP already).
+        noCompress += "pack"
     }
 
     experimentalProperties["android.experimental.enableScreenshotTest"] = true
