@@ -79,5 +79,18 @@ workflow and `tools\local\check.ps1` fail until the two match.
 
 Every green build of `main` publishes the debug APK to the rolling **latest** release:
 https://github.com/AlexStardrinker/grab-prep/releases/latest/download/grabprep.apk
-(the repo is private, so the phone's browser must be signed in to GitHub). Builds share a
+(the repo is public, so no sign-in is needed). Builds share a
 committed debug key (`app/debug.keystore`, not a release key), so each one installs as an update.
+
+## License
+
+The source code is under the [PolyForm Strict License 1.0.0](LICENSE): you may read it and use it for
+noncommercial purposes, but not distribute it or make changes or new works based on it.
+
+The name "Grab&Prep", the logo and app artwork, the dish photos, and the translations and recipe
+descriptions written for this app are also all rights reserved and may not be copied or reused without
+written permission.
+
+The recipe texts themselves are not covered by that license. They come from Foodista (CC BY 3.0) and the
+Wikibooks Cookbook (CC BY-SA 4.0) and stay under those licenses, credited in the app under
+"Recipe sources and licences". The bundled Figtree font is under the SIL OFL (`docs/figtree-OFL.txt`).
