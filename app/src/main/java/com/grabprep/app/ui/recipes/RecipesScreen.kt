@@ -252,7 +252,7 @@ private fun RecipeList(state: RecipesUiState, notice: Int?, actions: CookActions
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    FilterRow(state, actions, Modifier.width(IntrinsicSize.Max))
+                    FilterRow(state, actions, Modifier.width(IntrinsicSize.Max).fillMaxHeight())
                     Summary(state, Modifier.weight(1f).fillMaxHeight())
                 }
             }
@@ -509,7 +509,8 @@ private fun FilterRow(state: RecipesUiState, actions: CookActions, modifier: Mod
     var useUpOpen by remember { mutableStateOf(false) }
     var mealOpen by remember { mutableStateOf(false) }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Top chip meets the card's top, bottom chip its bottom; spare height becomes the gaps.
+    Column(modifier.heightIn(min = 120.dp), verticalArrangement = Arrangement.SpaceBetween) {
         Box(Modifier.fillMaxWidth()) {
             FilterChip(
                 modifier = Modifier.fillMaxWidth().height(36.dp),
@@ -776,7 +777,7 @@ internal fun usesText(t: Texts, names: FoodNames, match: RecipeMatch): String =
 
 @Preview(showBackground = true)
 @Composable
-internal fun RecipesContentPreview() {
+internal fun RecipesContentPreview(meal: MealChip = MealChip.Dinner) {
     GrabPrepTheme {
         val all = RecipeMatcher(SampleRecipes.all).rank(listOf("eggs", "bread", "cheese", "tomatoes"))
         val limited = FreeTier.limit(all, FreeTier.picks(all).values.flatten(), unlocked = false) { it.recipe.id }
@@ -788,6 +789,7 @@ internal fun RecipesContentPreview() {
                 hiddenCount = limited.hiddenCount,
                 buyOneThing = BuyOneThing("butter", 3),
                 price = "\$3.99",
+                controls = CookControls(meal = meal),
             ),
         )
     }
