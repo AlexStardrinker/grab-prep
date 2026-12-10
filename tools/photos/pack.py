@@ -3,7 +3,7 @@
     photo-venv\\Scripts\\python tools/photos/pack.py FOODS_DIR DISHES_DIR [--dish-size 256] [--dish-quality 50]
 
 FOODS_DIR / DISHES_DIR hold the 512 px PNGs made by gen.py. Ingredients are cut out of their white background
-(rembg, u2netp) and given a thin warm outline so pale foods keep an edge on the cream cards; dishes are
+(rembg, u2netp), cleaned of shadow and specks, with no outline; dishes are
 resized as they are. Keys: "f:<food>" and "d:<recipe title>" (lower case). Recipes without a PNG are skipped
 and show their drawn picture. Cut-outs are cached next to the PNGs as <name>.cut.png.
 """
@@ -45,7 +45,25 @@ def by_distance(src):
 cut.session = None
 
 
+def clean(im):
+    """Drop the soft shadow and stray specks the cut-out leaves behind: faint alpha goes, small loose pieces go."""
+    from scipy import ndimage
+    a = np.asarray(im.getchannel("A")).astype(float) / 255
+    solid = a > 0.4
+    labels, n = ndimage.label(solid)
+    if n:
+        sizes = ndimage.sum(solid, labels, range(1, n + 1))
+        keep = np.isin(labels, [i + 1 for i, s in enumerate(sizes) if s >= 0.06 * sizes.max()])
+        keep = ndimage.binary_dilation(keep, iterations=3)
+        a = a * keep
+    a = np.clip((a - 0.35) / 0.4, 0, 1)
+    out = im.copy()
+    out.putalpha(Image.fromarray((a * 255).astype("uint8")))
+    return out
+
+
 def fit(im, size=192, fill=0.9):
+    im = clean(im)
     """Crop to the food and scale it to fill the square, so a small cheese and a big loaf look the same size."""
     box = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
     if box:
@@ -80,7 +98,7 @@ def main(foods_dir, dishes_dir, dish_size=256, dish_quality=50):
         png = os.path.join(foods_dir, slug(f) + ".png")
         if not os.path.exists(png):
             continue
-        im = with_outline(fit(cut(png, png[:-4] + ".cut.png")))
+        im = fit(cut(png, png[:-4] + ".cut.png"))
         data = webp(im, 80)
         idx.append(f"f:{f.lower()}\t{len(pack)}\t{len(data)}")
         pack += data
