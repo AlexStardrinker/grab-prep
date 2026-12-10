@@ -61,13 +61,15 @@ class PantryViewModel(
         search.quickPicks(limit = QUICK_PICK_COUNT, exclude = items.map { it.name })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Foods matching what the user is typing, minus what's already in the kitchen and not run out. */
-    fun suggestions(query: String): List<String> =
-        typeAhead()?.suggest(
-            query,
-            limit = SUGGESTION_COUNT,
-            exclude = items.value.filterNot { it.ranOut }.map { it.name },
-        ).orEmpty()
+    /**
+     * Every food that matches what the user is typing, best match first (all foods when nothing is
+     * typed yet), minus what's already in the kitchen and not run out.
+     */
+    fun suggestions(query: String): List<String> {
+        val search = typeAhead() ?: return emptyList()
+        val exclude = items.value.filterNot { it.ranOut }.map { it.name }
+        return if (query.isBlank()) search.all(exclude) else search.suggest(query, limit = Int.MAX_VALUE, exclude = exclude)
+    }
 
     /** Foods matching what the user is typing, for the foods-I-avoid field. */
     fun avoidSuggestions(query: String): List<String> =

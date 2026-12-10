@@ -23,6 +23,18 @@ class IngredientSearchTest {
         assertEquals(listOf("garlic", "green onions", "ground beef"), search.suggest("g"))
     }
 
+    @Test fun forgivesOneTypoAfterExactMatches() {
+        assertEquals("spinach", search.suggest("spinch").first())
+        assertEquals("mozzarella", search.suggest("mozarella").first())
+        assertTrue(search.suggest("xyz").isEmpty())
+    }
+
+    @Test fun allListsEveryFoodExceptExcluded() {
+        val all = search.all()
+        assertTrue("spinach" in all && "basil" in all)
+        assertFalse("spinach" in search.all(exclude = listOf("Spinach")))
+    }
+
     @Test fun matchesWordsInsideNames() {
         assertEquals("ground beef", search.suggest("bee").first())
         assertTrue("green onions" in search.suggest("oni"))
