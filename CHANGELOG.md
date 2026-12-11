@@ -9,6 +9,8 @@ minor number, fixes the patch number); their tags point at the last pull request
 
 ## [Unreleased]
 
+- All 10,056 recipes now have full German text (steps and ingredients), translated on the PC with a local model; before, about 5,700 did.
+
 ## [0.12.0] - 2026-12-10
 
 - Version numbers, this changelog and tagged releases (#86, #87). The version shows at the bottom of
