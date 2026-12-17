@@ -23,3 +23,6 @@ __pycache__/
 # Built from tools/recipes/translations by the Build workflow (texts.py pack)
 app/src/main/assets/recipe-text/
 app/src/main/assets/descriptions.db
+
+# Translation run logs
+tools/recipes/translations/run-*.log
