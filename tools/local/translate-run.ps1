@@ -21,6 +21,8 @@ Add-Type -Namespace Win -Name Power -MemberDefinition '[DllImport("kernel32.dll"
 [void][Win.Power]::SetThreadExecutionState([uint32]2147483649)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
 
 $env:PYTHONIOENCODING = 'utf-8'
+# The graphics card can't run the image job and the model at once: wait until any image generation has finished.
+while (Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Where-Object { $_.CommandLine -match 'tools[\\/]art[\\/]generate\.py|local-llm[\\/]image\.py' }) { Start-Sleep -Seconds 300 }
 foreach ($lang in $Langs) {
   $log = Join-Path $dir "run-$lang.log"
   for ($attempt = 1; $attempt -le 1000; $attempt++) {
